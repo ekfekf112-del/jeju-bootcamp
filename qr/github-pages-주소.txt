@@ -1,0 +1,5 @@
+제주 부트캠프 GitHub Pages 주소
+
+https://ekfekf112-del.github.io/jeju-bootcamp/
+
+QR 코드 이미지: qr/github-pages-qr.png
