@@ -92,7 +92,8 @@ HOW_TO = [
 ]
 
 
-def main() -> None:
+def build_workbook(info_values: dict, rows: list, out: Path) -> None:
+    """설문 정보와 질문 줄로 양식과 똑같은 모양의 엑셀을 만든다."""
     wb = Workbook()
     thin = Side(style="thin", color="C9DADB")
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
@@ -115,7 +116,7 @@ def main() -> None:
     # ---- 설문 정보 ----
     info = wb.create_sheet("설문 정보")
     info.append(["항목", "내용"])
-    for k, v in INFO.items():
+    for k, v in info_values.items():
         info.append([k, v])
     info.append(["양식 버전", TEMPLATE_VERSION])
     for c in info[1]:
@@ -134,7 +135,7 @@ def main() -> None:
     q = wb.create_sheet("질문")
     header = ["구분", "질문 / 섹션 제목", "종류", "필수", "최대 선택", "설명", "기타"] + [f"보기{i}" for i in range(1, OPTION_COLUMNS + 1)]
     q.append(header)
-    for row in ROWS:
+    for row in rows:
         if row[0] == "섹션":
             q.append(list(row))
             continue
@@ -182,9 +183,13 @@ def main() -> None:
     wb.properties.title = "설문 엑셀 양식"
     wb.properties.version = TEMPLATE_VERSION
     wb.properties.creator = "jeju-bootcamp"
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    wb.save(OUT)
-    print(f"saved {OUT.relative_to(ROOT)} (version {TEMPLATE_VERSION}, {len(ROWS)} rows)")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    wb.save(out)
+    print(f"saved {out.relative_to(ROOT)} (template version {TEMPLATE_VERSION}, {len(rows)} rows)")
+
+
+def main() -> None:
+    build_workbook(INFO, ROWS, OUT)
 
 
 if __name__ == "__main__":

@@ -16,6 +16,11 @@ python tools/make_survey_template.py
 
 ---
 
+## 도구 추가 — 2026-12-15
+- `tools/md_to_survey_xlsx.py`: 설문지 MD 파일을 엑셀 양식(1.0)으로 바꿔요.
+  `python tools/md_to_survey_xlsx.py docs/설문지.md` → `docs/설문지.xlsx`
+- 테스트용 `docs/설문지.xlsx` 추가 (설문지.md와 읽은 결과가 똑같은 것을 확인함).
+
 ## 확장 1.2.0 · 엑셀 양식 1.0 — 2026-12-15
 - **엑셀 양식 추가**: 팝업의 "📥 엑셀 양식 내려받기"로 `설문양식.xlsx`를 받아 채우면 돼요. MD 파일을 쓰지 않아도 돼요.
   - 시트: 사용법 / 설문 정보(제목·설명·마무리 인사) / 질문(한 줄에 질문 하나)

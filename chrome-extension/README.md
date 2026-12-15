@@ -15,6 +15,9 @@
 4. 팝업의 **다른 설문 파일 고르기**로 그 엑셀 파일을 올리면 미리보기가 나와요.
 5. 아래 ①이나 ②로 구글 폼에 입력해요.
 
+> 이미 MD로 쓴 설문은 `python tools/md_to_survey_xlsx.py docs/설문지.md`로 엑셀 양식으로 바꿀 수 있어요.
+> 테스트용으로 `docs/설문지.xlsx`가 들어 있어요.
+>
 > 엑셀 양식은 `tools/make_survey_template.py`로 만들어요. 양식을 바꿀 때는 이 스크립트를 고친 뒤
 > `python tools/make_survey_template.py`로 다시 만들고, 버전과 CHANGELOG를 함께 올려 주세요.
 
