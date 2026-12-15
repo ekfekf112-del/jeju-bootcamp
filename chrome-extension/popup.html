@@ -11,6 +11,11 @@
   header h1 { margin:0; font-size:16px; }
   header p { margin:2px 0 0; font-size:12px; opacity:.85; }
   main { padding:14px 16px 16px; }
+  .template { display:block; margin-bottom:10px; padding:10px; border-radius:12px; text-align:center; font-weight:700; text-decoration:none;
+    background:#1d6f42; color:#fff; }
+  .template:hover { background:#185c37; }
+  .template small { font-weight:400; opacity:.8; }
+  .tag.short { background:#e8f5e9; color:#2e7d32; }
   .drop { display:block; border:2px dashed #9cc9cc; border-radius:12px; padding:14px; text-align:center; background:#fff; cursor:pointer; }
   .drop:hover { border-color:var(--sea); }
   .drop input { display:none; }
@@ -40,13 +45,16 @@
 </head>
 <body>
 <header>
-  <h1>🍊 설문지.md → 구글 폼 자동 입력</h1>
+  <h1>🍊 설문(엑셀·MD) → 구글 폼 자동 입력</h1>
   <p>✨ 버튼 한 번이면 새 폼을 만들고 설문을 저절로 채워요.</p>
 </header>
 <main>
+  <a class="template" id="template" href="survey-template.xlsx" download="설문양식.xlsx">
+    📥 엑셀 양식 내려받기 <small id="templateVer">(양식 v1.0)</small>
+  </a>
   <label class="drop">
-    <input id="file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain">
-    <b>다른 설문지.md 파일 고르기</b>
+    <input id="file" type="file" accept=".xlsx,.md,.markdown,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/markdown,text/plain">
+    <b>다른 설문 파일 고르기 (엑셀 .xlsx 또는 .md)</b>
     <div class="file" id="fileName">기본 설문지를 불러오는 중…</div>
   </label>
 
@@ -71,6 +79,7 @@
   <div class="msg" id="msg"></div>
 </main>
 <script src="parser.js"></script>
+<script src="xlsx.js"></script>
 <script src="filler.js"></script>
 <script src="popup.js"></script>
 </body>

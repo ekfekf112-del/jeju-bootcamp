@@ -15,7 +15,7 @@ function render(data) {
   const qs = data.items.filter(i => i.type === 'question');
   const secs = data.items.filter(i => i.type === 'section');
   $('summary').innerHTML = `${esc(data.title || '(제목 없음)')}<br><small>질문 ${qs.length}개 · 묶음 ${secs.length}개</small>`;
-  const KIND = { radio: '객관식', checkbox: '체크박스', paragraph: '장문형' };
+  const KIND = { radio: '객관식', checkbox: '체크박스', paragraph: '장문형', short: '단답형' };
   $('list').innerHTML = data.items.map(i => {
     if (i.type === 'section') return `<li class="sec">📁 ${esc(i.title)}</li>`;
     const extra = [
@@ -28,7 +28,7 @@ function render(data) {
   $('preview').hidden = false;
   $('run').disabled = qs.length === 0;
   $('auto').disabled = qs.length === 0;
-  if (!qs.length) showMsg('질문을 찾지 못했어요. "### 1. 질문" 모양으로 쓴 파일인지 확인해 주세요.', 'err');
+  if (!qs.length) showMsg('질문을 찾지 못했어요. 엑셀 양식의 \'질문\' 시트에 질문을 적었는지 확인해 주세요.', 'err');
   else if (data.closing) showMsg(`마무리 인사("${data.closing.slice(0, 30)}")는 폼 설정 → 프레젠테이션 → 확인 메시지에 직접 넣어 주세요.`, 'info');
 }
 
@@ -37,7 +37,9 @@ $('file').addEventListener('change', async e => {
   if (!f) return;
   $('fileName').textContent = f.name;
   try {
-    survey = parseSurveyMd(await f.text());
+    survey = /\.xlsx$/i.test(f.name)
+      ? await parseSurveyXlsx(await f.arrayBuffer())
+      : parseSurveyMd(await f.text());
     render(survey);
   } catch (err) {
     showMsg('파일을 읽지 못했어요: ' + err.message, 'err');

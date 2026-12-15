@@ -20,7 +20,8 @@ async function fillGoogleForm(data, opts) {
     kinds: {
       radio: ['객관식 질문', 'Multiple choice'],
       checkbox: ['체크박스', 'Checkboxes'],
-      paragraph: ['장문형', 'Paragraph']
+      paragraph: ['장문형', 'Paragraph'],
+      short: ['단답형', 'Short answer']
     }
   };
   const D = Math.max(150, Number(opts && opts.delay) || 450);
@@ -208,7 +209,7 @@ async function fillGoogleForm(data, opts) {
       await sleep(D);
       await setText(titleField(card), item.title);
       await setKind(card, item.kind);
-      if (item.kind !== 'paragraph') await setOptions(card, item);
+      if ((item.kind === 'radio' || item.kind === 'checkbox') && item.options.length) await setOptions(card, item);
       await setRequired(card, item.required);
       if (opts.help && item.help) {
         try { await setHelp(card, item.help); }
