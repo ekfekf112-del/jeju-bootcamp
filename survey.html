@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e5f6e">
+<title>제주 여행 경험 설문</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sea:#0e5f6e;        /* 제주 바다 */
+  --sea-deep:#0a3f4a;
+  --sky:#d9f0f2;
+  --tangerine:#ff8a1f;  /* 감귤 */
+  --tangerine-soft:#fff1e2;
+  --basalt:#23292b;     /* 현무암 */
+  --stone:#6b7477;
+  --line:#e3e8e8;
+  --card:#ffffff;
+  --ok:#2f8f5b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;
+  color:var(--basalt);
+  background:linear-gradient(180deg,var(--sky) 0%,#eef7f6 45%,#f7f4ee 100%);
+  min-height:100dvh;
+  display:flex;flex-direction:column;
+  overflow-x:hidden;
+}
+.disp{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-weight:400;letter-spacing:-.01em;word-break:keep-all}
+
+/* ---------- 상단: 진행 바 ---------- */
+header{
+  position:sticky;top:0;z-index:5;
+  padding:calc(env(safe-area-inset-top) + 12px) 20px 10px;
+  background:rgba(217,240,242,.85);backdrop-filter:blur(8px);
+}
+.bar-row{display:flex;align-items:center;gap:12px;max-width:560px;margin:0 auto}
+.back{
+  width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:var(--sea);
+  font-size:18px;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer;
+  transition:opacity .2s;
+}
+.back[disabled]{opacity:0;pointer-events:none}
+.track{flex:1;height:10px;border-radius:99px;background:#fff;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+.fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--sea),#2aa3a0 60%,var(--tangerine));transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.count{min-width:44px;text-align:right;font-size:13px;font-weight:700;color:var(--sea)}
+header.hide .bar-row{visibility:hidden}
+
+/* ---------- 본문 ---------- */
+main{flex:1;display:flex;justify-content:center;padding:8px 20px 140px;position:relative;z-index:1}
+.screen{width:100%;max-width:560px;display:none;animation:in .4s cubic-bezier(.2,.8,.2,1)}
+.screen.on{display:block}
+.screen.back-anim{animation:inBack .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes inBack{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+
+.section{display:inline-block;margin:18px 0 10px;padding:4px 10px;border-radius:99px;background:var(--tangerine-soft);color:#c25e00;font-size:12px;font-weight:700}
+.qnum{font-size:15px;color:var(--sea);margin:0 0 6px}
+h2.q{font-size:26px;line-height:1.3;margin:0 0 8px}
+.hint{font-size:14px;color:var(--stone);margin:0 0 18px}
+
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{
+  position:relative;display:flex;align-items:center;gap:12px;
+  width:100%;min-height:56px;padding:14px 16px;border-radius:16px;
+  background:var(--card);border:2px solid transparent;
+  box-shadow:0 1px 2px rgba(10,63,74,.06),0 4px 14px rgba(10,63,74,.05);
+  font:inherit;font-size:16px;color:var(--basalt);text-align:left;cursor:pointer;
+  transition:border-color .15s,background .15s,transform .1s;
+}
+.opt:active{transform:scale(.985)}
+.opt .mark{
+  flex:none;width:24px;height:24px;border:2px solid #c9d2d3;display:grid;place-items:center;
+  color:#fff;font-size:14px;transition:all .15s;
+}
+.opt[data-kind=single] .mark{border-radius:50%}
+.opt[data-kind=multi] .mark{border-radius:7px}
+.opt.sel{border-color:var(--sea);background:#f2fafa}
+.opt.sel .mark{background:var(--sea);border-color:var(--sea)}
+.opt.sel .mark::after{content:'✓'}
+.opt.dim{opacity:.45}
+.opt .skip{margin-left:auto;font-size:12px;color:var(--stone)}
+.other-input{
+  display:none;width:100%;margin-top:-2px;padding:14px 16px;border-radius:14px;border:2px solid var(--sea);
+  font:inherit;font-size:16px;background:#fff;outline:none;
+}
+.other-input.show{display:block}
+textarea{
+  width:100%;min-height:180px;padding:16px;border-radius:16px;border:2px solid var(--line);
+  font:inherit;font-size:16px;line-height:1.6;resize:vertical;background:#fff;outline:none;
+}
+textarea:focus{border-color:var(--sea)}
+.limit{font-size:13px;color:#c25e00;min-height:20px;margin-top:10px}
+
+/* ---------- 하단 버튼 ---------- */
+footer{
+  position:fixed;left:0;right:0;bottom:0;z-index:6;
+  padding:14px 20px calc(env(safe-area-inset-bottom) + 16px);
+  background:linear-gradient(180deg,rgba(247,244,238,0),#f7f4ee 35%);
+}
+.next{
+  display:block;width:100%;max-width:560px;margin:0 auto;height:58px;border:0;border-radius:18px;
+  background:var(--sea);color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;
+  box-shadow:0 8px 20px rgba(14,95,110,.28);transition:background .2s,opacity .2s,transform .1s;
+}
+.next:active{transform:scale(.98)}
+.next[disabled]{background:#9fb4b7;box-shadow:none;cursor:not-allowed}
+.next.submit{background:var(--tangerine);box-shadow:0 8px 20px rgba(255,138,31,.35)}
+footer.hide{display:none}
+
+/* ---------- 시작·감사 화면 ---------- */
+.hero{padding-top:6vh;text-align:center}
+.hero .tag{display:inline-block;padding:6px 12px;border-radius:99px;background:#fff;color:var(--sea);font-size:13px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.hero h1{font-size:40px;line-height:1.2;margin:18px 0 12px;color:var(--sea-deep)}
+.hero h1 em{font-style:normal;color:var(--tangerine)}
+.hero p{font-size:16px;line-height:1.7;color:#4a5457;margin:0 auto 22px;max-width:28em}
+.meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.meta span{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.75);font-size:13px;color:var(--basalt)}
+.tangerine{font-size:64px;line-height:1;margin-top:8px;filter:drop-shadow(0 6px 10px rgba(255,138,31,.3));animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-6deg)}}
+.thanks h1{font-size:36px}
+.small-link{display:inline-block;margin-top:26px;font-size:13px;color:var(--stone);background:none;border:0;text-decoration:underline;cursor:pointer;font-family:inherit}
+
+/* ---------- 배경: 오름 능선과 파도 ---------- */
+.scenery{position:fixed;left:0;right:0;bottom:0;height:220px;z-index:0;pointer-events:none}
+.scenery svg{position:absolute;bottom:0;width:100%;height:100%}
+.wave{animation:drift 12s linear infinite}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+@media (min-width:700px){
+  h2.q{font-size:30px}
+  .hero h1{font-size:48px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header id="head" class="hide">
+  <div class="bar-row">
+    <button class="back" id="back" aria-label="이전 문항" disabled>←</button>
+    <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="track"><div class="fill" id="fill"></div></div>
+    <div class="count" id="count">0/10</div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<footer id="foot" class="hide">
+  <button class="next" id="next">다음</button>
+</footer>
+
+<div class="scenery" aria-hidden="true">
+  <svg viewBox="0 0 1200 220" preserveAspectRatio="none">
+    <!-- 멀리 있는 오름들 -->
+    <path d="M0 150 C120 120 180 70 300 72 C400 74 440 130 540 128 C640 126 700 60 820 58 C930 56 990 118 1080 120 C1140 122 1180 110 1200 104 L1200 220 L0 220Z" fill="#bfe1df" opacity=".55"/>
+    <path d="M0 175 C90 160 160 120 250 122 C330 124 380 162 470 160 C560 158 620 112 720 110 C820 108 880 158 980 158 C1060 158 1130 140 1200 132 L1200 220 L0 220Z" fill="#8fc8c2" opacity=".5"/>
+  </svg>
+  <svg viewBox="0 0 2400 220" preserveAspectRatio="none" style="width:200%">
+    <path class="wave" d="M0 196 Q150 180 300 196 T600 196 T900 196 T1200 196 T1500 196 T1800 196 T2100 196 T2400 196 L2400 220 L0 220Z" fill="#0e5f6e" opacity=".22"/>
+  </svg>
+</div>
+
+<script>
+/* docs/설문지.md 의 10문항 */
+const QUESTIONS = [
+  {id:'q1', section:'기본 정보', type:'single', title:'나이대를 골라 주세요.',
+   options:['10대','20대','30대','40대','50대','60대 이상']},
+  {id:'q2', section:'기본 정보', type:'single', title:'이번(또는 가장 최근) 제주 여행은 누구와 함께했나요?',
+   options:['혼자','친구·연인','가족 (아이 동반)','가족 (아이 없음)','단체·회사',{label:'기타',other:true}]},
+  {id:'q3', section:'여행 경험', type:'single', title:'제주에서 가장 많이 쓴 이동 수단은 무엇인가요?', hint:'하나만 골라 주세요.',
+   options:['렌터카','버스','택시','자전거·전동킥보드','투어 버스·여행사 차량',{label:'기타',other:true}]},
+  {id:'q4', section:'여행 경험', type:'multi', title:'여행 중 불편했던 점이 있었다면 모두 골라 주세요.', hint:'여러 개 고를 수 있어요.',
+   options:['버스 노선을 알기 어려움','버스 도착 시간을 알기 어려움','주차할 곳 찾기','갑작스러운 날씨 변화 (바람, 비, 안개)',
+     '식당·카페 대기 시간','식당·카페 영업시간을 알기 어려움','관광지 혼잡도를 미리 알기 어려움',
+     '오름·관광지가 출입 통제 중인지 알기 어려움','오름·관광지 휴무일을 알기 어려움','화장실 위치를 찾기 어려움',
+     '입장료·음식값을 미리 알기 어려움','외국어 안내 부족',{label:'기타',other:true},
+     {label:'불편했던 점이 없었다',exclusive:true,skip:'q6'}]},
+  {id:'q5', section:'여행 경험', type:'single', title:'4번에서 고른 불편 때문에 여행 일정이 바뀐 적이 있나요?',
+   options:['일정은 그대로였다','일정을 일부 바꿨다','계획한 곳을 아예 가지 못했다']},
+  {id:'q6', section:'여행 경험', type:'multi', title:'여행 정보는 주로 어디서 찾았나요?', hint:'모두 골라 주세요.',
+   options:['포털 검색 (네이버, 구글 등)','지도 앱','인스타그램·유튜브 등 SNS','여행 블로그·카페','제주 공식 관광 사이트·앱',
+     '현지 사람, 숙소 직원에게 물어봄',{label:'따로 찾아보지 않았다',exclusive:true},{label:'기타',other:true}]},
+  {id:'q7', section:'여행 경험', type:'single', title:'정보를 찾을 때 아쉬웠던 점에 가장 가까운 것을 골라 주세요.', hint:'하나만 골라 주세요.',
+   options:['정보가 오래되어 실제와 달랐다','여러 앱·사이트를 오가야 했다','광고가 너무 많았다',
+     '지금의 날씨·혼잡·통제 상황을 알 수 없었다','아쉬운 점이 없었다',{label:'기타',other:true}]},
+  {id:'q8', section:'여행 경험', type:'multi', max:2, title:'제주 여행 앱에 다음 기능이 있다면 쓰고 싶은 것을 골라 주세요.', hint:'최대 2개까지 고를 수 있어요.',
+   options:['날씨에 맞춘 코스 추천','관광지·오름 혼잡도 알림','관광지·오름 출입 통제 알림','버스 도착 시간 안내',
+     '주차장 빈자리 정보','근처 식당 대기 정보','제주 이야기(전설, 역사) 안내',
+     {label:'쓰고 싶은 기능이 없다',exclusive:true,skip:'q10',autofill:{q9:'8번에서 "없다"를 골랐다'}},{label:'기타',other:true}]},
+  {id:'q9', section:'여행 경험', type:'single', title:'8번에서 고른 기능이 있는 앱이 나온다면, 다음 제주 여행에서 쓸 생각이 있나요?',
+   options:['쓸 것 같다','잘 모르겠다','쓰지 않을 것 같다','8번에서 "없다"를 골랐다']},
+  {id:'q10', section:'자유 의견', type:'text', optional:true,
+   title:'제주 여행 중 "이런 게 있었으면" 싶었던 순간이 있었다면 자유롭게 적어 주세요.', hint:'선택 문항이에요. 비워 두고 제출해도 괜찮아요.'}
+];
+
+const STORE = 'jeju-survey-responses';
+const answers = {};           // id -> {values:[], other:''} 또는 {text:''}
+let order = [];               // 지나온 화면 기록 (뒤로 가기용)
+let cur = 'intro';
+
+const $ = s => document.querySelector(s);
+const main = $('#main'), next = $('#next'), back = $('#back');
+const opt = o => typeof o === 'string' ? {label:o} : o;
+const idx = id => QUESTIONS.findIndex(q => q.id === id);
+
+/* ---------- 화면 그리기 ---------- */
+function render(dir){
+  main.innerHTML = '';
+  const el = document.createElement('section');
+  el.className = 'screen on' + (dir === 'back' ? ' back-anim' : '');
+  if (cur === 'intro') el.innerHTML = introHTML();
+  else if (cur === 'thanks') el.innerHTML = thanksHTML();
+  else el.appendChild(questionEl(QUESTIONS[idx(cur)]));
+  main.appendChild(el);
+  updateChrome();
+  window.scrollTo({top:0});
+  if (cur === 'intro') $('#start').onclick = () => go(QUESTIONS[0].id);
+  if (cur === 'thanks') {
+    $('#again').onclick = restart;
+    $('#csv').onclick = downloadCSV;
+  }
+}
+
+function introHTML(){
+  return `<div class="hero">
+    <div class="tangerine">🍊</div>
+    <span class="tag">제주 여행자 앱 기획 설문</span>
+    <h1 class="disp">제주 여행,<br><em>어떠셨어요?</em></h1>
+    <p>좋았던 점이든 불편했던 점이든 있는 그대로 답해 주세요.<br>정답은 없어요.</p>
+    <div class="meta"><span>📝 10문항</span><span>⏱ 약 3분</span><span>🔒 익명</span></div>
+    <button class="next" id="start" style="margin-top:34px">시작하기</button>
+  </div>`;
+}
+
+function thanksHTML(){
+  const n = loadAll().length;
+  return `<div class="hero thanks">
+    <div class="tangerine">🌊</div>
+    <h1 class="disp">고맙수다!</h1>
+    <p>소중한 응답이 잘 저장되었어요.<br>여러분의 이야기로 더 편한 제주 여행 앱을 만들게요.</p>
+    <div class="meta"><span>🍊 혼저 옵서예, 다음 제주에서 만나요</span></div>
+    <button class="next" id="again" style="margin-top:34px;background:#fff;color:var(--sea);box-shadow:0 1px 3px rgba(0,0,0,.08)">처음으로</button>
+    <button class="small-link" id="csv">이 기기에 모인 응답 ${n}개 · CSV로 내려받기</button>
+  </div>`;
+}
+
+function questionEl(q){
+  const wrap = document.createElement('div');
+  const n = idx(q.id) + 1;
+  wrap.innerHTML = `<span class="section">${q.section}</span>
+    <p class="qnum disp">Q${n}.</p>
+    <h2 class="q disp" id="qt">${q.title}</h2>
+    ${q.hint ? `<p class="hint">${q.hint}</p>` : ''}`;
+
+  if (q.type === 'text') {
+    const ta = document.createElement('textarea');
+    ta.placeholder = '예) 비 오는 날 갈 만한 실내 장소를 한 번에 찾고 싶었어요.';
+    ta.maxLength = 1000;
+    ta.value = answers[q.id]?.text || '';
+    ta.oninput = () => { answers[q.id] = {text:ta.value}; updateChrome(); };
+    wrap.appendChild(ta);
+    return wrap;
+  }
+
+  const a = answers[q.id] || (answers[q.id] = {values:[], other:''});
+  delete a.skipped;   // 건너뛰었던 문항에 다시 들어오면 직접 답한 것으로 봄
+  const box = document.createElement('div');
+  box.className = 'opts'; box.setAttribute('role', q.type === 'single' ? 'radiogroup' : 'group');
+  box.setAttribute('aria-labelledby','qt');
+  const msg = document.createElement('div'); msg.className = 'limit'; msg.setAttribute('aria-live','polite');
+
+  q.options.map(opt).forEach(o => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt'; b.dataset.kind = q.type;
+    b.setAttribute('role', q.type === 'single' ? 'radio' : 'checkbox');
+    b.innerHTML = `<span class="mark"></span><span>${o.label}</span>${o.skip ? '<span class="skip">다음 문항 건너뜀</span>' : ''}`;
+    box.appendChild(b);
+    let input;
+    if (o.other) {
+      input = document.createElement('input');
+      input.className = 'other-input'; input.placeholder = '직접 적어 주세요'; input.maxLength = 100;
+      input.value = a.other;
+      input.oninput = () => { a.other = input.value; updateChrome(); };
+      box.appendChild(input);
+    }
+    b.onclick = () => {
+      msg.textContent = '';
+      const has = a.values.includes(o.label);
+      if (q.type === 'single') {
+        a.values = [o.label];
+      } else if (has) {
+        a.values = a.values.filter(v => v !== o.label);
+      } else if (o.exclusive) {
+        a.values = [o.label];
+      } else {
+        const ex = q.options.map(opt).filter(x => x.exclusive).map(x => x.label);
+        const vals = a.values.filter(v => !ex.includes(v));
+        if (q.max && vals.length >= q.max) { msg.textContent = `최대 ${q.max}개까지 고를 수 있어요. 하나를 먼저 해제해 주세요.`; return; }
+        a.values = [...vals, o.label];
+      }
+      if (!a.values.includes('기타')) a.other = '';
+      paint();
+      updateChrome();
+      if (o.other && a.values.includes('기타')) setTimeout(() => input.focus(), 50);
+      // 한 개만 고르는 문항은 고르면 바로 다음으로
+      if (q.type === 'single' && !o.other) setTimeout(() => { if (cur === q.id) forward(); }, 280);
+    };
+  });
+
+  function paint(){
+    const ex = q.options.map(opt).filter(x => x.exclusive).map(x => x.label);
+    const exSel = a.values.some(v => ex.includes(v));
+    const full = q.max && a.values.filter(v => !ex.includes(v)).length >= q.max;
+    box.querySelectorAll('.opt').forEach((b, i) => {
+      const o = opt(q.options[i]);
+      const on = a.values.includes(o.label);
+      b.classList.toggle('sel', on);
+      b.setAttribute('aria-checked', on);
+      b.classList.toggle('dim', !on && ((exSel && !o.exclusive) || (full && !o.exclusive)));
+    });
+    box.querySelectorAll('.other-input').forEach(i => i.classList.toggle('show', a.values.includes('기타')));
+  }
+  paint();
+  wrap.appendChild(box); wrap.appendChild(msg);
+  return wrap;
+}
+
+/* ---------- 진행 바·버튼 ---------- */
+function isAnswered(q){
+  const a = answers[q.id];
+  if (q.type === 'text') return true;
+  if (!a || !a.values.length) return false;
+  if (a.values.includes('기타') && !a.other.trim()) return false;
+  return true;
+}
+
+function updateChrome(){
+  const inQ = cur !== 'intro' && cur !== 'thanks';
+  $('#head').classList.toggle('hide', !inQ);
+  $('#foot').classList.toggle('hide', !inQ);
+  back.disabled = !inQ || order.length === 0;
+  if (!inQ) return;
+  const i = idx(cur), q = QUESTIONS[i];
+  const done = i + (isAnswered(q) && q.type !== 'text' ? 1 : 0);
+  const pct = cur === 'q10' ? 100 * (9 + (answers.q10?.text?.trim() ? 1 : 0.5)) / 10 : 100 * done / QUESTIONS.length;
+  $('#fill').style.width = pct + '%';
+  $('#track').setAttribute('aria-valuenow', i + 1);
+  $('#count').textContent = `${i + 1}/${QUESTIONS.length}`;
+  const last = cur === QUESTIONS[QUESTIONS.length - 1].id;
+  next.textContent = last ? '제출하기' : '다음';
+  next.classList.toggle('submit', last);
+  next.disabled = !isAnswered(q);
+}
+
+/* ---------- 이동 ---------- */
+function go(id, dir){ if (dir !== 'back') order.push(cur); cur = id; render(dir); }
+
+function forward(){
+  const q = QUESTIONS[idx(cur)];
+  if (!isAnswered(q)) return;
+  if (cur === 'q10') return submit();
+  const chosen = (answers[q.id]?.values || []).map(v => q.options.map(opt).find(o => o.label === v)).filter(Boolean);
+  const jump = chosen.find(o => o.skip);
+  // 건너뛰는 문항은 자동으로 채우거나 비워 둠
+  QUESTIONS.slice(idx(cur) + 1, jump ? idx(jump.skip) : idx(cur) + 1).forEach(s => {
+    const fill = jump.autofill && jump.autofill[s.id];
+    answers[s.id] = fill ? {values:[fill], other:'', auto:true} : {values:[], other:'', skipped:true};
+  });
+  const to = jump ? jump.skip : QUESTIONS[idx(cur) + 1].id;
+  if (!jump && answers[to]?.auto) delete answers[to];   // 답을 바꿨다면 자동으로 채운 답은 지움
+  go(to);
+}
+
+back.onclick = () => { if (order.length) { const prev = order.pop(); cur = prev; render('back'); } };
+next.onclick = forward;
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && e.target.tagName !== 'TEXTAREA' && !next.disabled && !$('#foot').classList.contains('hide')) { e.preventDefault(); forward(); }
+});
+
+/* ---------- 제출·저장 ---------- */
+let memory = [];   // 브라우저 저장소를 못 쓰는 환경을 위한 예비 보관함
+function loadAll(){ try { return JSON.parse(localStorage.getItem(STORE)) || memory; } catch { return memory; } }
+
+function submit(){
+  const row = {submittedAt: new Date().toISOString()};
+  QUESTIONS.forEach(q => {
+    const a = answers[q.id];
+    if (q.type === 'text') row[q.id] = a?.text?.trim() || '';
+    else if (!a || a.skipped) row[q.id] = '(건너뜀)';
+    else row[q.id] = a.values.map(v => v === '기타' ? `기타: ${a.other.trim()}` : v).join(' | ');
+  });
+  const all = loadAll(); all.push(row);
+  memory = all;
+  try { localStorage.setItem(STORE, JSON.stringify(all)); } catch {}
+  order = []; cur = 'thanks'; render();
+}
+
+function restart(){ for (const k in answers) delete answers[k]; order = []; cur = 'intro'; render(); }
+
+function downloadCSV(){
+  const all = loadAll();
+  if (!all.length) return;
+  const cols = ['submittedAt', ...QUESTIONS.map(q => q.id)];
+  const head = ['제출 시각', ...QUESTIONS.map((q, i) => `Q${i + 1}. ${q.title}`)];
+  const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = '﻿' + [head, ...all.map(r => cols.map(c => r[c]))].map(r => r.map(esc).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  a.download = 'jeju-survey-responses.csv';
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+render();
+</script>
+</body>
+</html>
