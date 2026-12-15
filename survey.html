@@ -386,11 +386,56 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey && e.target.tagName !== 'TEXTAREA' && !next.disabled && !$('#foot').classList.contains('hide')) { e.preventDefault(); forward(); }
 });
 
+/* ---------- 구글 폼으로 보내기 ----------
+   구글 폼 "제주 여행 경험 조사 설문"의 질문별 번호(entry)예요.
+   폼의 질문이나 보기 글자를 바꾸면 이 페이지의 글자도 똑같이 맞춰야 응답이 들어가요. */
+const GOOGLE_FORM = {
+  action: 'https://docs.google.com/forms/d/e/1FAIpQLSczKJkgfzu44VCbimHULDPY2rsq7PCMoyC8JPI-P1p7UaKp2Q/formResponse',
+  pages: '0,1,2',   // 폼의 섹션 3개를 모두 지나왔다는 표시
+  entry: {q1:2139117850, q2:169767477, q3:614724222, q4:785277795, q5:2112522233,
+          q6:1794848405, q7:801908, q8:561575998, q9:493071195, q10:542640942}
+};
+const PENDING = 'jeju-survey-pending';   // 인터넷이 끊겨 못 보낸 응답
+
+function toFormData(a){
+  const p = new URLSearchParams();
+  QUESTIONS.forEach(q => {
+    const id = 'entry.' + GOOGLE_FORM.entry[q.id], v = a[q.id];
+    if (q.type === 'text') { if (v?.text?.trim()) p.append(id, v.text.trim()); return; }
+    if (!v || v.skipped) return;
+    v.values.forEach(x => {
+      if (x === '기타') { p.append(id, '__other_option__'); p.append(id + '.other_option_response', v.other.trim()); }
+      else p.append(id, x);
+    });
+  });
+  p.append('pageHistory', GOOGLE_FORM.pages);
+  return p.toString();
+}
+
+async function sendToForm(body){
+  // 구글 폼은 다른 사이트에서 결과를 읽지 못하게 해서(no-cors) 성공 여부는 알 수 없어요.
+  // 인터넷이 끊긴 경우만 실패로 보고 나중에 다시 보내요.
+  await fetch(GOOGLE_FORM.action, {method:'POST', mode:'no-cors',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'}, body});
+}
+
+function pendingList(){ try { return JSON.parse(localStorage.getItem(PENDING)) || []; } catch { return []; } }
+function savePending(list){ try { localStorage.setItem(PENDING, JSON.stringify(list)); } catch {} }
+
+async function flushPending(){
+  const list = pendingList(); if (!list.length) return;
+  const left = [];
+  for (const body of list) { try { await sendToForm(body); } catch { left.push(body); } }
+  savePending(left);
+}
+
 /* ---------- 제출·저장 ---------- */
 let memory = [];   // 브라우저 저장소를 못 쓰는 환경을 위한 예비 보관함
 function loadAll(){ try { return JSON.parse(localStorage.getItem(STORE)) || memory; } catch { return memory; } }
 
 function submit(){
+  const body = toFormData(answers);
+  sendToForm(body).catch(() => savePending([...pendingList(), body]));
   const row = {submittedAt: new Date().toISOString()};
   QUESTIONS.forEach(q => {
     const a = answers[q.id];
@@ -420,6 +465,8 @@ function downloadCSV(){
 }
 
 render();
+flushPending();
+window.addEventListener('online', flushPending);
 </script>
 </body>
 </html>
