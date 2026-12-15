@@ -27,6 +27,7 @@ function render(data) {
   }).join('');
   $('preview').hidden = false;
   $('run').disabled = qs.length === 0;
+  $('auto').disabled = qs.length === 0;
   if (!qs.length) showMsg('질문을 찾지 못했어요. "### 1. 질문" 모양으로 쓴 파일인지 확인해 주세요.', 'err');
   else if (data.closing) showMsg(`마무리 인사("${data.closing.slice(0, 30)}")는 폼 설정 → 프레젠테이션 → 확인 메시지에 직접 넣어 주세요.`, 'info');
 }
@@ -41,6 +42,39 @@ $('file').addEventListener('change', async e => {
   } catch (err) {
     showMsg('파일을 읽지 못했어요: ' + err.message, 'err');
   }
+});
+
+function currentOpts() {
+  return {
+    sections: $('optSections').checked,
+    help: $('optHelp').checked,
+    delay: Number($('optDelay').value)
+  };
+}
+
+// 확장 프로그램에 함께 들어 있는 설문지.md 를 열자마자 불러옵니다.
+(async () => {
+  try {
+    const res = await fetch('survey.md');
+    if (!res.ok) throw new Error(res.status);
+    survey = parseSurveyMd(await res.text());
+    $('fileName').textContent = '기본 설문지.md를 불러왔어요';
+    render(survey);
+  } catch {
+    $('fileName').textContent = '설문지.md 파일을 골라 주세요';
+  }
+})();
+
+// 새 폼을 열고, 그 폼이 준비되면 auto.js 가 예약된 설문을 입력합니다.
+$('auto').addEventListener('click', async () => {
+  if (!survey) return;
+  if (typeof chrome === 'undefined' || !chrome.storage) {
+    showMsg('크롬 확장 프로그램으로 설치해서 열어야 쓸 수 있어요.', 'err');
+    return;
+  }
+  await chrome.storage.local.set({ pendingFill: { survey, opts: currentOpts(), at: Date.now() } });
+  await chrome.tabs.create({ url: 'https://docs.google.com/forms/create', active: true });
+  // 새 탭이 열리면 이 창은 닫히고, 입력은 새 폼 화면에서 저절로 시작돼요.
 });
 
 $('run').addEventListener('click', async () => {
@@ -60,11 +94,7 @@ $('run').addEventListener('click', async () => {
     const [res] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       func: fillGoogleForm,
-      args: [survey, {
-        sections: $('optSections').checked,
-        help: $('optHelp').checked,
-        delay: Number($('optDelay').value)
-      }]
+      args: [survey, currentOpts()]
     });
     const r = res && res.result;
     if (r && r.ok) showMsg(`끝났어요! 질문 ${r.done}개를 입력했어요. 폼에서 한 번 훑어봐 주세요.`, 'ok');
