@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>설문지.md → 구글 폼</title>
+<style>
+  :root { --sea:#0b5d6b; --sea-2:#d8eef0; --tangerine:#ff8a1f; --stone:#5b6b6e; }
+  * { box-sizing: border-box; }
+  body { margin:0; width:380px; font:14px/1.5 "Pretendard","Malgun Gothic",sans-serif; color:#1f2d30; background:#f6fbfb; }
+  header { background:linear-gradient(135deg,var(--sea),#138a8c); color:#fff; padding:14px 16px 12px; }
+  header h1 { margin:0; font-size:16px; }
+  header p { margin:2px 0 0; font-size:12px; opacity:.85; }
+  main { padding:14px 16px 16px; }
+  .drop { display:block; border:2px dashed #9cc9cc; border-radius:12px; padding:14px; text-align:center; background:#fff; cursor:pointer; }
+  .drop:hover { border-color:var(--sea); }
+  .drop input { display:none; }
+  .drop b { color:var(--sea); }
+  .file { font-size:12px; color:var(--stone); margin-top:4px; }
+  .summary { margin:12px 0 6px; font-weight:700; }
+  .summary small { font-weight:400; color:var(--stone); }
+  ol { margin:0; padding:0; list-style:none; max-height:230px; overflow:auto; border-radius:10px; background:#fff; border:1px solid #e3eeee; }
+  li { padding:7px 10px; border-bottom:1px solid #eef4f4; font-size:12.5px; }
+  li:last-child { border-bottom:0; }
+  li.sec { background:var(--sea-2); font-weight:700; color:var(--sea); }
+  .tag { display:inline-block; font-size:11px; padding:0 6px; border-radius:6px; margin-right:4px; background:#eef4f4; color:var(--stone); }
+  .tag.radio { background:#e3f1ff; color:#2364aa; }
+  .tag.checkbox { background:#fff1e0; color:#b35a00; }
+  .tag.paragraph { background:#efe9ff; color:#5b3fb5; }
+  .opts { color:var(--stone); font-size:11.5px; }
+  fieldset { border:0; padding:0; margin:12px 0 0; display:grid; gap:4px; font-size:12.5px; }
+  button#run { width:100%; margin-top:12px; padding:11px; border:0; border-radius:12px; background:var(--tangerine); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+  button#run:disabled { background:#c9d3d4; cursor:not-allowed; }
+  .msg { margin-top:10px; font-size:12.5px; padding:8px 10px; border-radius:10px; display:none; }
+  .msg.show { display:block; }
+  .msg.ok { background:#e6f6ec; color:#1c6b3a; }
+  .msg.err { background:#fff0f0; color:#a12828; }
+  .msg.info { background:var(--sea-2); color:var(--sea); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🍊 설문지.md → 구글 폼 자동 입력</h1>
+  <p>구글 폼 편집 화면을 연 채로 이 창에서 파일을 올려 주세요.</p>
+</header>
+<main>
+  <label class="drop">
+    <input id="file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain">
+    <b>설문지.md 파일 고르기</b>
+    <div class="file" id="fileName">아직 고른 파일이 없어요</div>
+  </label>
+
+  <div id="preview" hidden>
+    <div class="summary" id="summary"></div>
+    <ol id="list"></ol>
+    <fieldset>
+      <label><input type="checkbox" id="optSections" checked> "## 묶음"마다 섹션(페이지) 나누기</label>
+      <label><input type="checkbox" id="optHelp" checked> 괄호 안내를 질문 설명으로 넣기</label>
+      <label>입력 속도
+        <select id="optDelay">
+          <option value="300">빠르게</option>
+          <option value="450" selected>보통</option>
+          <option value="800">천천히 (실패할 때)</option>
+        </select>
+      </label>
+    </fieldset>
+  </div>
+
+  <button id="run" disabled>지금 열린 구글 폼에 입력하기</button>
+  <div class="msg" id="msg"></div>
+</main>
+<script src="parser.js"></script>
+<script src="filler.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
