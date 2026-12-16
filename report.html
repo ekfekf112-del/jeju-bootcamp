@@ -161,6 +161,47 @@ td.n{text-align:right}
   }
 }
 
+/* 대표 그룹 */
+.group .gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.group .gh i{width:12px;height:12px;border-radius:3px;flex:none}
+.group .gh h3{margin:0;flex:1}
+.group .gn{font-weight:700;font-variant-numeric:tabular-nums}
+.group .meta{margin-top:4px}
+.facts{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;margin:0;font-size:14px}
+.facts dt{color:var(--text-secondary)}
+.facts dd{margin:0}
+.persona{margin-top:14px;background:var(--track);border-radius:12px;padding:12px 14px;font-size:14px}
+.persona .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.persona .badge{font-size:11.5px;font-weight:700;background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:1px 7px;color:var(--text-secondary)}
+.persona p{margin:0 0 8px}
+.persona dl{display:grid;grid-template-columns:80px minmax(0,1fr);gap:4px 10px;margin:0}
+.persona dt{color:var(--text-secondary)}
+.persona dd{margin:0}
+.persona blockquote{margin:10px 0 0;padding-left:10px;border-left:3px solid var(--accent);font-weight:600}
+
+/* 맨 위 버튼 */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.toolbar button,.toolbar a{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;padding:9px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);text-decoration:none;cursor:pointer}
+.toolbar button:hover,.toolbar a:hover{border-color:var(--bar)}
+.toolbar .primary{background:var(--bar);color:var(--surface-1);border-color:var(--bar)}
+
+/* 인쇄 (PDF로 저장): A4, 그래프·카드가 페이지 중간에서 잘리지 않게 */
+@page{size:A4;margin:14mm 12mm}
+@media print{
+  body.viz-root{background:#fff;padding:0;font-size:12.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{max-width:none}
+  .no-print,#tip,details{display:none !important}
+  .card,.kpi,.insights li,.notice,.qgroup,.segrow,.hm-wrap,.seg,.persona,.facts{break-inside:avoid;page-break-inside:avoid}
+  h2.sec,.card h3{break-after:avoid;page-break-after:avoid}
+  .card,.insights li,.kpi{border-color:#cfcfcf}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .hrow{grid-template-columns:200px minmax(0,1fr) 84px}
+  .hrow .lab{grid-column:auto}
+  .hm{min-width:0}
+  .hm-hint{display:none !important}
+  .hm .rh{position:static}
+}
+
 #tip{position:fixed;z-index:20;pointer-events:none;background:var(--text-primary);color:var(--surface-1);font-size:13px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .1s;max-width:260px}
 .foot{margin-top:28px;font-size:13px;color:var(--text-secondary)}
 .foot a{color:var(--bar)}
@@ -172,6 +213,11 @@ td.n{text-align:right}
     <span class="tag">🍊 제주 여행자 앱 기획</span>
     <h1>제주 여행 경험 설문 리포트</h1>
     <p class="sub" id="sub"></p>
+    <div class="toolbar no-print">
+      <button type="button" class="primary" id="btn-pdf">📄 PDF로 저장</button>
+      <a href="report.docx" download="제주여행설문_리포트.docx">📝 Word로 받기</a>
+      <a href="report.xlsx" download="제주여행설문_결과.xlsx">📊 Excel로 받기</a>
+    </div>
   </div>
 
   <div class="notice" role="note">
@@ -211,6 +257,11 @@ td.n{text-align:right}
     </li>
   </ol>
 
+  <h2 class="sec">대표 그룹 4가지</h2>
+  <p class="secnote" id="seg-note"></p>
+  <div class="card" id="seg-overview"></div>
+  <div id="groups"></div>
+
   <h2 class="sec">기본 정보</h2>
   <div id="q1"></div>
   <div id="q2"></div>
@@ -237,6 +288,24 @@ td.n{text-align:right}
   <p class="foot">원본 데이터: <a href="docs/설문결과.xlsx">docs/설문결과.xlsx</a> · 설문지: <a href="docs/설문지.html">docs/설문지.md</a> · <a href="./">작업 모음으로</a></p>
 </div>
 <div id="tip" role="tooltip"></div>
+
+<!-- 대표 그룹과 페르소나 (report.docx 만들 때도 이 내용을 그대로 씀) -->
+<script type="application/json" id="segments-data">
+[
+  {"id":"g1","icon":"🚌","name":"뚜벅이 혼자족","who":["혼자"],
+   "desc":"차 없이 버스·자전거로 다니는 20대 중심의 혼자 여행자예요.",
+   "persona":{"name":"윤서진 (26세, 직장인)","travel":"연차를 내고 2박 3일 혼자 제주에 와서 버스로 오름과 바닷가를 다녀요.","goal":"차 없이도 하루에 가고 싶은 곳을 알차게 돌고 싶어요.","pain":"버스가 언제 올지, 어느 노선을 타야 할지 몰라 정류장에서 시간을 많이 써요.","wish":"버스 도착 시간과 날씨에 맞춘 혼자 걷기 좋은 코스","quote":"버스가 언제 오는지만 알아도 반나절은 아낄 수 있어요."}},
+  {"id":"g2","icon":"📸","name":"핫플 찾는 동행족","who":["친구·연인","단체·회사"],
+   "desc":"친구·연인·동료와 렌터카로 맛집과 명소를 찾아다니는 가장 큰 그룹이에요.",
+   "persona":{"name":"오민지 (29세, 친구와 여행)","travel":"친구와 렌터카를 빌려 SNS에서 본 맛집과 사진 명소를 하루 4~5곳씩 다녀요.","goal":"기다리는 시간 없이 인기 있는 곳을 많이 가 보고 싶어요.","pain":"맛집 웨이팅이 길고, 명소에 도착하면 주차할 곳이 없거나 사람이 너무 많아요.","wish":"식당 대기 정보와 관광지 혼잡도 알림","quote":"웨이팅이랑 주차 자리만 미리 알면 하루 코스가 훨씬 편해져요."}},
+  {"id":"g3","icon":"🚗","name":"아이 동반 렌터카 가족","who":["가족 (아이 동반)"],
+   "desc":"모두 렌터카로 움직이는 30~40대 부모예요. 앱 사용 의향이 가장 낮아요.",
+   "persona":{"name":"정태호 (41세, 초등학생 두 아이 아빠)","travel":"여름방학에 가족 넷이 렌터카로 4박 5일 동안 아이들이 좋아할 곳 위주로 다녀요.","goal":"아이들이 지치지 않게 짧게 이동하고, 기다리는 시간을 줄이고 싶어요.","pain":"주차할 곳을 찾느라 빙빙 돌고, 아이가 급할 때 화장실·수유실을 찾기 어려워요.","wish":"주차장 빈자리와 비 오는 날 아이와 갈 실내 코스","quote":"아이랑 다닐 땐 주차장과 화장실이 제일 먼저 궁금해요."}},
+  {"id":"g4","icon":"🌿","name":"여유로운 자연·이야기 탐방족","who":["가족 (아이 없음)","부모님 모시고","해외 친구들과"],
+   "desc":"부모님·어른 가족이나 해외 친구와 투어 버스·택시로 천천히 다니는 그룹이에요.",
+   "persona":{"name":"강미숙 (58세, 남편·부모님과 여행)","travel":"부모님을 모시고 투어 버스와 택시로 오름과 마을을 천천히 둘러봐요.","goal":"무리하지 않고 제주의 자연과 이야기를 즐기고 싶어요.","pain":"멀리 찾아간 오름이 출입 통제 중이거나 휴무여서 헛걸음한 적이 있어요.","wish":"출입 통제 알림, 날씨에 맞춘 코스, 제주 이야기 안내","quote":"멀리 갔는데 오름이 통제 중이면 정말 허탈하죠."}}
+]
+</script>
 
 <script>
 /* docs/설문결과.xlsx 에서 꺼낸 원본 응답 (첫 줄은 문항 제목) */
@@ -574,6 +643,63 @@ const GROUPS = [
   card('q10', title(10), `내용이 있는 응답 ${texts.length}개 · 비어 있는 응답 ${empty}개 제외 · 비슷한 내용끼리 묶어 많은 순서로 정렬`, body, items, texts.length);
 }
 
+/* ---------- 대표 그룹 (동행·이동 수단·불편·원하는 기능이 비슷한 사람끼리) ---------- */
+const SEGMENTS = JSON.parse(document.getElementById('segments-data').textContent);
+const segOf = r => SEGMENTS.findIndex(s => s.who.includes(r[2]));
+function tally(rs, col, multi, exclude = []){
+  const m = new Map();
+  rs.forEach(r => (multi ? splitMulti(r[col]) : [r[col]]).filter(x => x && !exclude.includes(x)).forEach(x => m.set(x, (m.get(x) || 0) + 1)));
+  return [...m].sort((a, b) => b[1] - a[1]);
+}
+const topK = (list, base, k) => list.slice(0, k).map(([l, n]) => `${l} ${pct(n, base)}%`).join(' · ');
+const ties = (list, base) => { const top = list.filter(x => x[1] === list[0][1]); return top.map(x => x[0]).join(' · ') + ` (${top.length > 1 ? '각 ' : ''}${pct(top[0][1], base)}%)`; };
+function segFacts(rs){
+  const n = rs.length;
+  return [
+    ['동행', topK(tally(rs, 2), n, 3)],
+    ['연령', topK(tally(rs, 1), n, 2)],
+    ['이동 수단', topK(tally(rs, 3), n, 2)],
+    ['가장 큰 불편', ties(tally(rs, 4, true, ['불편했던 점이 없었다']), n)],
+    ['가장 원하는 기능', ties(tally(rs, 8, true, ['쓰고 싶은 기능이 없다']), n)],
+    ['앱 사용 의향', `"쓸 것 같다" ${pct(rs.filter(r => r[9] === '쓸 것 같다').length, n)}%`]
+  ];
+}
+{
+  const members = SEGMENTS.map((s, i) => ROWS.filter(r => segOf(r) === i));
+  // 확인: 한 사람씩 "가장 닮은 그룹"에 다시 넣어 보고, 원래 그룹과 같은지 셈
+  const tok = r => ['T:' + r[3], ...splitMulti(r[4]).filter(x => x !== '불편했던 점이 없었다').map(x => 'P:' + x), ...splitMulti(r[8]).map(x => 'F:' + x)];
+  const prof = members.map(rs => { const m = {}; rs.forEach(r => new Set(tok(r)).forEach(t => m[t] = (m[t] || 0) + 1 / rs.length)); return m; });
+  const same = ROWS.filter(r => { const t = [...new Set(tok(r))]; const sc = prof.map(p => t.reduce((a, x) => a + (p[x] || 0), 0)); return sc.indexOf(Math.max(...sc)) === segOf(r); }).length;
+  document.getElementById('seg-note').innerHTML = `동행·이동 수단·불편·원하는 기능이 비슷한 사람끼리 묶었어요. 한 사람씩 가장 닮은 그룹에 다시 넣어 보면 <b>${N}명 중 ${same}명(${pct(same, N)}%)</b>이 원래 그룹에 들어가요. 페르소나는 그룹의 특징을 한 사람으로 그려 본 <b>가상 인물</b>이에요.`;
+
+  const items = SEGMENTS.map((s, i) => ({label:`${s.icon} ${s.name}`, n:members[i].length}));
+  const ov = document.getElementById('seg-overview');
+  ov.innerHTML = `<h3>응답자 ${N}명은 이렇게 나뉘어요</h3><p class="meta">막대 하나 = 응답자 전체</p>`;
+  ov.appendChild(seg(items, N, CAT));
+  const facts = members.map(segFacts);
+  const d = document.createElement('details');
+  d.innerHTML = `<summary>표로 보기</summary><div class="hm-wrap"><table><thead><tr><th>그룹</th><th class="n">인원</th>${facts[0].map(f => `<th>${f[0]}</th>`).join('')}</tr></thead><tbody>${
+    SEGMENTS.map((s, i) => `<tr><td>${esc(s.name)}</td><td class="n">${members[i].length}명 · ${pct(members[i].length, N)}%</td>${facts[i].map(f => `<td>${esc(f[1])}</td>`).join('')}</tr>`).join('')
+  }</tbody></table></div>`;
+  ov.appendChild(d);
+
+  const box = document.getElementById('groups'); box.className = 'groups';
+  SEGMENTS.forEach((s, i) => {
+    const p = s.persona, n = members[i].length;
+    box.insertAdjacentHTML('beforeend', `<section class="card group" id="${s.id}">
+      <div class="gh"><i style="background:var(${CAT[i].v})"></i><h3>${s.icon} ${esc(s.name)}</h3><span class="gn">${n}명 · ${pct(n, N)}%</span></div>
+      <p class="meta">${esc(s.desc)} · 2번 답: ${esc(s.who.join(', '))}</p>
+      <dl class="facts">${facts[i].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      <div class="persona">
+        <div class="ph"><span class="badge">페르소나 · 가상 인물</span><b>${esc(p.name)}</b></div>
+        <p>${esc(p.travel)}</p>
+        <dl><dt>바라는 것</dt><dd>${esc(p.goal)}</dd><dt>불편한 점</dt><dd>${esc(p.pain)}</dd><dt>원하는 기능</dt><dd>${esc(p.wish)}</dd></dl>
+        <blockquote>“${esc(p.quote)}”</blockquote>
+      </div>
+    </section>`);
+  });
+}
+
 /* ---------- 요약 숫자 ---------- */
 {
   const c5 = count(5), c8 = count(8, {multi:true}), c9 = count(9);
@@ -587,6 +713,14 @@ const GROUPS = [
     ['앱 사용 의향', `${pct(use, c9.answered)}%`, '"쓸 것 같다"']
   ];
   document.getElementById('kpis').innerHTML = k.map(([a, b, c]) => `<div class="kpi"><div class="k">${a}</div><div class="v">${b}</div><div class="s">${esc(c)}</div></div>`).join('');
+}
+
+/* PDF로 저장: 인쇄 화면을 열고, 인쇄할 때는 밝은 화면으로 */
+{
+  const root = document.documentElement; let prev = null;
+  addEventListener('beforeprint', () => { prev = root.getAttribute('data-theme'); root.setAttribute('data-theme', 'light'); });
+  addEventListener('afterprint', () => { prev === null ? root.removeAttribute('data-theme') : root.setAttribute('data-theme', prev); });
+  document.getElementById('btn-pdf').addEventListener('click', () => window.print());
 }
 
 /* 응답 기간 (엑셀 날짜 숫자 → 날짜) */
