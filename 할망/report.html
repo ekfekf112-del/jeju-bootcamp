@@ -215,7 +215,9 @@ td.n{text-align:right}
     <p class="sub" id="sub"></p>
     <div class="toolbar no-print">
       <button type="button" class="primary" id="btn-pdf">📄 PDF로 저장</button>
-      <a href="설문결과.xlsx" download="할망설문_응답.xlsx">📊 응답 원본(Excel) 받기</a>
+      <a href="report.docx" download="할망설문_리포트.docx">📝 Word로 받기</a>
+      <a href="report.xlsx" download="할망설문_결과.xlsx">📊 Excel로 받기</a>
+      <a href="report.pdf" target="_blank" rel="noopener">📕 PDF 파일 열기</a>
     </div>
   </div>
 
@@ -705,6 +707,28 @@ function segFacts(rs){
     ['앱 사용 의향', `${pct(use, c9.answered)}%`, '"쓸 것 같다"']
   ];
   document.getElementById('kpis').innerHTML = k.map(([a, b, c]) => `<div class="kpi"><div class="k">${a}</div><div class="v">${b}</div><div class="s">${esc(c)}</div></div>`).join('');
+}
+
+/* ---------- Word·Excel 파일용 내용 내보내기: 주소 끝에 ?export 를 붙이면 화면에 보이는 숫자를 그대로 맨 아래에 적어 둠 ---------- */
+if (location.search.includes('export')) {
+  const txt = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+  const table = el => el ? [...el.querySelectorAll('tr')].map(tr => [...tr.children].map(c => txt(c))) : [];
+  const cardOf = id => { const c = document.getElementById(id); return {id, title:txt(c.querySelector('h3')), meta:txt(c.querySelector('.meta')), analysis:[...c.querySelectorAll('.analysis p')].map(txt), table:table(c.querySelector('details table'))}; };
+  const data = {
+    title: txt(document.querySelector('h1')), sub: txt(document.getElementById('sub')), notice: txt(document.querySelector('.notice div')),
+    kpis: [...document.querySelectorAll('.kpi')].map(k => [txt(k.querySelector('.k')), txt(k.querySelector('.v')), txt(k.querySelector('.s'))]),
+    insights: [...document.querySelectorAll('#insights li')].map(li => ({title:txt(li.querySelector('h3')), ev:txt(li.querySelector('.ev')).replace(/^근거\s*/, ''), act:txt(li.querySelector('.act')).replace(/^앱 반영\s*/, '')})),
+    segNote: txt(document.getElementById('seg-note')), segTable: table(document.querySelector('#seg-overview table')),
+    groups: SEGMENTS.map(s => { const g = document.getElementById(s.id); return {name:`${s.icon} ${s.name}`, plain:s.name, size:txt(g.querySelector('.gn')), desc:s.desc, rule:s.rule, facts:[...g.querySelectorAll('.facts dt')].map(dt => [txt(dt), txt(dt.nextElementSibling)]), persona:s.persona}; }),
+    sections: [...document.querySelectorAll('h2.sec')].map(h => txt(h)),
+    questions: ['q1','q2','q3','q4','q5','q6','q7','q8','q9'].map(cardOf),
+    crossNote: txt(document.querySelector('#x4').previousElementSibling),
+    cross: ['x4','x8','x6','x9'].map(cardOf),
+    q10: {...cardOf('q10'), groups:[...document.querySelectorAll('#q10 .qgroup')].map(g => ({label:txt(g.querySelector('.qh')).replace(/\s*\d+개$/, ''), n:txt(g.querySelector('.qh em')), quotes:[...g.querySelectorAll('li')].map(txt)}))},
+    raw: RAW.slice(0, 1).concat(ROWS),
+    rowGroup: ROWS.map(r => SEGMENTS[segOf(r)].name)
+  };
+  const pre = document.createElement('pre'); pre.id = 'export'; pre.textContent = JSON.stringify(data); document.body.appendChild(pre);
 }
 
 /* PDF로 저장: 인쇄 화면을 열고, 인쇄할 때는 밝은 화면으로 */
