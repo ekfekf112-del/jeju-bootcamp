@@ -63,6 +63,53 @@ h1{margin:4px 0 6px;font-size:30px}
 .foot{text-align:center;color:var(--soft);font-size:12.5px;margin-top:16px}
 @media(max-width:860px){.cols{grid-template-columns:1fr 1fr}.cols:before{display:none}.col:before{display:none}}
 @media(max-width:520px){.cols{grid-template-columns:1fr}}
+
+.node.add{border:2px solid #0f9b8e;background:#effcfa}
+.node.add:before{border-color:#7fd3c9}
+.node.add:after{content:'추가 메뉴';position:absolute;right:10px;top:-10px;font-size:11px;font-weight:800;background:#0f9b8e;color:#fff;border-radius:999px;padding:1px 8px}
+.node .who{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:700;color:#0b7a70;background:#d7f5f1;border-radius:999px;padding:0 8px}
+.pills span.add{border:2px solid #0f9b8e;background:#effcfa;color:#0b7a70}
+.legend i.a{border-color:#0f9b8e;background:#effcfa}
+nav.jump{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+nav.jump a{font-size:13px;background:#fff;border-radius:999px;padding:3px 12px;color:var(--ink);text-decoration:none;box-shadow:0 3px 8px rgba(40,70,130,.1)}
+.uf{max-width:900px;margin:44px auto 0}
+.sec{font-size:24px;text-align:center;margin:0 0 6px}
+.sub2{text-align:center;color:var(--soft);margin:0 0 16px;font-size:14px}
+.k{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:0 8px;margin:0 2px;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.k.dec{border-color:#2f8ee8;color:#1d6cc0;background:#e8f3ff}
+.k.bad{border-color:#e0283f;color:#c01d33;background:#ffeef0}
+.k.addk{border-color:#0f9b8e;color:#0b7a70;background:#effcfa}
+.ctx{background:linear-gradient(#5c7fb8,#7f95c4);color:#fff;border-radius:16px;padding:12px 16px;font-size:14px;margin-bottom:14px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.st{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding-bottom:26px}
+.st:after{content:'↓';position:absolute;left:14px;bottom:2px;color:#8b97ad;font-weight:800}
+.st.end:after{display:none}
+.st .no{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:#fff;border:2px solid var(--ink)}
+.st.dec .no{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0;border-radius:0;background:#2f8ee8;color:#fff;width:44px;height:44px;margin-left:-2px}
+.st.dec .no i{font-style:normal}
+.st>div{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 6px 14px rgba(40,70,130,.1)}
+.st.dec>div{border-color:#2f8ee8;background:#f6fbff}
+.st.end>div{border-color:#3faa45;background:#f1fbef}.st.end .no{border-color:#3faa45;background:#3faa45;color:#fff}
+.st.bad>div{border-color:#e0283f;box-shadow:0 0 0 4px #ffe1e5}
+.st em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--soft)}
+.st b{font-size:16px}
+.st p{margin:3px 0 0;font-size:14px;color:var(--soft)}
+.st p.warn{color:#c01d33;font-weight:600;background:#fff1f3;border-radius:10px;padding:6px 10px;margin-top:8px}
+.st p.warn:before{content:'⚠ '}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.opts span{font-size:13px;border:1.5px solid #9fc4ec;border-radius:999px;padding:1px 10px;background:#fff;color:#3a5a80}
+.opts span.pick{background:#2f8ee8;border-color:#2f8ee8;color:#fff;font-weight:700}
+.opts span.pick:after{content:' ← 오민지 선택'}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:700px){.pgrid{grid-template-columns:1fr}}
+.pc{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 8px 18px rgba(40,70,130,.1)}
+.pc.em{border:2px solid #0f9b8e}
+.pc h3{margin:0;font-size:17px}
+.pc .pw{margin:2px 0 6px;color:var(--soft);font-size:13px}
+.pc ul{margin:0;padding-left:18px;font-size:14px;display:grid;gap:4px}
+.pc i{font-style:normal;font-weight:700;color:#0b7a70;background:#e2f7f4;border-radius:6px;padding:0 5px}
+.pc .ev{margin:8px 0 0;font-size:12px;color:var(--soft)}
+.added{margin-top:14px;background:#effcfa;border:2px solid #0f9b8e;border-radius:16px;padding:12px 16px;font-size:14px}
 </style>
 </head>
 <body>
@@ -71,10 +118,11 @@ h1{margin:4px 0 6px;font-size:30px}
  <p>지금제주 · 제주 여행 도우미 앱</p>
  <h1>메뉴 구조도</h1>
  <p>아래 탭 4개에서 뻗어 나가는 나무 모양이에요. 핵심 페르소나 <b>오민지(29세, 친구와 렌터카 여행)</b>의 하루를 기준으로 짰어요.</p>
- <div class="legend"><span><i></i>꼭 필요 (첫 버전)</span><span><i class="d"></i>있으면 좋음 (다음 버전)</span></div>
+ <div class="legend"><span><i></i>꼭 필요 (첫 버전)</span><span><i class="d"></i>있으면 좋음 (다음 버전)</span><span><i class="a"></i>추가 메뉴 (다른 페르소나용)</span></div>
+ <nav class="jump"><a href="#tree">메뉴 구조도</a><a href="#userflow">비 오는 아침 이용 흐름도</a><a href="#personas">다른 페르소나가 막히는 곳</a></nav>
 </header>
 
-<div class="root"><div class="phone"><b>📱 지금제주</b><small>앱 아래쪽에 늘 보이는 탭 4개</small>
+<div class="root" id="tree"><div class="phone"><b>📱 지금제주</b><small>앱 아래쪽에 늘 보이는 탭 4개</small>
  <div class="tabbar"><span>☀️ 오늘</span><span>🗺️ 주변</span><span>🧑‍🌾 현지인 추천</span><span>👤 내 여행</span></div></div></div>
 <div class="trunk"></div>
 
@@ -82,6 +130,8 @@ h1{margin:4px 0 6px;font-size:30px}
  <section class="col c1">
   <div class="tab"><div class="t">☀️ 오늘</div><small>앱을 열면 처음 보이는 화면</small></div>
   <div class="node must"><b>날씨 맞춤 코스</b><p>오늘 날씨·바람에 맞춘 하루 코스. 비·강풍이면 실내 코스로 바꿔요</p><span class="why">설문 1위 44%</span></div>
+  <div class="node add"><b>코스 조건 고르기</b><p>차·버스, 아이 동반, 천천히 걷기를 골라 코스를 다시 짜요</p><span class="who">에마 · 윤서진 · 정태호</span></div>
+  <div class="node add"><b>버스로 가는 길</b><p>코스 장소 사이를 버스 노선·도착 시간으로 안내</p><span class="who">에마 · 윤서진</span></div>
   <div class="node screen"><b>코스 순서 보기</b><p>장소 4~5곳을 순서대로. 장소를 누르면 장소 상세로 가요</p></div>
   <div class="node nice"><b>상황 변화 알림 + 대신 갈 곳</b><p>코스 속 장소가 붐비거나 통제되면 바로 다른 곳을 추천</p></div>
   <div class="node nice"><b>여행 유형 맞춤 홈</b><p>누구와, 무엇으로 이동하는지에 따라 이 화면 구성이 달라져요</p></div>
@@ -104,6 +154,8 @@ h1{margin:4px 0 6px;font-size:30px}
   <div class="tab"><div class="t">👤 내 여행</div><small>저장과 설정</small></div>
   <div class="node screen"><b>저장한 장소</b><p>가고 싶은 곳을 모아 두면 '오늘' 코스를 짤 때 써요</p></div>
   <div class="node screen"><b>여행 정보 설정</b><p>여행 날짜, 동행, 이동 수단 (렌터카·버스)</p></div>
+  <div class="node add"><b>언어 설정</b><p>English · 日本語 · 中文. 앱을 처음 열 때 먼저 물어봐요</p><span class="who">에마</span></div>
+  <div class="node add"><b>글자 크게 보기</b><p>큰 글씨와 쉬운 말 모드</p><span class="who">강미숙</span></div>
   <div class="node screen" style="opacity:.75"><b>나중에 넣을 자리</b><p>예산 관리(나중에)는 이 탭에 붙여요</p></div>
  </section>
 </div>
@@ -111,7 +163,7 @@ h1{margin:4px 0 6px;font-size:30px}
 <div class="shared">
  <p class="arrow">⬇ 세 탭(오늘·주변·현지인 추천) 어디서든 장소를 누르면 같은 화면으로 와요</p>
  <div class="box"><b>📍 장소 상세</b><p>오민지가 "지금 갈까?"를 정하는 화면이에요. 필요한 정보를 한 장에 모아요.</p>
-  <div class="pills"><span>날씨에 맞는지</span><span>식당 대기</span><span>근처 주차 빈자리</span><span>현지인 한마디</span><span class="nice">혼잡·통제</span><span class="nice">운영 시간·휴무·입장료 (한곳에 모은 정보)</span></div>
+  <div class="pills"><span>날씨에 맞는지</span><span>식당 대기</span><span>근처 주차 빈자리</span><span>현지인 한마디</span><span class="nice">혼잡·통제</span><span class="nice">운영 시간·휴무·입장료 (한곳에 모은 정보)</span><span class="add">번역 메뉴판</span><span class="add">통제·휴무 확인</span><span class="add">화장실·수유실·유아 의자</span><span class="add">전화번호 없이 줄서기</span></div>
  </div>
 </div>
 
@@ -120,7 +172,51 @@ h1{margin:4px 0 6px;font-size:30px}
  <p>오민지는 렌터카로 하루 4~5곳을 돌며 "지금 가도 될까?"를 계속 정해요. 그래서 하루 계획은 <b>오늘</b>, 이동 중 판단은 <b>주변</b> 지도에 두고 식당 대기와 주차 빈자리를 한 지도에 겹쳤어요.</p>
  <p>어느 탭에서 장소를 눌러도 같은 <b>장소 상세</b>로 모여 "여러 앱을 오가야 했다"(20%)는 불편을 줄여요. '있으면 좋음' 기능은 새 탭 없이 기존 화면에 붙여서, 나중에 넣어도 메뉴가 복잡해지지 않아요.</p>
 </section>
-<p class="foot">근거: docs/기능목록.md · 설문 결과 리포트 (AI로 만든 가상 응답 50건 기준)</p>
+
+<section class="uf" id="userflow">
+ <h2 class="sec">이용 흐름도 · 여행 둘째 날 아침, 비가 와요</h2>
+ <p class="sub2">핵심 페르소나 <b>오민지</b>가 숙소에서 앱을 열고 오늘 일정을 정할 때까지예요. <span class="k scr">화면</span> <span class="k dec">◆ 선택</span> <span class="k bad">헤맬 만한 곳</span></p>
+ <div class="ctx">🌧️ <b>둘째 날 오전 8:30 · 숙소</b> · 창밖은 비, 오후에 그칠 예정 · 원래 계획: 오전 사진 명소(야외) → 점심 웨이팅 맛집 → 오후 해안 카페</div>
+ <ol class="steps">
+  <li class="st scr"><span class="no">1</span><div><em>☀️ 오늘 탭</em><b>앱을 열면 비 소식이 맨 위에</b><p>"오전 비 · 오후 그침" 배너와 함께, 원래 코스 중 야외 장소 2곳에 ☔ 표시가 붙어요.</p></div></li>
+  <li class="st dec bad"><span class="no" data-n="2"><i>2</i></span><div><em>◆ 선택</em><b>코스를 어떻게 할까?</b><div class="opts"><span>원래 코스 그대로</span><span class="pick">실내 코스로 바꾸기</span><span>야외는 오후로 미루기</span></div><p class="warn">헤맬 수 있어요: 어떤 장소가 비 때문에 곤란한지 표시가 없으면, 그대로 둘지 바꿀지 정하지 못해요.</p></div></li>
+  <li class="st scr"><span class="no">3</span><div><em>☀️ 오늘 → 비 오는 날 코스</em><b>실내 코스 3개 추천</b><p>① 미술관 + 카페 ② 실내 시장 + 맛집 ③ 오전 실내 · 오후 해안</p></div></li>
+  <li class="st dec bad"><span class="no" data-n="4"><i>4</i></span><div><em>◆ 선택</em><b>어느 코스로 갈까?</b><div class="opts"><span>①</span><span class="pick">② 실내 시장 + 맛집</span><span>③</span></div><p class="warn">헤맬 수 있어요: 세 코스의 이동 시간·대기·주차가 한 줄로 비교되지 않으면 카드 사이를 계속 오가요.</p></div></li>
+  <li class="st scr"><span class="no">5</span><div><em>코스 상세 → 📍 장소 상세</em><b>점심 식당을 눌러 보니 대기 70분 · 주차 2자리</b><p>코스 순서에서 장소를 누르면 장소 상세로 가요.</p></div></li>
+  <li class="st dec bad"><span class="no" data-n="6"><i>6</i></span><div><em>◆ 선택</em><b>70분 기다릴까?</b><div class="opts"><span>줄서기 하고 기다리기</span><span class="pick">다른 식당 찾기</span></div><p class="warn">헤맬 수 있어요: 다른 식당을 찾으려고 🗺️ 주변 지도로 넘어가면, 원래 코스로 돌아오는 길을 잃기 쉬워요. 장소 상세 안에 "근처 비슷한 식당"을 바로 보여 주면 좋아요.</p></div></li>
+  <li class="st scr bad"><span class="no">7</span><div><em>🧑‍🌾 현지인 추천 탭</em><b>'비 오는 날 맛집'에서 대기 15분 식당을 골라 코스에 넣기</b><p class="warn">헤맬 수 있어요: 코스에 넣은 뒤 몇 번째에 들어갔는지, 원래 식당이 빠졌는지 알기 어려워요.</p></div></li>
+  <li class="st dec"><span class="no" data-n="8"><i>8</i></span><div><em>☀️ 오늘 탭 · ◆ 선택</em><b>바뀐 코스를 확인하고 친구에게 보낼까?</b><div class="opts"><span class="pick">친구에게 공유</span><span>그냥 확정</span></div></div></li>
+  <li class="st end"><span class="no">✓</span><div><em>끝 · 약 8:45</em><b>오늘 일정 확정 → 첫 장소 길찾기</b><p>목표: 앱을 연 뒤 15분 안에 일정을 정해요.</p></div></li>
+ </ol>
+</section>
+
+<section class="uf" id="personas">
+ <h2 class="sec">다른 페르소나가 이 흐름을 따라가면?</h2>
+ <p class="sub2">페르소나는 <a href="https://github.com/ekfekf112-del/jeju-bootcamp/blob/main/docs/%ED%8E%98%EB%A5%B4%EC%86%8C%EB%82%98.md">docs/페르소나.md</a>에 있어요. 막히는 곳마다 필요한 메뉴를 위 메뉴 구조도에 <span class="k addk">추가 메뉴</span>로 넣었어요.</p>
+ <div class="pgrid">
+  <article class="pc em"><h3>🌏 에마 · 외국인 여행자</h3><p class="pw">한국어를 거의 못 하고, 혼자 버스로 다녀요.</p>
+   <ul><li><b>1단계에서 바로 막혀요.</b> 비 배너와 메뉴가 한국어뿐이라 무슨 일인지 몰라요. → <i>언어 설정</i> (처음 열 때 물어보기)</li>
+   <li><b>3단계</b> 추천 코스가 렌터카 기준이라 버스로 갈 수 없어요. → <i>코스 조건 고르기</i>, <i>버스로 가는 길</i></li>
+   <li><b>6단계</b> 줄서기에 한국 전화번호가 필요해요. → <i>전화번호 없이 줄서기</i></li>
+   <li><b>7단계</b> 현지인 추천과 메뉴 이름이 한국어라 고를 수 없어요. → <i>번역 메뉴판</i></li></ul>
+   <p class="ev">근거: 자유 의견 "Menu and bus signs in English would help a lot." 등 외국어 요청 7개</p></article>
+  <article class="pc"><h3>🚌 윤서진 · 뚜벅이 혼자족</h3><p class="pw">차 없이 버스로 다녀요.</p>
+   <ul><li><b>3단계</b> 코스 이동 시간이 차로 계산돼 있어, 비 오는 날 버스로는 반나절이 걸려요. → <i>코스 조건 고르기</i> (버스)</li>
+   <li><b>5단계</b> 장소 상세에 주차 정보만 있고 정류장 정보는 없어요. → <i>버스로 가는 길</i></li></ul>
+   <p class="ev">근거: 혼자 여행자 50%가 버스 도착 시간 불편</p></article>
+  <article class="pc"><h3>🚗 정태호 · 아이 동반 가족</h3><p class="pw">두 아이와 렌터카로 다녀요.</p>
+   <ul><li><b>3단계</b> 실내 코스가 어른 취향(미술관·카페)이라 아이와 갈 곳이 없어요. → <i>코스 조건 고르기</i> (아이 동반)</li>
+   <li><b>5~6단계</b> 대기 70분은 아이와 못 기다리고, 화장실·수유실 여부를 알 수 없어요. → <i>화장실·수유실·유아 의자</i> 정보</li></ul>
+   <p class="ev">근거: 화장실 불편 30%, 앱 사용 의향 30%로 가장 낮음</p></article>
+  <article class="pc"><h3>🌿 강미숙 · 자연·이야기 탐방족</h3><p class="pw">부모님과 투어 버스·택시로 천천히 다녀요.</p>
+   <ul><li><b>2단계</b> 글씨가 작고 선택지가 빨리 지나가 부모님과 함께 보기 어려워요. → <i>글자 크게 보기</i></li>
+   <li><b>3단계</b> 비 온 뒤 오름이 출입 통제될 수 있는데 확인할 곳이 없어요. → <i>통제·휴무 확인</i> (장소 상세)</li></ul>
+   <p class="ev">근거: 출입 통제·휴무일 불편, 날씨 코스를 67%가 원함</p></article>
+ </div>
+ <div class="added"><b>새로 넣은 메뉴 7개</b> · 오늘 탭: 코스 조건 고르기, 버스로 가는 길 · 장소 상세: 번역 메뉴판, 통제·휴무 확인, 화장실·수유실·유아 의자, 전화번호 없이 줄서기 · 내 여행: 언어 설정, 글자 크게 보기<br><small>가장 많은 페르소나를 풀어 주는 건 <b>코스 조건 고르기</b>(에마·윤서진·정태호)예요. '있으면 좋음'의 여행 유형 맞춤 홈을 첫 버전으로 당길지 다음에 정해요.</small></div>
+</section>
+
+<p class="foot">근거: docs/기능목록.md · docs/페르소나.md · 설문 결과 리포트 (AI로 만든 가상 응답 50건 기준)</p>
 </main>
 </body>
 </html>
