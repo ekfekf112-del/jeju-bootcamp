@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>콘셉트 보드 · 삼춘의 귀띔 — 지금제주</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+ --gyul:#FF8A1F;--gyul-d:#E8700A;--gyul-l:#FFF1E2;
+ --sea:#2F86C8;--sea-d:#1F6AA5;--sea-l:#E6F2FB;
+ --basalt:#33383D;--basalt-2:#6B737A;--basalt-3:#A9B0B6;
+ --cream:#FFFBF5;--line:#EEE7DD;
+ --ok:#1F9D55;--ok-l:#E4F6EC;--mid:#D99A00;--mid-l:#FFF5D6;--busy:#E0531A;--busy-l:#FDE9E0;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#F4EFE8;color:var(--basalt);font:15px/1.5 'Pretendard',system-ui,'Malgun Gothic',sans-serif;padding:28px}
+.board{max-width:1440px;margin:0 auto;display:grid;gap:18px;grid-template-columns:1.05fr 1.25fr .95fr;grid-template-areas:"head head head" "color card phone" "btn card phone" "voice voice dont"}
+.panel{background:var(--cream);border:1px solid var(--line);border-radius:24px;padding:22px 24px;box-shadow:0 18px 40px -28px rgba(80,50,20,.35)}
+.panel>h2{margin:0 0 14px;font-size:13px;letter-spacing:.16em;color:var(--basalt-2);font-weight:800}
+.panel>h2 b{color:var(--gyul-d)}
+
+/* head */
+.head{grid-area:head;display:flex;align-items:center;gap:26px;background:linear-gradient(120deg,#FFF6EC,#FFFBF5 45%,#EAF4FC)}
+.head h1{margin:0;font-size:38px;letter-spacing:-.03em;line-height:1.15}
+.head h1 span{color:var(--gyul)}
+.head p{margin:6px 0 0;font-size:17px;color:var(--basalt-2)}
+.kw{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.kw span{border-radius:999px;padding:9px 16px;font-weight:800;font-size:15px;background:#fff;border:1px solid var(--line)}
+.meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--basalt-2)}
+.meta b{color:var(--basalt)}
+
+/* colors */
+.color{grid-area:color}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sw div{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.sw i{display:block;height:74px}
+.sw b{display:block;padding:8px 10px 0;font-size:14px}
+.sw small{display:block;padding:0 10px 10px;font-size:12px;color:var(--basalt-2);line-height:1.35}
+.status{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.status em{font-style:normal;font-size:12px;color:var(--basalt-2);margin-right:4px}
+
+/* badges */
+.bd{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.bd::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.bd.ok{color:var(--ok);background:var(--ok-l)}.bd.mid{color:#A87500;background:var(--mid-l)}.bd.busy{color:var(--busy);background:var(--busy-l)}
+
+/* buttons */
+.btnp{grid-area:btn}
+.brow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.btn{font:inherit;font-weight:800;border:0;border-radius:16px;min-height:52px;padding:0 22px;cursor:pointer;font-size:16px;transition:transform .12s,box-shadow .12s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--gyul);color:#fff;box-shadow:0 10px 18px -10px rgba(232,112,10,.8)}
+.btn.pri:hover{background:var(--gyul-d)}
+.btn.sec{background:var(--sea-l);color:var(--sea-d)}
+.btn.line{background:#fff;color:var(--basalt);border:1.5px solid var(--line)}
+.btn.text{background:none;color:var(--sea-d);padding:0 8px;min-height:44px}
+.btn:disabled{background:#EDEAE5;color:var(--basalt-3);box-shadow:none;cursor:not-allowed}
+.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.chip{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;color:var(--basalt)}
+.chip[aria-pressed=true]{background:var(--basalt);border-color:var(--basalt);color:#fff}
+.cap{font-size:12px;color:var(--basalt-2);margin:2px 0 8px}
+.tabbar{display:flex;justify-content:space-around;background:#fff;border:1px solid var(--line);border-radius:18px;padding:8px 4px;margin-top:4px}
+.tabbar span{display:grid;justify-items:center;font-size:11.5px;color:var(--basalt-3);font-weight:700;gap:2px}
+.tabbar span i{font-style:normal;font-size:20px;filter:grayscale(1);opacity:.6}
+.tabbar span.on{color:var(--gyul-d)}.tabbar span.on i{filter:none;opacity:1}
+
+/* cards */
+.cards{grid-area:card;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+.cards>h2{grid-column:1/-1;margin-bottom:2px}
+.cd{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.cd .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--basalt-2);font-weight:700}
+.cd .num{font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.cd .num small{font-size:16px;font-weight:700;color:var(--basalt-2);margin-left:4px}
+.cd .name{font-weight:800;font-size:16px}
+.cd .when{font-size:12px;color:var(--basalt-3)}
+.sam{display:flex;gap:8px;align-items:flex-start;background:var(--gyul-l);border-radius:14px;padding:8px 10px;font-size:13.5px;line-height:1.45;margin-top:4px}
+.sam svg{flex:none;width:26px;height:26px}
+.cd.wide{grid-column:1/-1}
+.course{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13.5px;font-weight:700}
+.course span{background:#F6F3EE;border-radius:10px;padding:5px 9px;display:inline-flex;gap:6px;align-items:center}
+.course span i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.course b{color:var(--basalt-3)}
+
+/* phone */
+.phone{grid-area:phone;display:grid;justify-items:center;align-content:start}
+.ph{width:300px;border-radius:40px;background:#1E2226;padding:12px;box-shadow:0 30px 50px -24px rgba(0,0,0,.55)}
+.scr{background:var(--cream);border-radius:30px;overflow:hidden;height:600px;display:flex;flex-direction:column}
+.sbar{display:flex;justify-content:space-between;padding:10px 20px 4px;font-size:11px;font-weight:800}
+.scr .in{padding:6px 14px;display:flex;flex-direction:column;gap:9px;flex:1;overflow:hidden}
+.hi{display:flex;gap:10px;align-items:center}
+.hi svg{width:44px;height:44px;flex:none}
+.hi p{margin:0;font-size:13px;line-height:1.4}
+.hi p b{display:block;font-size:16px}
+.wx{background:linear-gradient(135deg,var(--sea),#5BB0E8);color:#fff;border-radius:18px;padding:12px 14px}
+.wx .t{font-size:12px;opacity:.9}.wx .n{font-size:26px;font-weight:900}
+.wx .s{font-size:12.5px;margin-top:2px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini .cd{padding:10px 12px;gap:2px;border-radius:16px}
+.mini .num{font-size:22px}
+.mini .num small{font-size:12px}
+.mini .top{font-size:11.5px}
+.scr .tabbar{margin:0;border-radius:0;border-width:1px 0 0}
+
+/* voice */
+.voice{grid-area:voice;display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:start}
+.voice>h2{grid-column:1/-1;margin-bottom:0}
+.who{text-align:center}
+.who svg{width:150px;height:150px}
+.who b{display:block;font-size:22px;margin-top:2px}
+.who small{display:block;color:var(--basalt-2);font-size:13px;line-height:1.45;margin-top:4px}
+.lines{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ln{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.ln em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--sea-d);letter-spacing:.06em}
+.ln p{margin:4px 0 0;font-size:15.5px;line-height:1.5}
+.rule{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rule span{font-size:13px;background:var(--sea-l);color:var(--sea-d);border-radius:999px;padding:5px 12px;font-weight:700}
+
+/* do / dont */
+.dont{grid-area:dont}
+.vs{display:grid;gap:10px}
+.vs div{border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.5}
+.vs .good{background:var(--ok-l);border:1px solid #BFE6CF}
+.vs .bad{background:var(--busy-l);border:1px solid #F6C9B4}
+.vs b{display:block;font-size:12px;letter-spacing:.06em;margin-bottom:2px}
+.vs .good b{color:var(--ok)}.vs .bad b{color:var(--busy)}
+.foot{max-width:1440px;margin:16px auto 0;font-size:12.5px;color:var(--basalt-2);text-align:center}
+.foot a{color:var(--sea-d)}
+
+@media(max-width:1180px){.board{grid-template-columns:1fr 1fr;grid-template-areas:"head head" "color btn" "card card" "phone voice" "dont dont"}.voice{grid-template-columns:1fr}.lines{grid-template-columns:1fr}}
+@media(max-width:720px){body{padding:14px}.board{grid-template-columns:1fr;grid-template-areas:"head" "color" "btn" "card" "phone" "voice" "dont"}.head{flex-direction:column;align-items:flex-start}.kw{margin-left:0}.cards{grid-template-columns:1fr}.sw{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <radialGradient id="gy" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFC27A"/><stop offset=".6" stop-color="#FF8A1F"/><stop offset="1" stop-color="#E06A00"/></radialGradient>
+  <radialGradient id="fc" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFE9D6"/><stop offset="1" stop-color="#F3C9A4"/></radialGradient>
+  <symbol id="samchun" viewBox="0 0 120 120">
+   <ellipse cx="60" cy="112" rx="30" ry="5" fill="#000" opacity=".08"/>
+   <path d="M24 108 Q26 82 60 80 Q94 82 96 108Z" fill="#2F86C8"/><path d="M50 82 L60 96 L70 82Z" fill="#fff"/>
+   <circle cx="60" cy="62" r="27" fill="url(#fc)"/>
+   <ellipse cx="45" cy="70" rx="6" ry="4" fill="#FF9A8A" opacity=".55"/><ellipse cx="75" cy="70" rx="6" ry="4" fill="#FF9A8A" opacity=".55"/>
+   <path d="M47 62 q4 -4 8 0" stroke="#33383D" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M65 62 q4 -4 8 0" stroke="#33383D" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <path d="M51 73 q9 8 18 0" stroke="#33383D" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <path d="M30 50 Q30 18 60 18 Q90 18 90 50 Q60 42 30 50Z" fill="url(#gy)"/>
+   <ellipse cx="60" cy="49" rx="33" ry="7" fill="#E8700A"/>
+   <circle cx="44" cy="30" r="2" fill="#FFD3A0"/><circle cx="70" cy="26" r="1.6" fill="#FFD3A0"/><circle cx="78" cy="36" r="1.6" fill="#FFD3A0"/>
+   <path d="M60 18 q-2 -8 4 -12" stroke="#5B8A2E" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <path d="M63 9 q12 -6 18 4 q-10 6 -18 -4Z" fill="#6FB03C"/>
+  </symbol>
+ </defs>
+</svg>
+
+<main class="board">
+ <section class="panel head">
+  <svg viewBox="0 0 120 120" width="96" height="96" role="img" aria-label="안내 캐릭터 삼춘"><use href="#samchun"/></svg>
+  <div>
+   <h1>삼춘의 귀띔 — <span>지금제주</span></h1>
+   <p>제주 동네 삼춘이 지금 식당 대기·주차 자리·날씨를 먼저 귀띔해 줘서, 기다리지 않고 편하게 하루를 다니는 여행 도우미.</p>
+   <div class="meta"><span>핵심 페르소나 <b>📸 오민지</b> · 느낄 것 <b>편하다</b></span><span>스타일 <b>정보 + 캐릭터 섞기</b></span><span>흐름 <b>안내자가 길을 알려 주기</b></span><span>참고 <b>토스처럼 쉬운 카드</b></span></div>
+  </div>
+  <div class="kw"><span>🧡 따뜻한</span><span>⚡ 활기찬</span><span>🌊 차분한</span></div>
+ </section>
+
+ <section class="panel color">
+  <h2>COLOR · <b>어울리는 색 4개</b></h2>
+  <div class="sw">
+   <div><i style="background:var(--gyul)"></i><b>감귤 주황</b><small>#FF8A1F<br>주요 버튼 · 포인트</small></div>
+   <div><i style="background:var(--sea)"></i><b>바다 파랑</b><small>#2F86C8<br>정보 · 링크 · 날씨</small></div>
+   <div><i style="background:var(--basalt)"></i><b>현무암 회색</b><small>#33383D<br>글자 · 선택됨</small></div>
+   <div><i style="background:var(--cream);border-bottom:1px solid var(--line)"></i><b>모래 크림</b><small>#FFFBF5<br>바탕 · 넓은 여백</small></div>
+  </div>
+  <div class="status"><em>상태는 3가지만, 색과 글자를 함께</em><span class="bd ok">여유</span><span class="bd mid">보통</span><span class="bd busy">붐빔</span></div>
+ </section>
+
+ <section class="panel btnp">
+  <h2>BUTTON · <b>버튼 예시</b></h2>
+  <div class="brow"><button class="btn pri" type="button">이 코스로 출발</button><button class="btn sec" type="button">대신 갈 곳 보기</button></div>
+  <div class="brow"><button class="btn line" type="button">코스에 넣기</button><button class="btn text" type="button">자세히 →</button><button class="btn pri" type="button" disabled>줄서기 (준비 중)</button></div>
+  <p class="cap">고르기 칩 · 누르면 바뀌어요</p>
+  <div class="brow" id="chips"><button class="chip" type="button" aria-pressed="true">🚗 렌터카</button><button class="chip" type="button" aria-pressed="false">🚌 버스</button><button class="chip" type="button" aria-pressed="false">👶 아이와</button><button class="chip" type="button" aria-pressed="false">🚶 천천히</button></div>
+  <p class="cap">아래 탭 4개</p>
+  <div class="tabbar" aria-hidden="true"><span class="on"><i>☀️</i>오늘</span><span><i>🗺️</i>주변</span><span><i>🧑‍🌾</i>현지인 추천</span><span><i>👤</i>내 여행</span></div>
+ </section>
+
+ <section class="panel cards">
+  <h2>CARD · <b>카드 한 장에 정보 한 가지</b></h2>
+  <article class="cd">
+   <div class="top"><span>🍽️ 식당 대기</span><span class="bd busy">붐빔</span></div>
+   <div class="name">○○ 고기국수</div>
+   <div class="num">12팀<small>· 약 30분</small></div>
+   <div class="when">3분 전 확인</div>
+   <div class="sam"><svg viewBox="0 0 120 120"><use href="#samchun"/></svg><span>5분 거리 △△식당은 바로 앉을 수 있어요.</span></div>
+  </article>
+  <article class="cd">
+   <div class="top"><span>🅿️ 주차 빈자리</span><span class="bd ok">여유</span></div>
+   <div class="name">○○해변 공영주차장</div>
+   <div class="num">8칸<small>· 걸어서 3분</small></div>
+   <div class="when">1분 전 확인</div>
+   <div class="sam"><svg viewBox="0 0 120 120"><use href="#samchun"/></svg><span>바로 앞 주차장은 꽉 찼어요. 여기로 가요.</span></div>
+  </article>
+  <article class="cd wide">
+   <div class="top"><span>☀️ 오늘의 날씨 맞춤 코스 · 바람 강함</span><span>4곳 · 실내 2곳</span></div>
+   <div class="course"><span><i style="background:var(--ok)"></i>오전 해변 산책</span><b>→</b><span><i style="background:var(--mid)"></i>점심 고기국수</span><b>→</b><span><i style="background:var(--ok)"></i>실내 미술관</span><b>→</b><span><i style="background:var(--ok)"></i>동네 카페</span></div>
+   <div class="sam"><svg viewBox="0 0 120 120"><use href="#samchun"/></svg><span>오후엔 바람이 세져요. 바닷가는 오전에 먼저 가요.</span></div>
+  </article>
+  <article class="cd wide" style="flex-direction:row;gap:14px;align-items:center">
+   <div style="width:76px;height:76px;border-radius:16px;flex:none;background:linear-gradient(135deg,#FFD9A8,#F7A35C);display:grid;place-items:center;font-size:34px">☕</div>
+   <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+    <div class="top"><span>🧑‍🌾 현지인 추천 · 광고 없음</span><span class="bd ok">여유</span></div>
+    <div class="name">돌담 골목 끝 작은 카페</div>
+    <div class="when">애월 주민이 추천 · 2026-12-09 확인</div>
+   </div>
+   <button class="btn line" type="button" style="min-height:44px">코스에 넣기</button>
+  </article>
+ </section>
+
+ <section class="panel phone">
+  <h2 style="justify-self:start">SCREEN · <b>합쳐 보면 · 오늘 홈</b></h2>
+  <div class="ph" role="img" aria-label="오늘 홈 화면 예시">
+   <div class="scr">
+    <div class="sbar"><span>9:41</span><span>●●● 🔋</span></div>
+    <div class="in">
+     <div class="hi"><svg viewBox="0 0 120 120"><use href="#samchun"/></svg><p><b>혼저 옵서예!</b>오늘은 오후에 바람이 세요.</p></div>
+     <div class="wx"><div class="t">지금 애월 · 확인 2분 전</div><div class="n">⛅ 9°</div><div class="s">바람 강함 → 오후엔 실내 코스 추천</div></div>
+     <div class="mini">
+      <div class="cd"><div class="top"><span>🍽️ 근처 대기</span></div><div class="num">12팀<small>30분</small></div><span class="bd busy" style="align-self:flex-start;font-size:11px">붐빔</span></div>
+      <div class="cd"><div class="top"><span>🅿️ 주차</span></div><div class="num">8칸<small>3분</small></div><span class="bd ok" style="align-self:flex-start;font-size:11px">여유</span></div>
+     </div>
+     <div class="cd" style="padding:10px 12px;border-radius:16px;gap:4px"><div class="top"><span>☀️ 오늘 코스 · 4곳</span><span style="color:var(--sea-d)">보기 →</span></div><div style="font-size:13px;font-weight:700">해변 산책 → 고기국수 → 미술관 → 카페</div></div>
+     <button class="btn pri" type="button" style="width:100%;min-height:46px">이 코스로 출발</button>
+    </div>
+    <div class="tabbar"><span class="on"><i>☀️</i>오늘</span><span><i>🗺️</i>주변</span><span><i>🧑‍🌾</i>추천</span><span><i>👤</i>내 여행</span></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="panel voice">
+  <h2>VOICE · <b>안내 캐릭터 삼춘의 말</b></h2>
+  <div class="who"><svg viewBox="0 0 120 120" role="img" aria-label="귤 모자를 쓴 삼춘"><use href="#samchun"/></svg><b>삼춘</b><small>제주에서 친한 동네 어른을 부르는 말.<br>귤 모자를 쓴 현지인 친구예요.</small></div>
+  <div>
+   <div class="lines">
+    <div class="ln"><em>첫 화면</em><p>"혼저 옵서예! 오늘은 바람이 세서 오후엔 실내 코스가 좋아요."</p></div>
+    <div class="ln"><em>식당 대기</em><p>"여긴 지금 12팀 기다려요. 5분 거리 △△식당은 바로 앉을 수 있어요."</p></div>
+    <div class="ln"><em>주차</em><p>"주차장이 거의 찼어요. 한 블록 옆 공영주차장에 8칸 남았어요."</p></div>
+    <div class="ln"><em>현지인 추천</em><p>"이건 동네 사람들이 자주 가는 곳이에요. 지난주에 직접 확인했어요."</p></div>
+    <div class="ln"><em>상황이 바뀌면</em><p>"가시려던 곳이 지금 붐벼요. 비슷한 곳을 하나 찾아 뒀어요."</p></div>
+    <div class="ln"><em>운전 중 (목소리)</em><p>"도착하실 때쯤 주차장에 3칸 남아요. 천천히 오세요."</p></div>
+   </div>
+   <div class="rule"><span>짧은 존댓말</span><span>한 번에 한 문장</span><span>숫자 먼저</span><span>대신 갈 곳을 함께</span><span>제주어는 양념만</span></div>
+  </div>
+ </section>
+
+ <section class="panel dont">
+  <h2>DO &amp; DON'T · <b>이렇게 말해요</b></h2>
+  <div class="vs">
+   <div class="good"><b>✅ 이렇게</b>"12팀 기다려요. 근처 △△식당은 바로 돼요."</div>
+   <div class="bad"><b>❌ 이렇게는 안 돼요</b>"어머~ 여기 사람이 진짜진짜 많네마씸~ 그래도 맛있으니까 기다려 봅서예~!" <br><small>길고, 숫자가 없고, 제주어가 너무 많아요</small></div>
+   <div class="good"><b>✅ 이렇게</b>"○○오름은 오늘 통제 중이에요. △△오름은 열렸어요."</div>
+   <div class="bad"><b>❌ 이렇게는 안 돼요</b>⚠️ 빨간 경고 팝업 "방문 불가!!" <br><small>불안하게 만들고, 대신 갈 곳이 없어요</small></div>
+  </div>
+ </section>
+</main>
+<p class="foot">콘셉트 문서: <a href="https://github.com/ekfekf112-del/jeju-bootcamp/blob/main/docs/콘셉트.md">docs/콘셉트.md</a> · 화면 목록: <a href="https://github.com/ekfekf112-del/jeju-bootcamp/blob/main/docs/화면목록.md">docs/화면목록.md</a> · 장소 이름과 숫자는 예시예요. 제주어 표현은 지역 자료로 다시 확인해요.</p>
+<script>
+document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')});
+</script>
+</body>
+</html>
