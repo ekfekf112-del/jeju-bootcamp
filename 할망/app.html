@@ -62,6 +62,30 @@ button:focus-visible,input:focus-visible{outline:3px solid #4f9ee8;outline-offse
 .opt[aria-pressed=true]{background:linear-gradient(#fff8ec,#ffe6c4);border-color:#ffab4a}
 .lab{font-size:14px;color:var(--cam);font-weight:700;margin:2px 0 -4px}
 .card{background:var(--glass);padding:14px;border-radius:20px;box-shadow:var(--sh)}
+.wx{position:relative;padding:14px;border-radius:20px;color:#fff;box-shadow:0 12px 24px -10px rgba(40,60,120,.55);overflow:hidden}
+.wx.sun{background:linear-gradient(135deg,#ffb04d,#ff7a3c)}.wx.wind{background:linear-gradient(135deg,#7cc4e8,#4a86c8)}.wx.rain{background:linear-gradient(135deg,#6a78a8,#8c8fc0)}
+.wx .wl{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;opacity:.95}
+.wx .wl span{display:flex;gap:4px}.wx .wl button{border:0;border-radius:999px;padding:2px 9px;font-size:11.5px;background:rgba(255,255,255,.25);color:#fff;min-height:26px}
+.wx .wl button[aria-pressed=true]{background:#fff;color:#4a5a8a;font-weight:800}
+.wx h3{margin:6px 0 2px;font-size:18px;font-family:'Jua',sans-serif;font-weight:400}
+.wx p{margin:0;font-size:13px;opacity:.95}
+.wx .wb{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.wx .wb button{border:0;border-radius:14px;padding:7px 11px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.92);color:#3d4a7a;min-height:36px;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.wx .wb button[aria-pressed=true]{background:#2fae55;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:0;border-radius:999px;padding:6px 11px;font-size:12.5px;min-height:36px;background:#fff;box-shadow:var(--sh);border:2px solid transparent}
+.chips button[aria-pressed=true]{background:linear-gradient(#fff8ec,#ffe6c4);border-color:#ffab4a;font-weight:700}
+.tip{font-size:13px;background:#effcfa;border-radius:14px;padding:8px 11px;color:#0b6b62;margin-top:8px}
+.ctag{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.ctag span{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#eef3ff;color:#3d5a8a}
+.ctag span.ok{background:#e3f7e8;color:#1f7a3e}.ctag span.warn{background:#fff0e0;color:#a5560f}.ctag span.no{background:#ffecef;color:#b42a48}
+.more{border:0;background:none;color:var(--line);font-weight:700;font-size:13px;padding:4px 2px;min-height:32px;text-align:left}
+.cinfo{background:var(--glass);border-radius:16px;padding:10px 12px;box-shadow:var(--sh);font-size:13px;margin-top:-6px}
+.cinfo dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0}.cinfo dt{color:var(--soft);font-weight:700}.cinfo dd{margin:0}
+.door{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;background:var(--glass);border-radius:18px;padding:8px;box-shadow:var(--sh)}
+.door .dimg{border-radius:14px;overflow:hidden;aspect-ratio:200/118}
+.screen.big .view{font-size:17px}.screen.big .muted{font-size:15px}.screen.big .bubble{font-size:16px}.screen.big .nav button{font-size:13px}
+.nav button{font-size:11px;letter-spacing:-.03em}
 .info{background:linear-gradient(#fffaf0,#fff1dc);padding:12px 14px;font-size:14px;border-radius:16px;box-shadow:var(--sh)}
 .halmang{display:flex;gap:10px;align-items:flex-end}
 .hface{flex:none;width:54px;height:54px;border-radius:50%;background:linear-gradient(#fff,#efe8ff);display:grid;place-items:center;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.12),0 0 0 3px #fff}
@@ -236,16 +260,16 @@ input[type=text]:focus{border-color:#7fb8f0}
   <p class="lead">"제주는 아직 완성되지 않았다. 당신이 움직이기 전까지는." 귀여운 미니미로 제주를 달리고, 쉬고, 아이템을 모아 내 오름과 미니룸을 꾸며요. 왼쪽 휴대폰을 직접 눌러 보세요. 분홍 표시가 발표에서 보여 줄 세 가지 WOW 장면이에요.</p>
   <ul class="tags"><li>말랑한 3D 캐릭터</li><li>미니홈피 감성</li><li>설문대할망 신화</li><li>감귤 · 돌담 · 돌하르방 · 동백꽃 · 오름</li></ul>
   <ol class="flow" id="flow">
-   <li data-s="home"><b>0. 오늘의 미니홈피</b><span class="new">NEW</span><p>들어올 때마다 출석 감귤과 할망 인사가 기다려요. 미니미가 돌담길을 달리고 구름과 동백꽃잎이 흘러가요.</p></li>
+   <li data-s="home"><b>0. ① 할망의 집</b><span class="new">NEW</span><p>출석 감귤과 할망 인사, <b>오늘 걸어도 될까? 날씨 카드</b>(비 그치면 알려 줘), <b>내 걸음 고르기</b>, <b>언어·글자 크기</b>가 있어요. 탭은 세계관 순서예요: 할망의 집 → 흙 모으기 → 멈춤의 문 → 나만의 오름 → 모두의 제주.</p></li>
    <li data-s="intro"><b>1. 마지막 흙 한 줌</b><p>할망이 제주를 다 만들지 못하고 흙 한 줌을 남겼다는 창작 이야기로 시작해요.</p></li>
-   <li data-s="mood"><b>2. 오늘의 나</b><p>기분, 속도, 날씨(예시)를 고르면 할망이 하는 이야기가 달라져요.</p></li>
-   <li data-s="world"><b>3. 멈춤의 문</b><span class="wow">WOW 1</span><p>안전한 곳에 멈춰 버튼을 꾹 누르고 있어야 현실 제주가 신화 제주로 바뀌어요. 멈춰야만 열리는 문이라 안전과 재미가 한 동작이에요.</p></li>
+   <li data-s="mood"><b>2. ② 흙 모으기 · 오늘의 나</b><span class="new">NEW</span><p>코스마다 <b>코스 정보 더 보기 · 길 안전 확인</b>(실제 시간, 지붕 있는 쉬는 곳, 아이와, 비 오는 날)이 있어요. 기분, 속도, 날씨(예시)를 고르면 할망이 하는 이야기가 달라져요.</p></li>
+   <li data-s="world"><b>3. ③ 멈춤의 문</b><span class="wow">WOW 1</span><p>안전한 곳에 멈춰 버튼을 꾹 누르고 있어야 현실 제주가 신화 제주로 바뀌어요. 멈춰야만 열리는 문이라 안전과 재미가 한 동작이에요.</p></li>
    <li data-s="run"><b>4. RUN · PAUSE</b><p>달릴 때는 화면이 쉬고 흙이 모여요. 숨을 고를수록 동백꽃이 피고, 신화 친구가 나타나 아이템을 줘요.</p></li>
-   <li data-s="birth"><b>5. 씨앗과 오름 탄생</b><span class="wow">WOW 2</span><p>흙 + 바람 + 꽃 = 오름. 씨앗에 무엇을 담을지 고르면 AI가 세상에 하나뿐인 오름 이름과 신화를 지어요.</p></li>
-   <li data-s="island"><b>6. 함께 만드는 제주</b><span class="wow">WOW 3</span><p>내 오름이 픽셀 제주 지도로 날아가 다른 여행객의 오름 사이에 내려앉아요.</p></li>
+   <li data-s="birth"><b>5. ④ 나만의 오름</b><span class="wow">WOW 2</span><p>흙 + 바람 + 꽃 = 오름. 씨앗에 무엇을 담을지 고르면 AI가 세상에 하나뿐인 오름 이름과 신화를 지어요.</p></li>
+   <li data-s="island"><b>6. ⑤ 모두의 제주</b><span class="wow">WOW 3</span><p>내 오름이 픽셀 제주 지도로 날아가 다른 여행객의 오름 사이에 내려앉아요.</p></li>
    <li data-s="post"><b>7. 엽서와 그 뒤의 이야기</b><p>제주어 엽서로 육지 친구를 초대하고, 떠난 뒤에도 내 오름에 꽃이 피었다는 소식이 와요.</p></li>
-   <li data-s="room"><b>8. 미니룸과 옷장</b><span class="new">NEW</span><p>모은 테왁, 현무암, 돌하르방으로 방을 꾸미고, 감귤로 러닝복·운동화·모자를 사서 미니미를 꾸며요.</p></li>
-   <li data-s="friends"><b>9. 이웃 방문과 방명록</b><span class="new">NEW</span><p>설문에서 나온 네 그룹을 닮은 이웃의 미니룸에 놀러 가고, 할망 방명록에 한 줄을 남겨요.</p></li>
+   <li data-s="room"><b>8. 미니룸과 옷장 (할망의 집 안)</b><span class="new">NEW</span><p>모은 테왁, 현무암, 돌하르방으로 방을 꾸미고, 감귤로 러닝복·운동화·모자를 사서 미니미를 꾸며요.</p></li>
+   <li data-s="friends"><b>9. 이웃 방문과 방명록 (모두의 제주 안)</b><span class="new">NEW</span><p>설문에서 나온 네 그룹을 닮은 이웃의 미니룸에 놀러 가고, 할망 방명록에 한 줄을 남겨요.</p></li>
   </ol>
   <div class="ctrl">
    <button type="button" id="restart">처음 화면으로</button>
@@ -377,8 +401,8 @@ const DAILY=['왔구나! 오늘도 제주는 네 걸음을 기다렸단다.','�
 
 /* ---------- state ---------- */
 const fresh=()=>({active:false,s:'intro',step:0,mood:null,pace:null,weather:0,course:null,open:false,soil:0,rests:0,creature:null,seed:null,wish:'',oreum:null,myId:null,saved:false});
-const freshMe=()=>({gyul:5,items:{},owned:['h:none','t:gyul','s:white'],look:{h:'none',t:'gyul',s:'white'},room:[],oreums:[],visited:{},likes:{},book:[],lastDay:'',days:0,exp:0,flags:{}});
-let st=fresh(),me=freshMe(),tab='home',mode='tab',sub='deco',visit=null,greet='';
+const freshMe=()=>({wx:2,walk:'beginner',lang:'ko',big:false,rainAlert:false,gyul:5,items:{},owned:['h:none','t:gyul','s:white'],look:{h:'none',t:'gyul',s:'white'},room:[],oreums:[],visited:{},likes:{},book:[],lastDay:'',days:0,exp:0,flags:{}});
+let st=fresh(),me=freshMe(),tab='home',mode='tab',sub='deco',visit=null,greet='',hsub='today',openInfo=null;
 let shared=[],guest=[],dbRef=null,ttsRef=null,sampleRef=null,ac=null,toastT=null,pxReg={},pxN=0,bgmT=null,wipeArm=false;
 const KEY='halmang-minihompy-v1';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){}}
@@ -397,8 +421,8 @@ function bgm(on){
  bgmT=setInterval(()=>{tone(N[i%16],.22,.035,'square');if(i%2===0)tone(B[(i/2)%8],.4,.03,'triangle');i++},240);
 }
 async function speak(text,mine){
- try{const t=ttsRef;if(t){await t.speak(text,mine?{voice:'rounded',language:'ko'}:{voice:'rounded'});return}}catch(e){if(e&&e.code==='not_granted'){ttsRef=null}else return}
- if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.92;speechSynthesis.speak(u)}else toast('이 기기에서는 목소리로 들을 수 없어요.');
+ try{const t=ttsRef;if(t){const lg=me.lang==='en'?'en':'ko';await t.speak(text,mine?{voice:'rounded',language:lg}:{voice:'rounded'});return}}catch(e){if(e&&e.code==='not_granted'){ttsRef=null}else return}
+ if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=me.lang==='en'?'en-US':'ko-KR';u.rate=.92;speechSynthesis.speak(u)}else toast('이 기기에서는 목소리로 들을 수 없어요.');
 }
 function stopVoice(){try{ttsRef&&ttsRef.stop()}catch(e){}if('speechSynthesis' in window)speechSynthesis.cancel()}
 
@@ -524,9 +548,29 @@ function cleanLook(v){v=v||{};return{h:HATS.some(x=>x.id===v.h)?v.h:'none',t:TOP
 const lastOreum=()=>me.oreums.at(-1)||null;
 
 /* ---------- tabs ---------- */
-const NAV=[['home','홈',S.house],['map','여행지도',S.pinI],['oreum','내 오름',S.hill],['room','미니룸',S.sofa],['friends','친구들',S.heart]];
+const NAV=[['home','할망의 집','Home','house'],['run','흙 모으기','Collect','pot'],['pause','멈춤의 문','Pause','pause'],['oreum','나만의 오름','My oreum','hill'],['all','모두의 제주','Together','heart']];
+const L=(ko,en)=>me.lang==='en'?en:ko;
+const GREET_EN=['You came! Jeju has been waiting for your steps today.','Nice breeze. Shall we walk slowly along the stone walls?','Take a tangerine. It tastes sweeter at a rest stop.','Dew formed on your oreum last night. Want to see?','If you run out of breath, stop. Some doors open only when you stop.'];
+const WX=[
+ {k:'sun',ko:'맑음',en:'Sunny',t:'걷기 좋은 날이에요',te:'A great day to walk',d:'해가 있을 때 산책로에서 걸어요. 오름도 올라도 좋아요.',de:'Walk the trails while it is light. Oreums are fine too.'},
+ {k:'wind',ko:'바람',en:'Windy',t:'바람이 세요 · 오름은 쉬어 가요',te:'Strong wind · skip the oreum',d:'바람 세기 예시: 초속 9m. 오름 꼭대기 대신 바닷가 산책로를 권해요.',de:'Example: 9 m/s. Try a coastal trail instead of an oreum top.'},
+ {k:'rain',ko:'비',en:'Rain',t:'오전엔 비 · 오후 3시쯤 그쳐요',te:'Rain this morning · clears around 3 pm',d:'바위와 흙길이 미끄러워요. 지금은 숙소에서 할망 이야기를 듣고, 비가 그치면 지붕 있는 쉬는 곳이 있는 코스로 가요.',de:'Rocks and dirt paths are slippery. Listen to Halmang indoors now, then go when the rain stops.'}
+];
+const WALKS=[['beginner','🌱 가끔 걷는 초보','짧은 코스와 숨은 보상부터 보여 줘요. 첫 코스는 쉬는 곳 2~3개면 끝나요.'],['runner','🏃 달리러 온 러너','RUN을 누르면 화면이 꺼지고 목소리로만 안내해요. 차도 없는 길만 골라 줘요.'],['family','👨‍👩‍👧 아이와 함께','아이와 갈 수 있는 코스에 표시를 달고, 보물찾기 같은 숨은 보상을 먼저 보여 줘요.'],['slow','🌿 천천히 걷는 어른','쉬는 곳마다 긴 신화를 들려주고, 날씨 카드를 맨 위에 크게 보여 줘요.']];
+const CINFO=[
+ {time:'약 40분 (예시)',roof:'있음 · 광치기해변 쉼터 (확인 예정)',kid:'가능',rain:'바닷가 바위는 미끄러워요 · 산책로만',safe:'차도와 떨어진 산책로 · 밤 코스 없음',tags:[['ok','아이와 가능'],['ok','지붕 있는 쉬는 곳'],['warn','비 오는 날 바위 주의']]},
+ {time:'약 50분 (예시)',roof:'일부 (확인 예정)',kid:'가능 (용머리해안은 어른과 함께)',rain:'용머리해안은 물때·파도에 따라 못 들어가요',safe:'바닷가 산책로 · 출입 가능 여부 먼저 확인',tags:[['ok','아이와 가능'],['warn','용머리해안 출입 확인'],['warn','비 오는 날 주의']]},
+ {time:'약 60분 (예시)',roof:'없음',kid:'조금 힘들어요',rain:'오름 흙길이 미끄러워요 · 비 오는 날은 쉬어요',safe:'주변이 차도라 달리지 않고 걷기만',tags:[['no','비 오는 날 쉬기'],['warn','걷기만 · 주변 차도'],['warn','아이와 조금 힘듦']]}
+];
+function wxCard(){const w=WX[me.wx];return `<div class="wx ${w.k}"><div class="wl">${L('오늘 걸어도 될까?','Can I walk today?')}<span>${WX.map((x,i)=>`<button type="button" data-wx="${i}" aria-pressed="${me.wx===i}">${L(x.ko,x.en)}</button>`).join('')}</span></div>
+  <h3>${L(w.t,w.te)}</h3><p>${L(w.d,w.de)}</p>
+  <div class="wb">${w.k==='rain'?`<button type="button" data-go="rainAlert" aria-pressed="${me.rainAlert}">${me.rainAlert?L('✓ 비 그치면 알려 줄게요','✓ I will tell you'):L('🔔 비 그치면 알려 줘','🔔 Tell me when it stops')}</button><button type="button" data-go="indoor">${L('🏠 숙소에서 할망 이야기','🏠 Story indoors')}</button>`:`<button type="button" data-tab="run">${L('🧺 흙 모으러 가기','🧺 Go collect soil')}</button>`}</div>
+  <p style="font-size:11px;margin-top:8px;opacity:.85">${L('날씨는 시연용 예시예요. 실제 앱은 기상청 예보를 써요.','Demo weather. The real app uses the forecast.')}</p></div>`}
+function walkCard(){const w=WALKS.find(x=>x[0]===me.walk)||WALKS[0];return `<div class="card"><p class="lab" style="margin:0 0 8px">${L('내 걸음 고르기','My walking style')}</p><div class="chips">${WALKS.map(x=>`<button type="button" data-walk="${x[0]}" aria-pressed="${me.walk===x[0]}">${x[1]}</button>`).join('')}</div><p class="tip">${w[2]}</p></div>`}
+function setCard(){return `<div class="card"><p class="lab" style="margin:0 0 8px">${L('언어 · 글자 크기','Language · Text size')}</p><div class="chips"><button type="button" data-lang="ko" aria-pressed="${me.lang==='ko'}">한국어</button><button type="button" data-lang="en" aria-pressed="${me.lang==='en'}">English</button><button type="button" data-go="ja">日本語</button><button type="button" data-go="big" aria-pressed="${me.big}">${L('가 큰 글씨','Aa Large text')}</button></div><p class="muted small" style="margin:8px 0 0">${L('시연용: 영어를 고르면 메뉴, 할망 인사, 날씨 카드, 할망 목소리가 영어로 바뀌어요.','Demo: menus, greeting, weather card and Halmang voice switch to English.')}</p></div>`}
 const T={
- home:()=>{
+ home:()=>hsub==='room'?`<div class="sub">${[['today',L('오늘','Today')],['room',L('내 미니룸','My room')]].map(s=>`<button type="button" data-hsub="${s[0]}" aria-pressed="${hsub===s[0]}">${s[1]}</button>`).join('')}</div>${T.room()}`:T.today(),
+ today:()=>{
   const miss=[['멈춤의 문 열기',me.flags.door],['쉬는 곳에서 숨 3번 고르기',me.flags.rest3],['내 오름 만들기',me.oreums.length>0],['미니미 옷 갈아입기',me.flags.dress],['할망 방명록 남기기',me.flags.book]];
   const done=miss.filter(m=>m[1]).length,resume=st.active&&mode==='tab';
   return `<div class="land" id="land">${pxc(homeSvg(),240,300)}
@@ -535,11 +579,42 @@ const T={
    <span class="hr">${icon('hareu',78)}</span>
    <span class="hero">${miniSvg(me.look,118,true)}</span>
   </div>
-  ${say(esc(greet))}
+  <div class="sub">${[['today',L('오늘','Today')],['room',L('내 미니룸','My room')]].map(s=>`<button type="button" data-hsub="${s[0]}" aria-pressed="${hsub===s[0]}">${s[1]}</button>`).join('')}</div>
+  ${say(esc(me.lang==='en'?GREET_EN.at(me.days%GREET_EN.length):greet))}
+  ${wxCard()}
+  ${walkCard()}
   <div class="stats"><div><b>${lv()}</b>레벨</div><div><b>${me.gyul}</b>감귤</div><div><b>${Object.keys(me.items).length}/${ITEMS.length}</b>아이템</div><div><b>${me.oreums.length}</b>내 오름</div></div>
   ${resume?`<button class="btn pink" data-go="resume">진행 중인 여행 이어가기</button>`:''}
   <div class="rpm"><button class="btn" data-go="RUN">${icon('run',34)}RUN<small>달리며 흙 모으기</small></button><button class="btn mint" data-go="PAUSE">${icon('pause',34)}PAUSE<small>쉬며 신화 듣기</small></button><button class="btn lav" data-go="MOVE">${icon('move',34)}MOVE<small>오름 만들기</small></button></div>
+  ${setCard()}
   <div class="card"><p class="lab" style="margin:0 0 6px">오늘의 할망 미션 ${done}/${miss.length}</p><div class="meter" style="margin-bottom:10px"><span style="width:${done/miss.length*100}%"></span></div><ul class="miss">${miss.map(m=>`<li class="${m[1]?'ok':''}">${m[0]}</li>`).join('')}</ul></div>`},
+
+ run:()=>{const rec=me.walk==='family'?[0,1]:me.wx===2?[0]:me.walk==='beginner'?[0,1,2]:[0,1,2];
+  return `${say(me.wx===2?'비 오는 날엔 오름들이 구름 속에 숨는단다. 지붕 있는 쉬는 곳이 있는 길로 가렴.':me.walk==='runner'?'달리는 동안 화면은 꺼 두렴. 내가 귀에 대고 길을 알려 주마.':'어느 길에서 내 흙을 모아 줄래? 쉬는 곳 세 군데면 충분하단다.')}
+  <h2 class="ttl">흙 모으기 · 신화 코스</h2><p class="muted" style="text-align:center;margin-top:-8px">km 대신 할망 걸음(쉬는 곳 개수)으로 세요</p>
+  <button class="btn" data-go="RUN">${icon('run',30)}오늘의 나 고르고 출발</button>
+  ${COURSES.map((c,i)=>{const ci=CINFO[i];return `<button class="course" type="button" data-course="${i}"><span class="cimg">${pxc(sceneSvg(i,false).replace('viewBox="0 0 200 250"','viewBox="0 92 200 118"'),200,118)}</span><span class="ctx"><b>${c.name} (${c.place})</b><small>할망 걸음 3 · ${ci.time} · ${me.wx===2&&i===2?'오늘은 쉬어요':rec.includes(i)?'오늘 추천':'걸을 수 있어요'}</small></span><span class="go" aria-hidden="true">›</span></button>
+   <div class="ctag">${ci.tags.map(t=>`<span class="${t[0]}">${t[1]}</span>`).join('')}</div>
+   <button class="more" type="button" data-info="${i}" aria-expanded="${openInfo===i}">${openInfo===i?'▲ 접기':'▼ 코스 정보 더 보기 · 길 안전 확인'}</button>
+   ${openInfo===i?`<div class="cinfo"><dl><dt>실제 시간</dt><dd>${ci.time}</dd><dt>지붕 있는 쉬는 곳</dt><dd>${ci.roof}</dd><dt>아이와</dt><dd>${ci.kid}</dd><dt>비 오는 날</dt><dd>${ci.rain}</dd><dt>길 안전</dt><dd>${ci.safe}</dd><dt>달리는 길</dt><dd>${esc(c.run)}</dd></dl><p class="muted small" style="margin:6px 0 0">시간과 쉼터는 지도 앱과 현장 확인 뒤 확정해요.</p></div>`:''}`}).join('')}
+  ${me.walk==='runner'?'<div class="tip">🏃 러너 모드 · 화면 끄기와 목소리 안내가 켜져 있어요.</div>':''}`},
+ pause:()=>{const active=st.active&&st.course!==null,found=ITEMS.filter(it=>me.items[it.id]).length;
+  return `${say('멈춰야만 열리는 문이 있단다. 쉬는 곳에 서서 꾹 눌러 보렴.')}
+  <h2 style="font-size:22px">멈춤의 문</h2><p class="muted" style="margin-top:-8px">쉬는 곳에 멈췄을 때만 열리는 신화 제주예요. ${me.wx===2?'비 오는 날엔 지붕 있는 쉬는 곳에서만 열려요.':''}</p>
+  ${active?`<button class="btn mint" data-go="PAUSE">${icon('pause',30)}지금 여행의 멈춤의 문 열기</button>`:''}
+  ${COURSES.map((c,i)=>`<div class="door"><div class="dimg">${pxc(sceneSvg(i,me.flags.door&&me.items[c.item]?true:false).replace('viewBox="0 0 200 250"','viewBox="0 92 200 118"'),200,118)}</div><div><b>${c.real} → ${c.myth}</b><br><small class="muted">${c.pause} · 보상 ${me.items[c.item]?itemOf(c.item).n+' ✓':'???'}</small><br><button class="more" type="button" data-course="${i}">이 길에서 문 열기 ›</button></div></div>`).join('')}
+  <div class="card"><p class="lab" style="margin:0 0 6px">느린 사람만 찾는 숨은 보상 ${found}/${ITEMS.length}</p><div class="meter" style="margin-bottom:8px"><span style="width:${found/ITEMS.length*100}%"></span></div>
+   <div class="chips">${ITEMS.map(it=>`<span class="chip" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 8px;border-radius:999px;background:#fff;box-shadow:var(--sh)">${me.items[it.id]?spr(it.sp,20)+it.n:'❔ '+esc(it.d)}</span>`).join('')}</div>
+   <p class="muted small" style="margin:8px 0 0">신화 친구: 작은 오백장군 · 숨비새 · 테왁거북 · 굼부리 반딧불 (모두 창작). 숨을 두 번 이상 고르면 나타나요.</p></div>`},
+ oreum:()=>{const sd=SEEDS.find(s=>s[0]===st.seed);
+  return `<h2 style="font-size:22px">나만의 오름 만들기</h2>
+  <div class="recipe"><div>${spr(S.pot,26)}흙<b>${st.soil}</b></div><b>+</b><div>${spr(S.feather,26)}바람<b>${sd?'✓':'?'}</b></div><b>+</b><div>${spr(S.cam,26)}꽃<b>${st.rests}</b></div><b>=</b><div>${spr(S.hill,30)}오름</div></div>
+  <p class="muted">RUN으로 흙을 모으고, PAUSE로 쉬며 꽃을 피우고, MOVE에서 씨앗에 바람·바다·달빛·소원을 담으면 오름이 태어나요. 빨리 달릴수록이 아니라 많이 쉴수록 오름이 커져요.</p>
+  <button class="btn lav" data-go="MOVE">${st.rests>=1?'씨앗 받으러 가기':'RUN으로 흙 모으러 가기'}</button>
+  <p class="lab">내 오름 앨범 (${me.oreums.length})</p>
+  ${me.oreums.length?`<div class="pick two"><button class="btn pink" data-go="card">📸 오름 카드 SNS에 올리기</button><button class="btn line" data-go="post2">제주어 엽서 쓰기</button></div><div class="gal">${me.oreums.slice().reverse().map(o=>`<button type="button" data-ore="${esc(o.id)}"><div class="pc">${pxc(oreumSvg(o),50,45)}</div><b>${esc(o.n)}</b><br><small class="muted">${esc(o.place||'')}</small></button>`).join('')}</div><div class="info" id="oreinfo">오름을 누르면 할망 신화를 다시 들을 수 있어요.</div>`:`<p class="muted">아직 오름이 없어요. 첫 여행을 떠나 볼까요?</p>`}`},
+
+ all:()=>visit?T.friends():T.map()+'<div style="height:6px"></div>'+T.friends(),
  map:()=>{const list=allOreums(),n=list.length,goal=n<100?100:500,mine=list.filter(o=>o.mine);
   return `<h2 style="font-size:22px">함께 만드는 미완성 제주</h2>
   <div class="isle" id="isle">${pxc(islandSvg(list),176,104)}<span class="hl" style="left:50%;top:62%">한라산</span>${mine.map(o=>`<span class="ring" style="left:${(o.x/2.2).toFixed(1)}%;top:${(o.y/1.3).toFixed(1)}%"></span>`).join('')}
@@ -548,13 +623,6 @@ const T={
   <div><p class="muted" style="margin-bottom:8px">지금 이 지도의 오름 <b style="color:var(--line)">${n}</b>개 · 다음 목표 ${goal}개 (${goal===100?'신화의 마을':'오백장군 세계'})</p><div class="meter"><span style="width:${Math.min(100,n/goal*100).toFixed(1)}%"></span></div>
   <p class="muted small" style="margin-top:8px">${dbRef?'예시 오름 14개 + 이 링크에서 실제로 만들어진 오름이 함께 보여요.':'지금은 예시 오름과 내 오름만 보여요. 공유 저장이 연결되면 다른 사람의 오름도 나타나요.'}</p></div>
   ${st.oreum&&st.active?`<button class="btn" data-go="post">육지 친구에게 엽서 보내기</button>`:''}`},
- oreum:()=>{const sd=SEEDS.find(s=>s[0]===st.seed);
-  return `<h2 style="font-size:22px">나만의 오름 만들기</h2>
-  <div class="recipe"><div>${spr(S.pot,26)}흙<b>${st.soil}</b></div><b>+</b><div>${spr(S.feather,26)}바람<b>${sd?'✓':'?'}</b></div><b>+</b><div>${spr(S.cam,26)}꽃<b>${st.rests}</b></div><b>=</b><div>${spr(S.hill,30)}오름</div></div>
-  <p class="muted">RUN으로 흙을 모으고, PAUSE로 쉬며 꽃을 피우고, MOVE에서 씨앗에 바람·바다·달빛·소원을 담으면 오름이 태어나요. 빨리 달릴수록이 아니라 많이 쉴수록 오름이 커져요.</p>
-  <button class="btn lav" data-go="MOVE">${st.rests>=1?'씨앗 받으러 가기':'RUN으로 흙 모으러 가기'}</button>
-  <p class="lab">내 오름 앨범 (${me.oreums.length})</p>
-  ${me.oreums.length?`<div class="gal">${me.oreums.slice().reverse().map(o=>`<button type="button" data-ore="${esc(o.id)}"><div class="pc">${pxc(oreumSvg(o),50,45)}</div><b>${esc(o.n)}</b><br><small class="muted">${esc(o.place||'')}</small></button>`).join('')}</div><div class="info" id="oreinfo">오름을 누르면 할망 신화를 다시 들을 수 있어요.</div>`:`<p class="muted">아직 오름이 없어요. 첫 여행을 떠나 볼까요?</p>`}`},
  room:()=>{const o=lastOreum();
   const tabs=`<div class="sub">${[['deco','꾸미기'],['closet','옷장'],['book','방명록']].map(s=>`<button type="button" data-sub="${s[0]}" aria-pressed="${sub===s[0]}">${s[1]}</button>`).join('')}</div>`;
   let body='';
@@ -642,13 +710,15 @@ const V={
   <button class="btn" data-go="toRoom">미니룸 꾸미러 가기</button>
   <button class="btn line" data-go="restart">처음 화면으로</button>`}
 };
-function stage(){if(mode==='tab')return{home:'home',map:'island',oreum:'birth',room:'room',friends:'friends'}[tab];const s=st.s;return s==='course'?'mood':s==='rest'?'run':s==='seed'?'birth':s==='later'?'post':s}
+function stage(){if(mode==='tab')return tab==='home'&&hsub==='room'?'room':{home:'home',run:'mood',pause:'world',oreum:'birth',all:'island'}[tab];const s=st.s;return s==='course'?'mood':s==='rest'?'run':s==='seed'?'birth':s==='later'?'post':s}
 
 function render(){
  pxReg={};pxN=0;
  const v=$('view');v.innerHTML=mode==='trip'?V[st.s]():T[tab]();v.scrollTop=0;
- const cur=mode==='trip'?(st.s==='island'?'map':'home'):tab;
- $('nav').innerHTML=NAV.map(n=>`<button type="button" data-tab="${n[0]}" ${cur===n[0]?'aria-current="page"':''}>${spr(n[2],27)}${n[1]}</button>`).join('');
+ const TS={intro:'run',mood:'run',course:'run',run:'run',world:'pause',rest:'pause',seed:'oreum',birth:'oreum',post:'oreum',island:'all',later:'all'};
+ const cur=mode==='trip'?TS[st.s]:tab;
+ $('nav').innerHTML=NAV.map(n=>`<button type="button" data-tab="${n[0]}" ${cur===n[0]?'aria-current="page"':''}>${icon(n[3],27)}${L(n[1],n[2])}</button>`).join('');
+ document.querySelector('.screen').classList.toggle('big',!!me.big);
  $('barAv').innerHTML=miniSvg(me.look,34,false,true);$('barName').textContent='Lv.'+lv()+' '+(me.name||'제주러너');$('barGyul').innerHTML=icon('tang',20)+me.gyul;$('today').textContent=3+Object.keys(me.visited).length+(me.flags.book?1:0);$('total').textContent=(128+me.days*7+me.exp).toLocaleString();
  drawPx(v);
  const sg=stage();document.querySelectorAll('#flow li').forEach(li=>li.classList.toggle('now',li.dataset.s===sg));
@@ -702,13 +772,19 @@ async function saveShared(){
  if(!dbRef||!st.oreum)return;const o=st.oreum;
  try{await dbRef.doc('oreums/'+st.myId).set({n:o.n,m:o.m,k:o.k,c:o.c,s:o.s,f:0,x:+o.x.toFixed(1),y:+o.y.toFixed(1),t:Date.now()})}catch(e){toast('지도에 저장하지 못했어요. 내 화면에서만 보여요.')}
 }
-function startTrip(s){st=fresh();st.active=true;st.s=s;st.step=me.flags.intro?1:0;mode='trip'}
+function startTrip(s){st=fresh();st.active=true;st.s=s;st.step=me.flags.intro?1:0;st.weather=me.wx;if(me.walk==='runner')st.pace=1;else if(me.walk==='slow'||me.walk==='family')st.pace=0;mode='trip'}
 function go(a){
  if(a!=='listen')stopVoice();
  if(a==='RUN'){startTrip(me.flags.intro?'mood':'intro');render();return}
  if(a==='PAUSE'){if(st.active&&st.course!==null){st.s='world';mode='trip';render();return}startTrip('course');if(st.mood===null){st.mood=0;st.pace=2}render();toast('길을 고르면, 쉬는 곳에서 멈춤의 문이 열려요.');return}
  if(a==='MOVE'){if(st.active&&st.rests>=1){st.s=st.oreum?'birth':'seed';mode='trip';render();return}toast('쉬는 곳에서 숨을 한 번 이상 고르면 씨앗을 받을 수 있어요. RUN부터 떠나 볼까요?');if(!st.active){startTrip(me.flags.intro?'mood':'intro');render()}return}
  if(a==='resume'){mode='trip';render();return}
+ if(a==='rainAlert'){me.rainAlert=!me.rainAlert;render();if(me.rainAlert)toast('비가 그치면 할망이 알려 줄게요. (시연: 오후 3시 알림 예약)',icon('cloud',24));return}
+ if(a==='indoor'){speak(me.lang==='en'?'On rainy days, the oreums hide in the clouds. Long ago, Grandmother Seolmundae carried soil in her skirt and built Hallasan. The soil that spilled became the oreums.':'비 오는 날엔 오름들이 구름 속에 숨는단다. 옛날 설문대할망은 치마폭에 흙을 날라 한라산을 쌓았고, 치마폭 구멍으로 흘러내린 흙이 오름이 되었다고 전해지지.',true);toast(L('할망이 숙소에서 이야기를 들려줘요.','Halmang tells a story indoors.'));return}
+ if(a==='big'){me.big=!me.big;render();return}
+ if(a==='ja'){toast('日本語는 다음 버전에서 열려요. 지금은 English로 볼 수 있어요.');return}
+ if(a==='card'){const o=lastOreum(),txt=`#할망의미완성제주 #나만의오름\n제주에 '${o.n}'이 태어났어요. ${o.m.slice(0,60)}… 폭삭 속았수다!`;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('오름 카드 글을 복사했어요. SNS에 그림과 함께 올려 보세요.'),()=>toast(txt));return}
+ if(a==='post2'){const o=lastOreum();st={...fresh(),active:true,course:0,oreum:{...o,line:'',ai:o.ai},s:'post'};mode='trip';render();return}
  if(a==='next'){st.step=1;render();return}
  if(a==='mood'&&!me.flags.intro){me.flags.intro=true;st.s='mood';render();give('pot');return}
  if(a==='rest'){sumbi();st.soil+=3+(st.pace===0?1:0);st.s='rest';render();return}
@@ -719,7 +795,7 @@ function go(a){
  if(a==='copy'){const o=st.oreum,txt=`폭삭 속았수다! 나 제주에서 '${o.n}'을 만들었어. 설문대할망이 남긴 마지막 흙 한 줌으로 만든 세상에 하나뿐인 오름이야. 아직 미완성인 제주, 너도 혼저옵서예!`;
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('초대 글을 복사했어요. 메신저에 붙여 넣어 보세요.'),()=>toast(txt));return}
  if(a==='restart'){st=fresh();mode='tab';tab='home';render();return}
- if(a==='toRoom'){mode='tab';tab='room';sub='deco';render();return}
+ if(a==='toRoom'){mode='tab';tab='home';hsub='room';sub='deco';render();return}
  if(a==='back'){visit=null;render();return}
  if(a==='like'){me.likes[visit]=!me.likes[visit];render();if(me.likes[visit])toast('좋아요를 눌렀어요!',spr(S.heart,21));return}
  if(a==='fpost'){toast('엽서를 보냈어요! (예시 이웃이라 실제로 가지는 않아요)');return}
@@ -728,7 +804,12 @@ function go(a){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('#view button,#nav button');if(!b)return;
- if(b.dataset.tab){mode='tab';tab=b.dataset.tab;visit=null;render();return}
+ if(b.dataset.tab){mode='tab';tab=b.dataset.tab;visit=null;if(tab==='home')hsub='today';render();return}
+ if(b.dataset.hsub){hsub=b.dataset.hsub;render();return}
+ if(b.dataset.wx){me.wx=Number(b.dataset.wx);render();return}
+ if(b.dataset.walk){me.walk=b.dataset.walk;render();toast('내 걸음을 바꿨어요. 할망의 집과 코스 추천이 달라져요.');return}
+ if(b.dataset.lang){me.lang=b.dataset.lang;render();return}
+ if(b.dataset.info){const i=Number(b.dataset.info);openInfo=openInfo===i?null:i;render();return}
  if(b.dataset.set){const[k,v]=b.dataset.set.split(':');st[k]=k==='seed'?v:Number(v);render();return}
  if(b.dataset.course){const i=Number(b.dataset.course);if(!st.active)startTrip('world');if(st.mood===null){st.mood=0;st.pace=2}st.course=i;st.open=false;st.soil=0;st.rests=0;st.creature=null;st.s='world';mode='trip';render();return}
  if(b.dataset.sub){sub=b.dataset.sub;render();return}
@@ -748,9 +829,9 @@ const demo=()=>{st=fresh();st.active=true;st.mood=0;st.pace=2;st.weather=1;st.co
 $('jump1').addEventListener('click',()=>{demo();render()});
 $('jump2').addEventListener('click',()=>{demo();st.open=true;st.soil=9;st.rests=3;st.creature=CREATURES.at(1);st.seed='wind';st.s='seed';render()});
 $('jump3').addEventListener('click',()=>{demo();st.open=true;st.soil=9;st.rests=3;st.creature=CREATURES.at(1);st.seed='wind';const f=fallbackMyth();st.myId='demo'+Date.now();st.saved=true;st.oreum={n:f.name,line:f.oneLine,m:f.myth,k:'wind',c:1,s:4,f:0,x:180,y:50,ai:false};st.s='island';render()});
-$('jRoom').addEventListener('click',()=>{mode='tab';tab='room';sub='deco';render()});
-$('jFr').addEventListener('click',()=>{mode='tab';tab='friends';visit=null;render()});
-$('wipe').addEventListener('click',e=>{if(!wipeArm){wipeArm=true;e.currentTarget.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{wipeArm=false;$('wipe').textContent='내 기록 지우기'},4000);return}wipeArm=false;e.currentTarget.textContent='내 기록 지우기';me=freshMe();st=fresh();mode='tab';tab='home';boot();});
+$('jRoom').addEventListener('click',()=>{mode='tab';tab='home';hsub='room';sub='deco';render()});
+$('jFr').addEventListener('click',()=>{mode='tab';tab='all';visit=null;render()});
+$('wipe').addEventListener('click',e=>{if(!wipeArm){wipeArm=true;e.currentTarget.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{wipeArm=false;$('wipe').textContent='내 기록 지우기'},4000);return}wipeArm=false;e.currentTarget.textContent='내 기록 지우기';me=freshMe();st=fresh();mode='tab';tab='home';hsub='today';boot();});
 
 function boot(){
  const k=dayKey();
