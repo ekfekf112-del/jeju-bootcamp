@@ -253,6 +253,7 @@ body.free #fwd,body.free #auto{display:none}
 
 <div class="panel" id="pEnd" hidden style="place-items:end center;background:none"><div class="card" style="margin-bottom:12px">
  <h2>함께 만드는 미완성 제주</h2>
+ <p class="lore fake">✨ 오늘 네가 채운 건 한 조각이에요. 하지만 내일이면 바람이 또 다른 빈 조각을 만들어요. 그래서 제주는 늘 미완성이고, 언제나 다음 러너를 기다려요.</p>
  <p id="endP"></p>
  <p class="muted" id="endS"></p>
  <p class="muted">주변의 작은 오름들은 발표용 예시예요. 실제 서비스에서는 여행객 한 명 한 명이 만든 오름이에요. 100개가 모이면 신화의 마을, 500개가 모이면 오백장군 세계가 완성돼요.</p>
@@ -491,8 +492,8 @@ const STORY=[
  {k:'프롤로그 1 / 5',t:'아주 먼 옛날, 바다 한가운데',p:'몸집이 산보다 큰 할망이 있었어요. 이름은 설문대할망. 할망은 치마폭에 흙을 가득 담아 바다 한가운데로 날랐어요.',l:'📖 전해지는 이야기: 설문대할망이 치마폭에 흙을 날라 한라산을 쌓았다고 전해져요.',fake:false,shot:0},
  {k:'프롤로그 2 / 5',t:'치마폭 구멍으로 흘러내린 흙',p:'흙을 나르는 동안 낡은 치마폭 구멍으로 흙이 조금씩 흘러내렸어요. 흘린 흙이 떨어진 자리마다 작은 산이 봉긋 솟았지요.',l:'📖 전해지는 이야기: 그 흙이 제주 곳곳의 오름이 되었다고 전해져요.',fake:false,shot:1},
  {k:'프롤로그 3 / 5',t:'끝내 이어지지 못한 다리',p:'할망은 제주 사람들에게 약속했어요. "속옷 한 벌만 지어 주면 육지까지 다리를 놓아 주마." 사람들은 옷감을 모았지만, 아주 조금이 모자랐어요.',l:DEEP[0],fake:false,shot:2},
- {k:'프롤로그 4 / 5',t:'마지막 흙 한 줌',p:'그래서일까요? 할망은 제주를 다 완성하지 않고, 마지막 흙 한 줌을 남겨 두었어요. 바람이 그 흙을 흩어 길 위 곳곳에 숨겨 버렸지요.',l:'✨ 이 게임의 상상: 여기부터는 이 게임이 새로 지은 이야기예요.',fake:true,shot:3},
- {k:'프롤로그 5 / 5',t:'다음 설문대할망을 찾습니다',p:'달려도, 걸어도, 쉬어도, 육지에 있어도 괜찮아. 너만의 속도로 흩어진 흙을 모아 주렴. 그 흙으로 세상에 하나뿐인 오름이 태어날 거야.',l:'✨ 이 게임의 상상: 모든 여행객의 오름이 모여 새로운 제주가 완성돼요.',fake:true,shot:4}
+ {k:'프롤로그 4 / 5',t:'비어 있는 마지막 한 조각',p:'그래서일까요? 할망은 제주를 다 완성하지 않았어요. 섬 한쪽에 퍼즐처럼 한 조각이 텅 비어 있지요. 그 조각을 채울 마지막 흙 한 줌은 바람이 흩어 길 위 곳곳에 숨겨 버렸어요.',l:'✨ 이 게임의 상상: 여기부터는 이 게임이 새로 지은 이야기예요.',fake:true,shot:3},
+ {k:'프롤로그 5 / 5',t:'다음 설문대할망을 찾습니다',p:'달려도, 걸어도, 쉬어도, 육지에 있어도 괜찮아. 네가 한 걸음 갈 때마다 하늘에 뜬 빈 조각이 조금씩 차오른단다. 조각이 다 차면 제주에 맞춰지고, 그 자리에서 너만의 오름이 태어날 거야.',l:'✨ 이 게임의 상상: 모든 여행객의 오름이 모여 새로운 제주가 완성돼요.',fake:true,shot:4}
 ];
 const SEEDS=[
  {id:'wind',label:'제주의 바람',short:'바람을 품은 오름',col:'#6fae5f',night:'#0b2a1c',tint:'#b8e8c0',mat:'바람 깃털',eff:'오름을 휘감는 바람 고리',story:'바람은 길을 잊지 않아요. 이 오름은 바람이 지나갈 때마다 새 노래를 불러요.',name:'바람품은오름'},
@@ -516,7 +517,7 @@ let C=COURSES.A,cg=null,curve=null,L=1,LM=new T.Vector3();
 let soils=[],flies=[],markers=[],evs=[],creOrder=[0,1,2];
 let t=0.012,speed=0,moving=false,auto=false,fast=false,pace='walk',stage='intro',pauseIdx=0,myth=0,mythTarget=0,phase=0,camMode='orbit',camT=0,newOreum=null,sampleRef=null,restT=0,birthId=0,selSeed=null;
 const spawned=[],others=[],anims=[];
-let view=0,free=false,fp=new T.Vector3(),heading=0,fspd=0,jy=0,vy=0,CP=[],nightT=0,nightV=0,season=0;const K={},joy={x:0,y:0};
+let PZ=null,pzHome=new T.Vector3(),pzHole=new T.Vector3(),pzDrop=0,pzK=0,view=0,free=false,fp=new T.Vector3(),heading=0,fspd=0,jy=0,vy=0,CP=[],nightT=0,nightV=0,season=0;const K={},joy={x:0,y:0};
 let MODE=MODES.walk,modePicked=false,dreamN=6000,storyI=0,storyShot=0,trail=null,trailMat=null,drawn=false,fliesGot=0,fullBreaths=0,seedSent=false,missDone={},missT=0,missHtml='',drawC=new T.Vector3(),drawR=30,consG=null,giantVis=0;
 const P=tt=>{const p=curve.getPointAt(Math.min(1,Math.max(0,tt)));p.y=H(p.x,p.z)+.22;return p};
 const say=(m,ms)=>{$('sayt').textContent=m;$('say').hidden=false;clearTimeout(say.t);if(ms)say.t=setTimeout(()=>{$('say').hidden=true},ms)};
@@ -576,13 +577,29 @@ function fireEvent(ev){
 function buildExtras(){
  trailMat=new T.MeshBasicMaterial({color:MODE.col,transparent:true,opacity:.9,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,depthWrite:false});
  trail=new T.Mesh(ribbon(curve,.34,.24),trailMat);trail.geometry.setDrawRange(0,0);cg.add(trail);
- CP=curve.getSpacedPoints(300);
- drawn=false;fliesGot=0;fullBreaths=0;seedSent=false;missDone={};missHtml='';
+ CP=curve.getSpacedPoints(300);buildPiece();
+ pzSaid=0;drawn=false;fliesGot=0;fullBreaths=0;seedSent=false;missDone={};missHtml='';
  const b=new T.Box3().setFromPoints(curve.getPoints(80));b.getCenter(drawC);const sz=new T.Vector3();b.getSize(sz);drawR=Math.max(sz.x,sz.z);
  consG=null;if(C.id==='D'){consG=new T.Group();const pts=starXZ().filter((_,i)=>i%4===0);const lm=new T.LineBasicMaterial({color:'#e9dcff',transparent:true,opacity:0});
   consG.add(new T.Line(new T.BufferGeometry().setFromPoints(pts.map(([x,z])=>new T.Vector3(x,22,z))),lm));
   pts.forEach(([x,z])=>{const st=new T.Mesh(new T.OctahedronGeometry(.9,0),new T.MeshBasicMaterial({color:'#fff6c8',transparent:true,opacity:0}));st.position.set(x,22,z);consG.add(st)});cg.add(consG)}
 }
+function pieceGeo(){const sh=new T.Shape(),a=2.2,r=.75;sh.moveTo(-a,-a);sh.lineTo(-r,-a);sh.absarc(0,-a,r,Math.PI,0,true);sh.lineTo(a,-a);sh.lineTo(a,-r);sh.absarc(a,0,r,-Math.PI/2,Math.PI/2,false);sh.lineTo(a,a);sh.lineTo(r,a);sh.absarc(0,a,r,0,Math.PI,false);sh.lineTo(-a,a);sh.lineTo(-a,r);sh.absarc(-a,0,r,Math.PI/2,-Math.PI/2,true);sh.lineTo(-a,-a);
+ const g=new T.ExtrudeGeometry(sh,{depth:.9,bevelEnabled:true,bevelThickness:.18,bevelSize:.18,bevelSegments:3,curveSegments:16});g.center();g.rotateX(-Math.PI/2);return g}
+function buildPiece(){const pp=P(.95),bx=C.id==='B'?pp.x+8:pp.x-8,bz=pp.z-6;let hy=-9;for(let i=0;i<12;i++){const a=i/12*Math.PI*2;hy=Math.max(hy,H(bx+Math.cos(a)*5.5,bz+Math.sin(a)*5.5))}hy=Math.max(hy,H(bx,bz))+.12;
+ pzHole.set(bx,hy,bz);pzHome.set(bx,hy+13,bz);pzDrop=0;pzK=0;
+ const g=new T.Group();const geo=pieceGeo();
+ const voidM=new T.MeshBasicMaterial({color:'#0b0f2a',transparent:true,opacity:.92,depthWrite:false});const vd=new T.Mesh(new T.ShapeGeometry((()=>{const s2=new T.Shape();s2.absarc(0,0,6.2,0,Math.PI*2,false);return s2})(),40),voidM);vd.rotation.x=-Math.PI/2;vd.position.copy(pzHole);vd.renderOrder=2;
+ const edge=new T.Mesh(new T.TorusGeometry(6.2,.16,8,64),new T.MeshBasicMaterial({color:'#9fb4ff',transparent:true,opacity:.8}));edge.rotation.x=Math.PI/2;edge.position.copy(pzHole);
+ const sk=new T.BufferGeometry();{const ps=[];for(let i=0;i<160;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*5.8;ps.push(bx+Math.cos(a)*r,hy+.2+Math.random()*3,bz+Math.sin(a)*r)}sk.setAttribute('position',new T.Float32BufferAttribute(ps,3))}
+ const spk=new T.Points(sk,new T.PointsMaterial({color:'#c9d4ff',size:.28,transparent:true,opacity:.9,depthWrite:false}));
+ const shell=new T.Mesh(geo,new T.MeshStandardMaterial({color:'#ffe3a0',emissive:new T.Color('#f0b040'),emissiveIntensity:.5,transparent:true,opacity:.28,roughness:.4,depthWrite:false}));
+ const fill=new T.Mesh(geo,new T.MeshStandardMaterial({color:'#7ab05a',emissive:new T.Color('#3a6a20'),emissiveIntensity:.25,roughness:.8}));fill.scale.set(1,.02,1);
+ const top=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:'#ffd36b'}));top.visible=false;
+ const piece=new T.Group();piece.add(fill,shell);piece.position.copy(pzHome);
+ const beamP=new T.Mesh(new T.CylinderGeometry(.35,2.4,13,20,1,true),new T.MeshBasicMaterial({color:'#ffe9a8',transparent:true,opacity:.12,side:T.DoubleSide,depthWrite:false}));beamP.position.set(bx,hy+6.5,bz);
+ g.add(vd,edge,spk,piece,beamP);cg.add(g);PZ={g,vd,voidM,edge,spk,piece,shell,fill,beamP,top}}
+function pzProgress(){if(!PZ)return 0;if(newOreum)return 1;return Math.min(.97,S.soil*.035+pauseIdx*.1+(drawn?.12:0)+S.flowers*.02)}
 function clearRun(){anims.length=0;spawned.length=0;others.length=0;if(cg){scene.remove(cg);cg=null}newOreum=null}
 function buildCourse(id){
  clearRun();C=COURSES[id];birthId++;
@@ -631,8 +648,10 @@ function startCourse(id){
  if(MODE.id==='dream'){DAY.set('#d6c8f5');NIGHT.set('#1a0f3a');SEAN.set('#2a1a66');setSoil(Math.round(dreamN/1000))}
  const line=MODE.id==='dream'?`육지에서 걸은 ${dreamN.toLocaleString()}걸음이 바다를 건너 꿈길이 되었어. 흙 ${Math.round(dreamN/1000)}줌을 미리 품고 왔구나. 오늘 밤 꿈속 ${C.name}을 걸어 보렴.`:MODE.line;
  say(`${C.world}로 들어왔어. ${line} 길은 안전한 산책로만 따라가고, 사건은 저절로 일어난단다.`,7500);
- chapter('제1장','흙을 줍는 사람',`${MODE.icon} ${MODE.name} · ${C.name} · ${C.sub}`);missDone={0:S.soil>=12};updMiss();if(free)freeInit();
+ chapter('제1장','흙을 줍는 사람',`${MODE.icon} ${MODE.name} · ${C.name} · ${C.sub}`);missDone={1:S.soil>=12};updMiss();if(free)freeInit();
 }
+let pzSaid=0;function pzTalk(){const v=pzProgress();const ms=[[.25,'하늘에 뜬 빈 조각에 흙이 4분의 1쯤 찼어. 네 발걸음이 제주를 채우고 있단다.'],[.5,'조각이 절반이나 찼구나! 저 멀리 텅 빈 땅이 너를 기다리고 있어.'],[.75,'거의 다 왔어. 조금만 더 달리면 마지막 조각이 제주에 맞춰질 거야.']];
+ for(let i=pzSaid;i<ms.length;i++){if(v>=ms[i][0]){pzSaid=i+1;if(stage==='play'){say('🧩 '+ms[i][1],4200)}break}}}
 function chapter(k,tt,sub){$('chapK').textContent=k;$('chapT').textContent=tt;$('chapS').textContent=sub||'';const e=$('chap');e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 function showStory(i){storyI=i;const st=STORY[i];storyShot=st.shot;camT=0;
  $('stK').textContent=st.k;$('stT').textContent=st.t;$('stP').textContent=st.p;$('stL').textContent=st.l;$('stL').className='lore'+(st.fake?' fake':'');
@@ -653,9 +672,9 @@ const MISS={
  walk:{t:'반딧불 흙 3개 찾기',ok:()=>fliesGot>=3},
  rest:{t:'숨을 끝까지 고르기 3번',ok:()=>fullBreaths>=3},
  dream:{t:'꿈 씨앗을 제주 친구에게 보내기',ok:()=>seedSent}};
-function missions(){return[{t:'흩어진 흙 12줌 모으기',ok:()=>S.soil>=12},{t:'신화 생명체 만나기',ok:()=>pauseIdx>=1},MISS[MODE.id],{t:'멈춤의 문 3개 열기',ok:()=>pauseIdx>=3},{t:'나만의 오름 깨우기',ok:()=>!!newOreum}]}
+function missions(){return[{t:'제주의 빈 조각 채우기',ok:()=>!!newOreum},{t:'흩어진 흙 12줌 모으기',ok:()=>S.soil>=12},{t:'신화 생명체 만나기',ok:()=>pauseIdx>=1},MISS[MODE.id],{t:'멈춤의 문 3개 열기',ok:()=>pauseIdx>=3},{t:'나만의 오름 깨우기',ok:()=>!!newOreum}]}
 function updMiss(){const ms=missions();let n=0;const rows=ms.map((m,i)=>{const ok=m.ok();if(ok){n++;if(!missDone[i]){missDone[i]=true;chime();toast('🎯 미션 완료: '+m.t)}}return `<span class="${ok?'ok':''}">${ok?'✔':'○'} ${m.t}</span>`});
- const h=`<b>${MODE.icon} ${MODE.name} · 미션 ${n}/${ms.length}</b>${rows.join('')}`;if(h!==missHtml){missHtml=h;$('miss').innerHTML=h}}
+ const pc=Math.round(pzProgress()*100);const h=`<b>🧩 제주의 마지막 조각 ${pc}%</b><span style="display:block;height:6px;border-radius:4px;background:#2a3331;overflow:hidden"><i style="display:block;height:100%;width:${pc}%;background:linear-gradient(90deg,#f0c060,#7ab05a)"></i></span><b>${MODE.icon} ${MODE.name} · 미션 ${n}/${ms.length}</b>${rows.join('')}`;if(h!==missHtml){missHtml=h;$('miss').innerHTML=h}}
 $('start').addEventListener('click',startStory);
 $('cBack').addEventListener('click',showModes);
 $('backCourse').addEventListener('click',goCourses);
@@ -764,10 +783,10 @@ async function makeName(){
 }
 async function birth(){
  setStage('birth');mythTarget=.55;NIGHT.set(S.seed.night);const my=++birthId;
- newOreum=buildOreum();const p=P(.95);const bx=C.id==='B'?p.x+8:p.x-8,bz=p.z-6;newOreum.position.set(bx,H(bx,bz)-.2,bz);newOreum.scale.set(.6,.01,.6);cg.add(newOreum);
+ newOreum=buildOreum();const bx=pzHole.x,bz=pzHole.z;newOreum.position.set(bx,pzHole.y-.3,bz);pzDrop=.001;newOreum.scale.set(.6,.01,.6);cg.add(newOreum);
  camMode='birth';camT=0;portal(S.seed.tint);buzz(80);
  say(`할망이 '${S.seed.label}'을 담아 흙을 빚는다… 땅이 흔들려요!${MODE.id==='dream'?' 꿈 씨앗 하나는 바람을 타고 제주에 있는 친구에게 날아갔어요.':''}`);if(MODE.id==='dream')seedSent=true;
- chapter('제7장','오름이 태어나다','흙 '+S.soil+'줌 · '+S.seed.label);
+ chapter('제7장','마지막 조각이 맞춰지다','텅 빈 땅에 조각이 쿵! 그 자리에서 오름이 태어나요');
  $('bsoilT').textContent=`흙 ${S.soil}줌으로 태어난 세상에 하나뿐인 오름`;
  $('bname').textContent='…';$('bmyth').textContent='할망이 흙을 빚고 있어요…';$('bai').textContent='';$('toIsle').disabled=true;
  const mats=[`${S.seed.mat} ×${2+Math.floor(S.soil/3)}`];if(S.gold)mats.push(`황금 씨앗 ×${S.gold}`);if(S.shard)mats.push(`달 조각 ×${S.shard}`);if(S.generals)mats.push(`작은 장군 ×${S.generals}`);if(S.letters)mats.push(`바람 편지 ×${S.letters}`);if(S.flowers)mats.push(`신화 꽃 ×${S.flowers}`);
@@ -775,14 +794,14 @@ async function birth(){
  const res=await makeName();
  setTimeout(()=>{if(my!==birthId||stage!=='birth')return;$('bname').textContent=res.name;$('bmyth').textContent=res.myth;$('bai').textContent=res.ai?'이 이름과 신화는 AI가 방금 지었어요. 다시 해도 같은 결과는 나오지 않아요.':'AI에 연결되지 않아 미리 준비한 예시 신화를 보여 줘요.';$('toIsle').disabled=false;$('pBorn').hidden=false;newOreum.userData.name=res.name},2600);
 }
-$('bback').addEventListener('click',()=>{birthId++;$('pBorn').hidden=true;if(newOreum){cg.remove(newOreum);newOreum=null}NIGHT.set(C.night);mythTarget=1;camMode='lamp';camT=0;$('say').hidden=true;showSeeds()});
+$('bback').addEventListener('click',()=>{birthId++;pzDrop=0;if(PZ){PZ.piece.position.copy(pzHome);PZ.piece.visible=true;PZ.voidM.opacity=.92;PZ.edge.visible=PZ.spk.visible=PZ.beamP.visible=true}$('pBorn').hidden=true;if(newOreum){cg.remove(newOreum);newOreum=null}NIGHT.set(C.night);mythTarget=1;camMode='lamp';camT=0;$('say').hidden=true;showSeeds()});
 $('toIsle').addEventListener('click',()=>{
  $('pBorn').hidden=true;setStage('isle');camMode='isle';chapter('마지막 장','모두의 제주','다음 설문대할망은 바로 너');camT=0;mythTarget=0;$('say').hidden=true;$('ctrls').style.display='none';
  const cs=['#6fae5f','#4f9a7a','#8a9f5a','#5f8fa8','#a7935a'];
  for(let i=0;i<22;i++){let x,z,k=0;do{x=(Math.random()-.5)*100;z=(Math.random()-.5)*60;k++}while(((x/56)**2+(z/34)**2>.8||Math.hypot(x,z+4)<14)&&k<50);
   const o=new T.Mesh(new T.ConeGeometry(1.6+Math.random()*1.4,1.6+Math.random()*2,8),new T.MeshLambertMaterial({color:cs[i%5],flatShading:true}));o.position.set(x,H(x,z)+.6,z);o.scale.setScalar(.01);o.userData.delay=i*.12;cg.add(o);others.push(o)}
  const ring=new T.Mesh(new T.TorusGeometry(11,.4,8,48),new T.MeshBasicMaterial({color:'#f0c060'}));ring.rotation.x=Math.PI/2;ring.position.copy(newOreum.position);ring.position.y+=.5;cg.add(ring);spawned.push({o:ring,grow:1,pulse:true});
- $('endP').innerHTML='';const b=document.createElement('b');b.style.color='var(--gold)';b.textContent=newOreum.userData.name||'내 오름';$('endP').append(b,document.createTextNode(` 이 ${C.name} 곁에 솟았어요. 금빛 고리가 내 오름이에요. 지금 이 제주에는 오름이 ${others.length+1}개 있어요.`));
+ $('endP').innerHTML='';const b=document.createElement('b');b.style.color='var(--gold)';b.textContent=newOreum.userData.name||'내 오름';$('endP').append(b,document.createTextNode(` 이 비어 있던 제주의 마지막 조각 자리에 솟았어요. 금빛 고리가 내 오름이에요. 지금 이 제주에는 오름이 ${others.length+1}개 있어요.`));
  $('endS').textContent=`${C.world} · 씨앗 '${S.seed.label}' · 흙 ${S.soil}줌 · 수집 ${items()}개 (선택 결과는 이 기기에 저장돼요)`;
  setTimeout(()=>{if(stage==='isle')$('pEnd').hidden=false},2600);
 });
@@ -978,6 +997,12 @@ function loop(){
  fall.material.opacity=stage==='story'?Math.min(.9,fall.material.opacity+dt):Math.max(0,fall.material.opacity-dt);if(fall.material.opacity>0){const fa=fallG.attributes.position;for(let i=0;i<fa.count;i++){let y=fa.getY(i)-dt*(6+i%5);if(y<-2)y=30;fa.setY(i,y)}fa.needsUpdate=true}
  dreamP.material.opacity+=(((MODE.id==='dream'&&stage!=='intro'&&stage!=='mode'&&stage!=='story'&&stage!=='course')?.9:0)-dreamP.material.opacity)*Math.min(1,dt*2);if(dreamP.material.opacity>.01){const da=dreamG.attributes.position;for(let i=0;i<da.count;i++){let y=da.getY(i)+dt*(.4+(i%7)*.08);if(y>18)y=1;da.setY(i,y)}da.needsUpdate=true}
  if(consG){const k=Math.max(myth,stage==='draw'?1:0);consG.children.forEach((c,i)=>{c.material.opacity=k*(i?1:.8);if(i){c.rotation.y+=dt*2;c.scale.setScalar(1+Math.sin(time*3+i)*.15)}})}
+ if(PZ){const v=pzProgress();pzK+=(v-pzK)*Math.min(1,dt*2);PZ.fill.scale.set(.92,Math.max(.02,pzK*.92),.92);PZ.shell.material.opacity=.22+.2*Math.sin(time*2.5)*.5+.1;PZ.shell.material.emissiveIntensity=.4+pzK*.9;
+  if(pzDrop>0){pzDrop=Math.min(1,pzDrop+dt*.55);const e=pzDrop*pzDrop;PZ.piece.position.lerpVectors(pzHome,pzHole,e);PZ.piece.rotation.y*=.95;PZ.beamP.material.opacity=.12*(1-pzDrop);
+   if(pzDrop>=1&&PZ.piece.visible){PZ.piece.visible=false;PZ.edge.visible=PZ.spk.visible=PZ.beamP.visible=false;chime();buzz(60);$('c').classList.remove('shake');void $('c').offsetWidth;$('c').classList.add('shake');toast('🧩 제주의 마지막 조각이 맞춰졌어요!')}
+   PZ.voidM.opacity=.92*(1-pzDrop)}
+  else{PZ.piece.position.y=pzHome.y+Math.sin(time*1.3)*.5;PZ.piece.rotation.y+=dt*.35;PZ.edge.material.opacity=.5+.3*Math.sin(time*3)}
+  if(stage==='play')pzTalk()}
  if(parts.visible){const sd=SEASONS[season],c=runner.position,n=sd.pn;for(let i=0;i<n;i++){const j=i*3;let x=pA[j],y=pA[j+1],z=pA[j+2];y-=dt*sd.ps*(.6+(i%7)*.1);x+=Math.sin(time*.8+i)*dt*sd.pd;z+=Math.cos(time*.6+i*1.3)*dt*sd.pd*.6;
   if(y<c.y-3)y=c.y+24+Math.random()*4;if(x-c.x>40)x-=80;else if(x-c.x<-40)x+=80;if(z-c.z>40)z-=80;else if(z-c.z<-40)z+=80;pA[j]=x;pA[j+1]=y;pA[j+2]=z}pG.attributes.position.needsUpdate=true}
  const sa=seaGeo.attributes.position;for(let i=0;i<sa.count;i++){const x=seaBase[i*3],z=seaBase[i*3+2];sa.setY(i,Math.sin(x*.12+time*1.3)*.25+Math.cos(z*.15+time)*.2)}sa.needsUpdate=true;
