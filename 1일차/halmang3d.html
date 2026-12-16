@@ -300,12 +300,12 @@ const renderer=new T.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();
-const DAY=new T.Color('#a9d8ea'),NIGHT=new T.Color('#0b1030'),SEAD=new T.Color('#2f86b5'),SEAN=new T.Color('#18365e');
+const DAY=new T.Color('#bfe6f5'),NIGHT=new T.Color('#0b1030'),SEAD=new T.Color('#5cc8db'),SEAN=new T.Color('#18365e');
 scene.background=DAY.clone();
 scene.fog=new T.Fog(DAY.clone(),60,170);
 const camera=new T.PerspectiveCamera(55,1,.1,500);
 const hemi=new T.HemisphereLight('#fff6ee','#8fbf7f',.95);scene.add(hemi);
-const sun=new T.DirectionalLight('#fff3dc',1.0);sun.position.set(-40,60,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;
+const sun=new T.DirectionalLight('#fff1e0',.9);sun.position.set(-40,60,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;
 Object.assign(sun.shadow.camera,{left:-70,right:70,top:50,bottom:-50,far:200});scene.add(sun);
 
 /* ---- terrain ---- */
@@ -313,13 +313,13 @@ const bumps=[[0,-4,14,9],[-30,-10,4,4],[-18,6,3,3.5],[20,-14,4,4.5],[32,-2,3.5,3
 function H(x,z){const d=(x/60)**2+(z/38)**2;if(d>1)return -2.2-(d-1)*6;let h=(1-d)*2.2;for(const b of bumps){const r2=((x-b[0])**2+(z-b[1])**2)/(b[3]*b[3]);h+=b[2]*Math.exp(-r2)}return h}
 const gGeo=new T.PlaneGeometry(150,100,120,80);gGeo.rotateX(-Math.PI/2);
 const pos=gGeo.attributes.position,cols=[];
-const cGrass=new T.Color('#5f9a52'),cGrass2=new T.Color('#7fae5a'),cSand=new T.Color('#e2cf9a'),cRock=new T.Color('#2b2f2e'),cHigh=new T.Color('#4a7d4b');
+const cGrass=new T.Color('#7cc865'),cGrass2=new T.Color('#9fd878'),cSand=new T.Color('#f7e8c4'),cRock=new T.Color('#7d7a76'),cHigh=new T.Color('#6bbb6a');
 for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),y=H(x,z);pos.setY(i,y);const d=(x/60)**2+(z/38)**2;let c;
  if(d>0.97)c=cRock.clone().lerp(cSand,Math.max(0,1-(d-.97)*20));else if(d>0.9)c=cSand.clone();else if(y>6)c=cHigh.clone();else{const n=(Math.sin(x*.7)*Math.cos(z*.5)+Math.sin(x*.23+z*.31)*.8+Math.cos(x*1.9-z*1.3)*.3+2.1)/4.2;c=cGrass.clone().lerp(cGrass2,n*.9);if(y>3.2)c.lerp(cHigh,Math.min(1,(y-3.2)/4));if(d>.8)c.lerp(cSand,(d-.8)/.1*.35)}cols.push(c.r,c.g,c.b)}
 gGeo.setAttribute('color',new T.Float32BufferAttribute(cols,3));gGeo.computeVertexNormals();
 const ground=new T.Mesh(gGeo,new T.MeshLambertMaterial({vertexColors:true,flatShading:true}));ground.receiveShadow=true;scene.add(ground);
 const seaGeo=new T.PlaneGeometry(400,300,60,40);seaGeo.rotateX(-Math.PI/2);
-const seaMat=new T.MeshPhongMaterial({color:'#2f86b5',specular:new T.Color('#cfefff'),shininess:70,transparent:true,opacity:.9,flatShading:true});
+const seaMat=new T.MeshPhongMaterial({color:'#5cc8db',specular:new T.Color('#ffffff'),shininess:90,transparent:true,opacity:.88});
 const sea=new T.Mesh(seaGeo,seaMat);sea.position.y=-.6;scene.add(sea);
 const seaBase=seaGeo.attributes.position.array.slice();
 
@@ -371,6 +371,8 @@ fm.position.set(14,H(14,-32),-32);scene.add(fm);
 const cap=new T.Mesh(new T.ConeGeometry(4,2.4,10),new T.MeshLambertMaterial({color:'#e9efe9',flatShading:true}));cap.position.set(0,H(0,-4)+.2,-4);scene.add(cap);
 const stoneMat=new T.MeshLambertMaterial({color:'#2d3130',flatShading:true});
 const rockGeo=new T.DodecahedronGeometry(.5,0);
+/* 몽글몽글 섬 재료: 둥근 돌, 파스텔 꽃 */
+const roundRockG=new T.SphereGeometry(.5,14,10),roundStoneM=new T.MeshStandardMaterial({color:'#77736f',roughness:1}),FLOWG=new T.SphereGeometry(1,12,8),FLOWM=['#ffb3c7','#ffffff','#c9b6f2','#ffd86b','#ff9fb0'].map(c=>new T.MeshStandardMaterial({color:c,roughness:.7}));
 for(let i=0;i<14;i++){const x0=-46+i*7,z0=-6+Math.sin(i)*8;for(let j=0;j<9;j++){const x=x0+j*.8,z=z0+Math.sin(j*.5)*.4;const m=new T.Mesh(rockGeo,stoneMat);m.position.set(x,H(x,z)+.3,z);m.scale.setScalar(.7+Math.random()*.4);m.rotation.set(Math.random(),Math.random(),0);scene.add(m)}}
 const treeMat=new T.MeshLambertMaterial({color:'#2f6b3e',flatShading:true}),trunkMat=new T.MeshLambertMaterial({color:'#6b4a2b'});
 /* 몽글몽글 구름 나무: 동그란 잎 덩이 여러 개, 가끔 벚꽃색 */
@@ -389,7 +391,7 @@ function stoneTex(bg,n,pores,pc){const c=document.createElement('canvas');c.widt
  for(let i=0;i<n;i++){const v=Math.random();x.fillStyle=v>.5?`rgba(255,255,255,${(v-.5)*.35})`:`rgba(0,0,0,${(.5-v)*.35})`;x.fillRect(Math.random()*256,Math.random()*256,2,2)}
  for(let i=0;i<pores;i++){const r=.6+Math.random()*2.6,px=Math.random()*256,py=Math.random()*256;x.globalAlpha=.35+Math.random()*.55;x.fillStyle=pc;x.beginPath();x.arc(px,py,r,0,7);x.fill();x.globalAlpha=.25;x.fillStyle='#fff';x.beginPath();x.arc(px+r*.5,py+r*.5,r*.5,0,7);x.fill()}
  x.globalAlpha=1;const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
-const poreTex=stoneTex('#8a8580',9000,620,'#262422');poreTex.repeat.set(2,2);
+const poreTex=stoneTex('#8a8580',9000,620,'#262422');poreTex.repeat.set(2,2);roundStoneM.map=poreTex;roundStoneM.needsUpdate=true;
 const knitTex=stoneTex('#f3eee3',7000,0,'#000');knitTex.repeat.set(3,1);
 const basalt=new T.MeshStandardMaterial({color:'#77736e',emissive:new T.Color('#2a2826'),emissiveIntensity:.55,map:poreTex,bumpMap:poreTex,bumpScale:.035,roughness:.95,metalness:0});
 const groove=new T.MeshStandardMaterial({color:'#3b3c39',roughness:1});
@@ -520,7 +522,7 @@ const CRE=[['작은 오백장군','영실 오백장군 바위를 닮은 손톱�
 /* ---- courses ---- */
 const arcXZ=()=>{const a=[];for(let i=0;i<=14;i++){const r=(172-i*(162/14))*Math.PI/180;a.push([60*.84*Math.cos(r),38*.84*Math.sin(r)+1])}return a};
 const COURSES={
-A:{id:'A',name:'성산',sub:'할망의 등잔을 찾아서',world:'황금빛 등잔의 세계',icon:'🏮',grad:'linear-gradient(135deg,#f0c060,#c0642a)',day:'#a9d8ea',night:'#0b1030',seaN:'#18365e',fx:'#ffd36b',walk:false,
+A:{id:'A',name:'성산',sub:'할망의 등잔을 찾아서',world:'황금빛 등잔의 세계',icon:'🏮',grad:'linear-gradient(135deg,#f0c060,#c0642a)',day:'#bfe6f5',night:'#0b1030',seaN:'#18365e',fx:'#ffd36b',walk:false,
  blurb:'바닷가를 걷다 쉬면 성산일출봉에 거대한 등잔불이 켜져요.',xz:arcXZ,lm:[62,16,4],
  myth:'성산에 할망의 등잔불이 켜졌다!',
  pauses:[
@@ -688,7 +690,7 @@ function buildCourse(id){
  LM.set(C.lm[0],C.lm[1],C.lm[2]);
  const pts=C.xz().map(([x,z])=>new T.Vector3(x,H(x,z)+.2,z));
  curve=new T.CatmullRomCurve3(pts);L=curve.getLength();
- const road=new T.Mesh(ribbon(curve,1.05),new T.MeshLambertMaterial({color:'#d9c28c',side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));road.receiveShadow=true;cg.add(road);
+ const road=new T.Mesh(ribbon(curve,1.05),new T.MeshLambertMaterial({color:'#ecd3a6',side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));road.receiveShadow=true;cg.add(road);
  const soilMat=new T.MeshLambertMaterial({color:'#9a6b3c',emissive:'#3a220c',flatShading:true});
  soils=[];for(let i=0;i<22;i++){const tt=.05+i*.04;if(PAUSES.some(p=>Math.abs(p-tt)<.02)||tt>.93)continue;const m=new T.Mesh(new T.SphereGeometry(.35,16,12),soilMat);const p=P(tt);m.position.set(p.x,p.y+1,p.z);cg.add(m);soils.push({m,t:tt,got:false})}
  const flyMat=new T.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:0});
@@ -908,7 +910,7 @@ const farLM=(x,z)=>Math.hypot(x-62,z-4)>13&&Math.hypot(x+58,z+6)>13&&Math.hypot(
 const rndPt=(m)=>{for(let k=0;k<60;k++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*Math.sqrt(m||.85),x=Math.cos(a)*60*r,z=Math.sin(a)*38*r;if(!nearRoad(x,z,3.2)&&farLM(x,z))return[x,z]}return null};
 /* clouds */
 const cloudM=new T.MeshLambertMaterial({color:'#ffffff',emissive:new T.Color('#c8d8e8'),emissiveIntensity:.35,flatShading:true,transparent:true,opacity:.96});
-const clouds=[];for(let i=0;i<14;i++){const g=new T.Group();const n=4+Math.floor(Math.random()*4);for(let j=0;j<n;j++){const b=new T.Mesh(new T.IcosahedronGeometry(2.4+Math.random()*2.2,1),cloudM);b.position.set(j*2.6-n*1.3,Math.random()*1.4,(Math.random()-.5)*2.6);b.scale.y=.7;g.add(b)}
+const clouds=[];for(let i=0;i<14;i++){const g=new T.Group();const n=4+Math.floor(Math.random()*4);for(let j=0;j<n;j++){const b=new T.Mesh(new T.SphereGeometry(2.4+Math.random()*2.2,18,12),cloudM);b.position.set(j*2.6-n*1.3,Math.random()*1.4,(Math.random()-.5)*2.6);b.scale.y=.7;g.add(b)}
  g.position.set(-130+Math.random()*260,30+Math.random()*16,-110+Math.random()*170);g.userData.v=.8+Math.random()*1.4;scene.add(g);clouds.push(g)}
 /* 유채꽃 · 억새 points */
 function patchPoints(n,cx,cz,rx,rz,col,size){const ps=[];for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());const x=cx+Math.cos(a)*rx*r,z=cz+Math.sin(a)*rz*r;if(!inIsle(x,z,.88)||nearRoad(x,z,1.6))continue;ps.push(x,H(x,z)+.25+Math.random()*.25,z)}
@@ -918,11 +920,17 @@ for(const [cx,cz] of [[-30,-10],[20,-14],[-18,6],[32,-2],[-6,24],[38,8]])eok.pus
 /* broadleaf + 감귤 trees */
 const leafM=[new T.MeshLambertMaterial({color:'#3f8f4a',flatShading:true}),new T.MeshLambertMaterial({color:'#5aa856',flatShading:true})],gyulM=new T.MeshLambertMaterial({color:'#ff9a1f',emissive:new T.Color('#5a2a00'),emissiveIntensity:.3});
 for(let i=0;i<34;i++){const q=rndPt();if(!q)continue;const [x,z]=q;const g=new T.Group();const tr=new T.Mesh(new T.CylinderGeometry(.14,.22,1.3,6),trunkMat);tr.position.y=.65;g.add(tr);
- const gy=i%3===0;const lm=leafM[i%2];for(let j=0;j<3;j++){const b=new T.Mesh(new T.IcosahedronGeometry(gy?.75:1+Math.random()*.4,1),lm);b.position.set((j-1)*.5,gy?1.5:1.9+Math.random()*.5,(Math.random()-.5)*.6);b.castShadow=true;g.add(b)}
+ const gy=i%3===0;const lm=leafM[i%2];for(let j=0;j<3;j++){const b=new T.Mesh(new T.SphereGeometry(gy?.75:1+Math.random()*.4,18,14),lm);b.position.set((j-1)*.5,gy?1.5:1.9+Math.random()*.5,(Math.random()-.5)*.6);b.castShadow=true;g.add(b)}
  if(gy)for(let j=0;j<7;j++){const o=new T.Mesh(new T.SphereGeometry(.12,8,6),gyulM);const a=Math.random()*Math.PI*2;o.position.set(Math.cos(a)*.9,1.3+Math.random()*.6,Math.sin(a)*.7);g.add(o)}
  g.scale.setScalar(.85+Math.random()*.5);g.position.set(x,H(x,z),z);scene.add(g)}
+/* 파스텔 꽃밭: 분홍·하양·보라·노랑 꽃 무더기 */
+{const dm=new T.Object3D();FLOWM.forEach((fm,ci)=>{const im=new T.InstancedMesh(FLOWG,fm,260);let n=0;
+ for(let k=0;k<60&&n<255;k++){const q=rndPt(.82);if(!q)continue;const cnt=3+Math.floor(Math.random()*4);for(let j=0;j<cnt&&n<255;j++){const x=q[0]+(Math.random()-.5)*1.6,z=q[1]+(Math.random()-.5)*1.6;dm.position.set(x,H(x,z)+.22,z);dm.scale.setScalar(.13+Math.random()*.08);dm.updateMatrix();im.setMatrixAt(n++,dm.matrix)}}
+ im.count=n;im.instanceMatrix.needsUpdate=true;scene.add(im)});
+ const stemM=new T.MeshStandardMaterial({color:'#7cc66b',roughness:.9}),bush=new T.InstancedMesh(new T.SphereGeometry(1,14,10),stemM,90);let n=0;
+ for(let k=0;k<90;k++){const q=rndPt(.84);if(!q)continue;dm.position.set(q[0],H(q[0],q[1])+.15,q[1]);const sc=.35+Math.random()*.35;dm.scale.set(sc*1.3,sc*.8,sc);dm.updateMatrix();bush.setMatrixAt(n++,dm.matrix)}bush.count=n;bush.instanceMatrix.needsUpdate=true;bush.castShadow=true;scene.add(bush)}
 /* 돌하르방 */
-const hareuM=new T.MeshLambertMaterial({color:'#55595a',flatShading:true});
+const hareuM=new T.MeshStandardMaterial({color:'#8a8682',roughness:.95,map:poreTex});
 function hareubang(){const g=new T.Group();const b=new T.Mesh(new T.CylinderGeometry(.55,.7,1.6,10),hareuM);b.position.y=.8;const hd=new T.Mesh(new T.SphereGeometry(.55,10,8),hareuM);hd.scale.set(1,1.15,1);hd.position.y=1.95;
  const ht=new T.Mesh(new T.CylinderGeometry(.42,.56,.5,10),hareuM);ht.position.y=2.55;const ht2=new T.Mesh(new T.SphereGeometry(.4,10,6,0,Math.PI*2,0,Math.PI/2),hareuM);ht2.position.y=2.78;
  const ns=new T.Mesh(new T.SphereGeometry(.17,8,6),hareuM);ns.position.set(0,1.9,.52);g.add(b,hd,ht,ht2,ns);for(const sx of[-1,1]){const e=new T.Mesh(new T.SphereGeometry(.11,8,6),hareuM);e.position.set(sx*.22,2.1,.48);g.add(e);const ar=new T.Mesh(new T.BoxGeometry(.5,.18,.2),hareuM);ar.position.set(sx*.15,1.05+(sx>0?.25:0),.6);g.add(ar)}
@@ -952,15 +960,17 @@ const ffG=new T.BufferGeometry();{const ps=[];for(let i=0;i<500;i++){const q=rnd
 const ff=new T.Points(ffG,new T.PointsMaterial({color:'#ffe58a',size:.35,transparent:true,opacity:0,depthWrite:false}));scene.add(ff);
 /* ---- jeju village & myth pack ---- */
 const placeOK=(x,z,r)=>inIsle(x,z,.86)&&!nearRoad(x,z,r||3)&&farLM(x,z);
-const thatchM=new T.MeshLambertMaterial({color:'#c9a66b',flatShading:true}),wallM=new T.MeshLambertMaterial({color:'#4a4d4c',flatShading:true}),doorM=new T.MeshLambertMaterial({color:'#6b4a2b'}),ropeM=new T.MeshBasicMaterial({color:'#8a6a3a'});
+const thatchM=new T.MeshStandardMaterial({color:'#efcf94',roughness:.9}),wallM=new T.MeshStandardMaterial({color:'#f2e6d3',roughness:.9}),doorM=new T.MeshStandardMaterial({color:'#8fd3b8',roughness:.7}),ropeM=new T.MeshBasicMaterial({color:'#8a6a3a'});
 const winM=new T.MeshLambertMaterial({color:'#3a3020',emissive:new T.Color('#ffb347'),emissiveIntensity:0});
-function choga(){const g=new T.Group();const w=new T.Mesh(new T.BoxGeometry(3.2,1.5,2.2),wallM);w.position.y=.75;const r=new T.Mesh(new T.SphereGeometry(1.95,14,8,0,Math.PI*2,0,Math.PI/2),thatchM);r.scale.set(1.05,.55,.78);r.position.y=1.45;
- const d=new T.Mesh(new T.BoxGeometry(.7,1,.05),doorM);d.position.set(0,.55,1.12);g.add(w,r,d);for(const wx of[-1,1]){const wi=new T.Mesh(new T.BoxGeometry(.45,.38,.06),winM);wi.position.set(wx*1.05,.85,1.12);g.add(wi)}for(let i=-2;i<=2;i++){const rp=new T.Mesh(new T.TorusGeometry(1.9,.03,4,24,Math.PI),ropeM);rp.rotation.y=Math.PI/2;rp.position.set(i*.55,1.42,0);rp.scale.set(1,.58,.8);g.add(rp)}
+function choga(){const g=new T.Group();const w=new T.Mesh(new T.CylinderGeometry(1,1,1.5,24),wallM);w.scale.set(1.6,1,1.1);w.position.y=.75;const r=new T.Mesh(new T.SphereGeometry(1.95,28,16,0,Math.PI*2,0,Math.PI/2),thatchM);r.scale.set(1.05,.62,.78);r.position.y=1.42;
+ const base=new T.Mesh(new T.CylinderGeometry(1.08,1.12,.28,24),roundStoneM);base.scale.set(1.6,1,1.1);base.position.y=.12;g.add(base);
+ for(const wx of[-1,1]){const bx=new T.Mesh(new T.BoxGeometry(.6,.16,.2),doorM);bx.position.set(wx*1.05,.6,1.2);g.add(bx);for(let k=0;k<3;k++){const f=new T.Mesh(FLOWG,FLOWM[(k+(wx>0?2:0))%FLOWM.length]);f.position.set(wx*1.05+(k-1)*.18,.74,1.22);f.scale.setScalar(.12);g.add(f)}}
+ const d=new T.Mesh(new T.BoxGeometry(.7,1,.05),doorM);d.position.set(0,.55,1.11);d.scale.set(1,1,1);g.add(w,r,d);for(const wx of[-1,1]){const wi=new T.Mesh(new T.BoxGeometry(.45,.38,.06),winM);wi.position.set(wx*1.05,.88,1.12);g.add(wi)}for(let i=-2;i<=2;i++){const rp=new T.Mesh(new T.TorusGeometry(1.9,.03,4,24,Math.PI),ropeM);rp.rotation.y=Math.PI/2;rp.position.set(i*.55,1.42,0);rp.scale.set(1,.58,.8);g.add(rp)}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 let houses=0;for(const [x,z,ry] of [[-16,22,.2],[-11,25,-.3],[-20,26,.5],[-6,22,0],[36,14,-.6],[40,9,-.2],[-34,12,.4],[-26,-22,.1],[30,-20,-.4],[8,-26,.2]]){if(!placeOK(x,z,3.4))continue;const h=choga();h.position.set(x,H(x,z),z);h.rotation.y=ry;scene.add(h);houses++}
 function batdam(cx,cz,wx,wz){const g=new T.Group();const n=Math.round((wx+wz)*2.2),per=2*(wx+wz);for(let i=0;i<n;i++){const d=i/n*per;let x,z;if(d<wx){x=-wx/2+d;z=-wz/2}else if(d<wx+wz){x=wx/2;z=-wz/2+(d-wx)}else if(d<2*wx+wz){x=wx/2-(d-wx-wz);z=wz/2}else{x=-wx/2;z=wz/2-(d-2*wx-wz)}
-  const m=new T.Mesh(rockGeo,stoneMat);const X=cx+x,Z=cz+z;m.position.set(X,H(X,Z)+.28,Z);m.scale.setScalar(.6+Math.random()*.35);m.rotation.set(Math.random(),Math.random(),0);m.castShadow=true;g.add(m)}
- for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const X=cx+i*wx*.28,Z=cz+j*wz*.28;const t=new T.Group();const tr=new T.Mesh(new T.CylinderGeometry(.1,.14,.7,5),trunkMat);tr.position.y=.35;const b=new T.Mesh(new T.IcosahedronGeometry(.75,1),leafM[0]);b.position.y=1.05;b.scale.y=.85;b.castShadow=true;t.add(tr,b);
+  const m=new T.Mesh(roundRockG,roundStoneM);const X=cx+x,Z=cz+z;m.position.set(X,H(X,Z)+.26,Z);const k2=.62+Math.random()*.3;m.scale.set(k2*1.15,k2*.85,k2);m.rotation.set(Math.random(),Math.random(),0);m.castShadow=true;g.add(m)}
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const X=cx+i*wx*.28,Z=cz+j*wz*.28;const t=new T.Group();const tr=new T.Mesh(new T.CylinderGeometry(.1,.14,.7,5),trunkMat);tr.position.y=.35;const b=new T.Mesh(new T.SphereGeometry(.75,16,12),leafM[0]);b.position.y=1.05;b.scale.y=.85;b.castShadow=true;t.add(tr,b);
   for(let k=0;k<6;k++){const o=new T.Mesh(new T.SphereGeometry(.11,7,5),gyulM);const a=k*1.05+Math.random()*.4;o.position.set(Math.cos(a)*.62,.85+Math.random()*.5,Math.sin(a)*.62);t.add(o)}t.position.set(X,H(X,Z),Z);g.add(t)}
  scene.add(g)}
 for(const [cx,cz] of [[-30,20],[28,22],[-40,-6],[4,26],[-14,-26],[44,-6]]){if(placeOK(cx,cz,5.5))batdam(cx,cz,7,5)}
@@ -971,13 +981,13 @@ for(let i=0;i<7;i++){const q=rndPt(.8);if(!q)continue;const m=ponyM[i%3];const g
  const nk=new T.Group();nk.position.set(.7,1.25,0);const neck=new T.Mesh(new T.CylinderGeometry(.16,.22,.7,7),m);neck.rotation.z=-.7;neck.position.set(.18,.18,0);const hd=new T.Mesh(new T.SphereGeometry(.24,8,6),m);hd.scale.set(1.5,.8,.8);hd.position.set(.5,.38,0);const mane=new T.Mesh(new T.BoxGeometry(.5,.1,.06),ponyM[2]);mane.rotation.z=-.7;mane.position.set(.12,.35,0);nk.add(neck,hd,mane);g.add(nk);g.userData.nk=nk;g.userData.ph=i;
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.position.set(q[0],H(q[0],q[1]),q[1]);g.rotation.y=Math.random()*6;scene.add(g);ponies.push(g)}
 const camM=new T.MeshBasicMaterial({color:'#e8304a'}),camLeaf=new T.MeshLambertMaterial({color:'#1f5a34',flatShading:true});
-for(let i=0;i<12;i++){const q=rndPt();if(!q)continue;const g=new T.Group();const tr=new T.Mesh(new T.CylinderGeometry(.12,.18,1,6),trunkMat);tr.position.y=.5;const b=new T.Mesh(new T.IcosahedronGeometry(.95,1),camLeaf);b.position.y=1.55;b.castShadow=true;g.add(tr,b);
+for(let i=0;i<12;i++){const q=rndPt();if(!q)continue;const g=new T.Group();const tr=new T.Mesh(new T.CylinderGeometry(.12,.18,1,6),trunkMat);tr.position.y=.5;const b=new T.Mesh(new T.SphereGeometry(.95,18,14),camLeaf);b.position.y=1.55;b.castShadow=true;g.add(tr,b);
  for(let k=0;k<9;k++){const f=new T.Mesh(new T.SphereGeometry(.12,6,5),camM);const a=Math.random()*Math.PI*2,e=Math.random()*1.2-.3;f.position.set(Math.cos(a)*.9*Math.cos(e),1.55+Math.sin(e)*.8,Math.sin(a)*.9*Math.cos(e));g.add(f)}g.position.set(q[0],H(q[0],q[1]),q[1]);scene.add(g)}
 const haenyeo=[];const suitM=new T.MeshLambertMaterial({color:'#1b1f2a'}),maskM=new T.MeshBasicMaterial({color:'#9fd8ff'});
 for(let i=0;i<6;i++){const a=-.35+i*.16;const x=Math.cos(a)*67,z=Math.sin(a)*43+4;const g=new T.Group();const hd=new T.Mesh(new T.SphereGeometry(.32,10,8),suitM);hd.position.y=.15;const mk=new T.Mesh(new T.BoxGeometry(.32,.14,.1),maskM);mk.position.set(0,.18,.28);
  const tw=new T.Mesh(new T.SphereGeometry(.42,10,8),tewM);tw.position.set(.8,0,0);const net=new T.Mesh(new T.TorusGeometry(.38,.05,5,12),netM);net.rotation.x=Math.PI/2;net.position.set(.8,-.05,0);g.add(hd,mk,tw,net);g.position.set(x,-.55,z);g.rotation.y=-a;g.userData.ph=i*1.3;scene.add(g);haenyeo.push(g)}
-const genM=new T.MeshLambertMaterial({color:'#3d4240',flatShading:true});const generals500=[];
-for(let i=0;i<18;i++){const a=-2.4+i*.12,r=12+Math.sin(i*1.7)*1.5;const x=Math.cos(a)*r,z=Math.sin(a)*r*.8-4;if(nearRoad(x,z,3))continue;const h=2.2+Math.random()*2.6;const g=new T.Group();const b=new T.Mesh(new T.CylinderGeometry(.35,.6,h,6),genM);b.position.y=h/2;const hd=new T.Mesh(new T.DodecahedronGeometry(.48,0),genM);hd.position.y=h+.3;g.add(b,hd);
+const genM=new T.MeshStandardMaterial({color:'#6f6c68',roughness:1,map:poreTex});const generals500=[];
+for(let i=0;i<18;i++){const a=-2.4+i*.12,r=12+Math.sin(i*1.7)*1.5;const x=Math.cos(a)*r,z=Math.sin(a)*r*.8-4;if(nearRoad(x,z,3))continue;const h=2.2+Math.random()*2.6;const g=new T.Group();const b=new T.Mesh(new T.CylinderGeometry(.38,.6,h,16),genM);b.position.y=h/2;const hd=new T.Mesh(new T.SphereGeometry(.5,16,12),genM);hd.position.y=h+.3;g.add(b,hd);
  const ey=[-1,1].map(sx=>{const e=new T.Mesh(new T.SphereGeometry(.07,6,5),new T.MeshBasicMaterial({color:'#ffd36b',transparent:true,opacity:0}));e.position.set(sx*.16,h+.35,.42);g.add(e);return e});g.userData.ey=ey;
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.position.set(x,H(x,z)-.2,z);g.lookAt(0,H(x,z),20);scene.add(g);generals500.push(g)}
 const giant=new T.Group();{const mk=c=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:0,depthWrite:false,fog:false});const gm=mk('#ffe6c2'),sm=mk('#8fa0e8'),hm=mk('#ffffff'),lm=mk('#b07446');
@@ -993,8 +1003,8 @@ const dreamP=new T.Points(dreamG,new T.PointsMaterial({color:'#ffd9f0',size:.55,
 /* ---- seasons ---- */
 const baseCols=cols.slice(),SNOW=new T.Color('#f3f7fa'),SKYS=new T.Color();
 const SEASONS=[
- {n:'🌸 봄',g:'#7fbf5a',ga:0,l0:'#3f8f4a',l1:'#5aa856',pine:'#2f6b3e',cam:'#1f5a34',th:'#c9a66b',sky:'#bfe3f0',sa:0,pc:'#ffc4dc',pz:.34,ps:1.1,pd:1.6,pn:420,say:'봄이에요. 노란 유채꽃이 피고 분홍 꽃잎이 날려요.'},
- {n:'☀️ 여름',g:'#3a8a36',ga:.32,l0:'#2b7a36',l1:'#3a9440',pine:'#245a30',cam:'#1a4f2c',th:'#c2a062',sky:'#6cc4f2',sa:.3,pc:'#fff',pz:0,ps:0,pd:0,pn:0,say:'여름이에요. 하늘이 파랗고 숲이 짙어요.'},
+ {n:'🌸 봄',g:'#7fbf5a',ga:0,l0:'#7cc66b',l1:'#a9de80',pine:'#6cbf7c',cam:'#5aab6c',th:'#efcf94',sky:'#cdebf7',sa:0,pc:'#ffc4dc',pz:.34,ps:1.1,pd:1.6,pn:420,say:'봄이에요. 노란 유채꽃이 피고 분홍 꽃잎이 날려요.'},
+ {n:'☀️ 여름',g:'#56b05a',ga:.3,l0:'#4fae5e',l1:'#6fc46a',pine:'#3f9a5a',cam:'#3a8a52',th:'#e6c58a',sky:'#6cc4f2',sa:.3,pc:'#fff',pz:0,ps:0,pd:0,pn:0,say:'여름이에요. 하늘이 파랗고 숲이 짙어요.'},
  {n:'🍁 가을',g:'#c49a48',ga:.55,l0:'#c8702a',l1:'#e2a53a',pine:'#3d5a32',cam:'#22553a',th:'#b8925a',sky:'#f2d4a6',sa:.32,pc:'#e8803a',pz:.45,ps:1.5,pd:2.2,pn:520,say:'가을이에요. 은빛 억새가 흔들리고 단풍잎이 떨어져요.'},
  {n:'❄️ 겨울',g:'#fff',ga:0,l0:'#e2ebe7',l1:'#f1f6f4',pine:'#c9d8d0',cam:'#2a5a3a',th:'#eef2f4',sky:'#e2e9f0',sa:.55,pc:'#ffffff',pz:.5,ps:2.2,pd:1.2,pn:1800,say:'겨울이에요. 한라산부터 하얗게 눈이 쌓이고, 동백꽃과 귤만 빨갛고 노래요.'}];
 function applySeason(i,quiet){season=i;const sd=SEASONS[i],ca=gGeo.attributes.color,tn=new T.Color(sd.g),c=new T.Color();
@@ -1102,7 +1112,7 @@ function loop(){
  /* myth blend */
  myth+=(mythTarget-myth)*Math.min(1,dt*1.6);
  nightV+=(nightT-nightV)*Math.min(1,dt*1.5);const dk=Math.max(myth,nightV);tmpC.copy(DAY);if(SEASONS[season].sa)tmpC.lerp(SKYS,SEASONS[season].sa);tmpC.lerp(NIGHT,dk);scene.background.copy(tmpC);scene.fog.color.copy(tmpC);skyU.uBot.value.copy(tmpC).lerp(loop.W||(loop.W=new T.Color('#ffffff')),.32*(1-dk));skyU.uTop.value.copy(tmpC).offsetHSL(.01,.08,-.18-.1*dk);sunDisc.material.opacity=1-dk;
- hemi.intensity=.95-.62*dk;sun.intensity=1-.8*dk;stars.material.opacity=dk;moon.material.opacity=C.id==='C'?nightV*(1-myth):dk;runLight.intensity=nightV*1.8;winM.emissiveIntensity=dk*1.5;
+ hemi.intensity=.95-.62*dk;sun.intensity=.9-.72*dk;stars.material.opacity=dk;moon.material.opacity=C.id==='C'?nightV*(1-myth):dk;runLight.intensity=nightV*1.8;winM.emissiveIntensity=dk*1.5;
  seaMat.color.copy(SEAD).lerp(SEAN,dk);
  /* per-world myth effects */
  if(C.id==='A'){flame.material.opacity=myth*.9;flame.scale.set(1+Math.sin(time*6)*.06,(.2+myth)*(1+Math.sin(time*4)*.08),1+Math.cos(time*5)*.06);lampLight.intensity=myth*3.2}else lampLight.intensity=0;
