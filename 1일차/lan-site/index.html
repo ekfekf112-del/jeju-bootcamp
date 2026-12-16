@@ -88,6 +88,31 @@ input.txt{width:100%;min-height:48px;border-radius:14px;border:1.5px solid #5661
 #fx{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:30;background:radial-gradient(circle at 50% 55%,transparent 0,var(--c,#ffd36b) 36%,rgba(10,8,30,.93) 100%)}
 #fx.go{animation:portal 1.5s ease-in-out}
 @keyframes portal{0%{opacity:0;clip-path:circle(0% at 50% 55%)}35%{opacity:1;clip-path:circle(80% at 50% 55%)}100%{opacity:0;clip-path:circle(150% at 50% 55%)}}
+.chap{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:8;opacity:0;width:min(92vw,700px)}
+.chap small{display:block;font-size:15px;letter-spacing:.3em;color:var(--gold)}
+.chap b{display:block;font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:clamp(34px,6vw,60px);line-height:1.15;text-shadow:0 4px 30px rgba(0,0,0,.8),0 0 40px rgba(240,192,96,.45)}
+.chap span{display:block;font-size:16px;color:#e8efe9;text-shadow:0 2px 12px rgba(0,0,0,.9);margin-top:6px}
+.chap.go{animation:chap 3.4s ease-in-out}
+@keyframes chap{0%{opacity:0;transform:translate(-50%,-40%) scale(.96)}15%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-56%) scale(1.02)}}
+.miss{pointer-events:auto;font-size:12.5px;display:grid;gap:3px;max-width:270px}
+.miss b{font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:15px;color:var(--gold)}
+.miss span{color:#cfd8d3}.miss span.ok{color:#9fe0a8}
+body[data-stage=intro] #miss,body[data-stage=course] #miss,body[data-stage=mode] #miss,body[data-stage=story] #miss{display:none}
+body[data-stage=story] .hud .stats,body[data-stage=mode] .minis,body[data-stage=story] .minis,body[data-stage=draw] .minis{display:none}
+.story{place-items:end center;background:linear-gradient(transparent 40%,rgba(5,8,9,.75))}
+.story .card{background:rgba(14,18,22,.86);backdrop-filter:blur(8px);width:min(94vw,620px);margin-bottom:12px}
+.story .card h2{font-size:32px}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:8px;height:8px;border-radius:50%;background:#56615d}.dots i.on{background:var(--gold);width:22px;border-radius:6px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{border:1.5px solid #3a4441;border-radius:20px;padding:14px;background:#1c2224;text-align:left;min-height:150px;display:flex;flex-direction:column;gap:4px}
+.mode:hover,.mode:focus-visible,.mode[aria-pressed=true]{border-color:var(--gold);background:#2a2618}
+.mode .mi{font-size:34px;line-height:1}
+.mode b{font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:20px}
+.mode small{color:#a9b6b0;font-size:12.5px;line-height:1.45}
+.mode em{font-style:normal;font-size:11.5px;color:var(--gold)}
+.steps3{display:flex;gap:8px}.steps3 button{flex:1;min-height:46px;border-radius:14px;border:1.5px solid #56615d;background:#22282a}
+.steps3 button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+@media(max-width:520px){.modes{grid-template-columns:1fr}.mode{min-height:0}}
 @media(prefers-reduced-motion:reduce){#fx.go{animation:none}#c.shake{animation:none}.ring{animation:none}}
 @media(max-width:640px){.note{display:none}.title b{font-size:17px}.big{min-width:130px}.say{top:118px}}
 </style>
@@ -105,6 +130,7 @@ input.txt{width:100%;min-height:48px;border-radius:14px;border:1.5px solid #5661
    <button class="mini" type="button" id="demoT" aria-pressed="false">⚡ 시연 모드</button>
    <button class="mini" type="button" id="skip">⏩ 다음 쉬는 곳으로</button>
   </div>
+  <div class="pill miss" id="miss" aria-live="polite"></div>
  </div>
  <div class="pill stats"><span>흙<b id="soil">0</b></span><span>수집<b id="inv">0</b></span><span class="steps" id="steps" aria-label="할망 걸음"><i></i><i></i><i></i></span></div>
 </div>
@@ -117,13 +143,42 @@ input.txt{width:100%;min-height:48px;border-radius:14px;border:1.5px solid #5661
 </div>
 <p class="note">발표용 게임 시안이에요. 실제 앱에서는 달리는 동안 화면을 조작하지 않고, 정해진 안전한 길만 따라가요. 사건과 수집은 모두 자동으로 일어나요.</p>
 <p class="toast" id="toast" role="status" hidden></p>
+<div class="chap" id="chap" aria-hidden="true"><small id="chapK"></small><b id="chapT"></b><span id="chapS"></span></div>
 
 <div class="panel" id="pIntro"><div class="card">
  <h2>설문대할망이 남긴 마지막 흙 한 줌</h2>
  <p>할망은 치마폭에 흙을 날라 한라산과 오름을 만들었다고 전해져요. 이 게임은 그 신화에서 출발한 상상이에요. 만약 할망이 <b>마지막 흙 한 줌</b>을 여행객에게 남겨 두었다면?</p>
  <p class="muted">조작: '꾹 눌러 앞으로'를 누르고 있거나 키보드 ↑ 키, 또는 '자동으로 가기'. 걸으면 느린 사람에게만 보이는 반딧불 흙이 보여요.</p>
- <button class="btn" type="button" id="start">여행 시작</button>
+ <button class="btn" type="button" id="start">📜 이야기로 시작하기</button>
+ <button class="btn line" type="button" id="quick">바로 여행 방식 고르기</button>
  <button class="btn line" type="button" id="demoI" aria-pressed="false">⚡ 발표용 시연 모드: 꺼짐</button>
+</div></div>
+
+<div class="panel story" id="pStory" hidden><div class="card">
+ <p class="muted" id="stK"></p>
+ <h2 id="stT"></h2>
+ <p id="stP" style="line-height:1.75"></p>
+ <p class="lore" id="stL"></p>
+ <div class="dots" id="stD"></div>
+ <div style="display:flex;gap:8px"><button class="btn line" type="button" id="stSkip" style="flex:1">건너뛰기</button><button class="btn" type="button" id="stNext" style="flex:2">다음 이야기</button></div>
+</div></div>
+
+<div class="panel" id="pMode" hidden><div class="card" style="width:min(94vw,600px)">
+ <p class="muted">제0장 · 너는 어떤 설문대할망이 될까?</p>
+ <h2>여행 방식을 골라 주세요</h2>
+ <p class="muted">어떤 방식이든 흙은 모여요. 방식마다 이야기, 미션, 길 위에 남는 신화 그림 색이 달라져요.</p>
+ <div class="modes" id="modes"></div>
+ <div id="dreamBox" hidden><p class="muted" style="margin-bottom:6px">오늘 동네에서 걸은 걸음 수를 골라 주세요 (시연용)</p><div class="steps3" id="dreamSteps"><button type="button" data-n="3000" aria-pressed="false">3,000걸음</button><button type="button" data-n="6000" aria-pressed="true">6,000걸음</button><button type="button" data-n="10000" aria-pressed="false">10,000걸음</button></div></div>
+ <button class="btn" type="button" id="modeGo" disabled>이 방식으로 코스 고르기</button>
+ <button class="btn line" type="button" id="modeBack">← 처음 화면</button>
+</div></div>
+
+<div class="panel" id="pDraw" hidden style="place-items:end center;background:none"><div class="card" style="margin-bottom:12px">
+ <p class="muted">내가 지나온 길</p>
+ <h2 id="drawH"></h2>
+ <p id="drawP"></p>
+ <p class="lore fake" id="drawF"></p>
+ <button class="btn" type="button" id="drawGo">마지막 조각 찾으러 가기</button>
 </div></div>
 
 <div class="panel" id="pCourse" hidden><div class="card">
@@ -340,6 +395,32 @@ C:{id:'C',name:'다랑쉬오름',sub:'할망의 손자국',world:'땅에 내려�
   {h:'마지막 쉬는 곳, 달이 내려앉았다',p:'마지막 문을 열면 달이 모습을 드러내요.',real:'📖 전해지는 이야기: 설문대할망 이야기는 오름과 바다 곳곳에 남아 있다고 전해져요.',fake:'보름달이 땅에 내려앉아 환하게 빛나요. 손자국은 할망의 것!'}],
  frag:{h:'보름달 조각',p:'땅에 내려앉은 달에서 떨어진 작은 달 조각을 발견했어요. 할망이 남긴 마지막 조각이에요.',f:'✨ 이 앱의 상상: 달 조각이 오름 위에 작은 달을 띄워 줘요.'}}
 };
+const starXZ=()=>{const cx=22,cz=10,rx=19,rz=12.5,v=[];for(let i=0;i<=5;i++){const a=(-90+i*144)*Math.PI/180;v.push([cx+rx*Math.cos(a),cz+rz*Math.sin(a)])}const o=[];for(let i=0;i<5;i++)for(let j=0;j<4;j++){const k=j/4;o.push([v[i][0]+(v[i+1][0]-v[i][0])*k,v[i][1]+(v[i+1][1]-v[i][1])*k])}o.push(v[5]);return o};
+COURSES.D={id:'D',name:'할망의 별자리 길',sub:'달리면 별이 그려져요',world:'할망이 바느질하던 별빛의 세계',icon:'⭐',grad:'linear-gradient(135deg,#7a5cf0,#ff8ac0)',day:'#bcd6f0',night:'#120a2e',seaN:'#1d1450',fx:'#c9b5ff',walk:false,shape:'할망의 다섯 갈래 별',
+ blurb:'지나간 길이 빛나는 실이 되어 땅 위에 별을 수놓아요. 달리기 모드에 딱 맞는 그림 그리기 코스.',xz:starXZ,lm:[22,18,10],
+ myth:'지나온 길이 하늘로 떠올라 별자리가 되었다!',
+ pauses:[
+  {h:'첫 번째 별 꼭짓점',p:'별의 첫 꼭짓점에 닿았어요. 숨을 고르면 실이 반짝이기 시작해요.',real:'📖 전해지는 이야기: 설문대할망은 아주 커서 한라산을 베고 누웠다고 전해져요.',fake:'할망의 바늘이 별빛 실을 꿰었어요. 네가 지나온 길이 실이 돼요.'},
+  {h:'두 번째 꼭짓점, 바늘땀 하나',p:'별의 절반을 그렸어요. 하늘을 한번 올려다볼까요?',real:'📖 전해지는 이야기: 성산에는 할망이 바느질할 때 등잔을 올려 두었다는 등경돌 이야기가 있어요.',fake:'등잔불 아래 바느질하던 할망이 너의 실을 따라 한 땀 더 떠요.'},
+  {h:'마지막 꼭짓점, 별이 완성돼요',p:'마지막 문을 열면 길이 하늘로 떠올라요.',real:'📖 전해지는 이야기: 할망 이야기는 오름과 바다 곳곳에 지역마다 조금씩 다르게 남아 있어요.',fake:'다섯 갈래 별이 하늘에 박혔어요. 오늘 밤 제주의 새 별자리예요.'}],
+ frag:{h:'별빛 실 한 타래',p:'별 가운데에서 반짝이는 실 한 타래를 주웠어요. 할망이 남긴 마지막 조각이에요.',f:'✨ 이 앱의 상상: 이 실로 오름 둘레에 별빛 띠가 감겨요.'}};
+COURSES.A.shape='등잔 빛이 번지는 큰 활';COURSES.B.shape='바다로 뻗은 용의 등줄기';COURSES.C.shape='보름달을 감싸는 손금 길';
+const MODES={
+ run:{id:'run',icon:'🏃',name:'바람을 가르는 러너',desc:'내 속도로 달리며 지나온 길에 금빛 신화 그림을 그려요. 실제 앱에서는 화면을 끄고 목소리로만 안내해요.',tag:'달리기 · 그림 그리기',pace:'run',col:'#ffc23a',line:'달려도 좋아. 네가 지나간 자리마다 금빛 실이 남아 신화 그림이 될 거란다.'},
+ walk:{id:'walk',icon:'🚶',name:'느린 발의 탐험가',desc:'천천히 걸어야만 보이는 반딧불 흙과 숨은 생명체를 찾아요.',tag:'걷기 · 숨은 보상',pace:'walk',col:'#7ee0ff',line:'천천히 걸으렴. 느린 사람에게만 반딧불 흙이 보인단다.'},
+ rest:{id:'rest',icon:'🌿',name:'쉼표 여행자',desc:'조금 걷고 오래 쉬어요. 쉬는 곳마다 더 깊은 할망 이야기를 듣고 신화 꽃을 두 배로 피워요.',tag:'쉬기 · 깊은 이야기',pace:'walk',col:'#ff9ec7',line:'오늘은 쉬는 날이구나. 쉬는 곳마다 내가 옛이야기를 하나씩 들려주마.',auto:true},
+ dream:{id:'dream',icon:'🏙️',name:'바다 건너 꿈길',desc:'육지 동네에서 걸은 걸음이 꿈이 되어 제주로 건너와요. 꿈속 제주를 걷고 씨앗을 제주 친구에게 보내요.',tag:'육지에서 · 걸음 연동',pace:'walk',col:'#c9a8ff',line:'',auto:true}
+};
+const DEEP=['📖 전해지는 이야기: 할망은 제주 사람들에게 속옷 한 벌을 지어 주면 육지까지 다리를 놓아 주겠다고 했대요. 그런데 옷감이 조금 모자라 다리는 끝내 이어지지 못했다고 전해져요.',
+ '📖 전해지는 이야기: 할망이 빨래를 할 때 한 발은 한라산에, 다른 발은 바다 쪽 섬에 딛었다는 이야기가 있어요. 어디를 딛었는지는 지역마다 조금씩 다르게 전해져요.',
+ '📖 전해지는 이야기: 할망이 물장오리 오름의 물이 얼마나 깊은지 재 보려고 들어갔다가 빠져 버렸다는 이야기도 전해져요.'];
+const STORY=[
+ {k:'프롤로그 1 / 5',t:'아주 먼 옛날, 바다 한가운데',p:'몸집이 산보다 큰 할망이 있었어요. 이름은 설문대할망. 할망은 치마폭에 흙을 가득 담아 바다 한가운데로 날랐어요.',l:'📖 전해지는 이야기: 설문대할망이 치마폭에 흙을 날라 한라산을 쌓았다고 전해져요.',fake:false,shot:0},
+ {k:'프롤로그 2 / 5',t:'치마폭 구멍으로 흘러내린 흙',p:'흙을 나르는 동안 낡은 치마폭 구멍으로 흙이 조금씩 흘러내렸어요. 흘린 흙이 떨어진 자리마다 작은 산이 봉긋 솟았지요.',l:'📖 전해지는 이야기: 그 흙이 제주 곳곳의 오름이 되었다고 전해져요.',fake:false,shot:1},
+ {k:'프롤로그 3 / 5',t:'끝내 이어지지 못한 다리',p:'할망은 제주 사람들에게 약속했어요. "속옷 한 벌만 지어 주면 육지까지 다리를 놓아 주마." 사람들은 옷감을 모았지만, 아주 조금이 모자랐어요.',l:DEEP[0],fake:false,shot:2},
+ {k:'프롤로그 4 / 5',t:'마지막 흙 한 줌',p:'그래서일까요? 할망은 제주를 다 완성하지 않고, 마지막 흙 한 줌을 남겨 두었어요. 바람이 그 흙을 흩어 길 위 곳곳에 숨겨 버렸지요.',l:'✨ 이 게임의 상상: 여기부터는 이 게임이 새로 지은 이야기예요.',fake:true,shot:3},
+ {k:'프롤로그 5 / 5',t:'다음 설문대할망을 찾습니다',p:'달려도, 걸어도, 쉬어도, 육지에 있어도 괜찮아. 너만의 속도로 흩어진 흙을 모아 주렴. 그 흙으로 세상에 하나뿐인 오름이 태어날 거야.',l:'✨ 이 게임의 상상: 모든 여행객의 오름이 모여 새로운 제주가 완성돼요.',fake:true,shot:4}
+];
 const SEEDS=[
  {id:'wind',label:'제주의 바람',short:'바람을 품은 오름',col:'#6fae5f',night:'#0b2a1c',tint:'#b8e8c0',mat:'바람 깃털',eff:'오름을 휘감는 바람 고리',story:'바람은 길을 잊지 않아요. 이 오름은 바람이 지나갈 때마다 새 노래를 불러요.',name:'바람품은오름'},
  {id:'sea',label:'바다의 기억',short:'바다를 기억하는 오름',col:'#4f9a9a',night:'#07203d',tint:'#7fd0e8',mat:'파도 조개',eff:'발치에 차오르는 푸른 바다',story:'바다는 모든 걸 기억해요. 이 오름 발치에는 파도가 오래 머물러요.',name:'파도기억오름'},
@@ -362,6 +443,7 @@ let C=COURSES.A,cg=null,curve=null,L=1,LM=new T.Vector3();
 let soils=[],flies=[],markers=[],evs=[],creOrder=[0,1,2];
 let t=0.012,speed=0,moving=false,auto=false,fast=false,pace='walk',stage='intro',pauseIdx=0,myth=0,mythTarget=0,phase=0,camMode='orbit',camT=0,newOreum=null,sampleRef=null,restT=0,birthId=0,selSeed=null;
 const spawned=[],others=[],anims=[];
+let MODE=MODES.walk,modePicked=false,dreamN=6000,storyI=0,storyShot=0,trail=null,trailMat=null,drawn=false,fliesGot=0,fullBreaths=0,seedSent=false,missDone={},missT=0,missHtml='',drawC=new T.Vector3(),drawR=30,consG=null,giantVis=0;
 const P=tt=>{const p=curve.getPointAt(Math.min(1,Math.max(0,tt)));p.y=H(p.x,p.z)+.22;return p};
 const say=(m,ms)=>{$('sayt').textContent=m;$('say').hidden=false;clearTimeout(say.t);if(ms)say.t=setTimeout(()=>{$('say').hidden=true},ms)};
 const toast=m=>{const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},3200)};
@@ -379,7 +461,7 @@ function portal(col){const f=$('fx');f.style.setProperty('--c',col||'#ffd36b');f
 const hideAll=()=>document.querySelectorAll('.panel').forEach(p=>p.hidden=true);
 
 /* ---- road ribbon ---- */
-function ribbon(cv,w){const n=220,ps=[],idx=[];for(let i=0;i<=n;i++){const u=i/n,p=cv.getPointAt(u),tg=cv.getTangentAt(u);const nx=-tg.z,nz=tg.x;const l=Math.hypot(nx,nz)||1;for(const s of[-1,1]){const x=p.x+nx/l*w*s,z=p.z+nz/l*w*s;ps.push(x,H(x,z)+.18,z)}}
+function ribbon(cv,w,yo){yo=yo||.18;const n=220,ps=[],idx=[];for(let i=0;i<=n;i++){const u=i/n,p=cv.getPointAt(u),tg=cv.getTangentAt(u);const nx=-tg.z,nz=tg.x;const l=Math.hypot(nx,nz)||1;for(const s of[-1,1]){const x=p.x+nx/l*w*s,z=p.z+nz/l*w*s;ps.push(x,H(x,z)+yo,z)}}
  for(let i=0;i<n;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(ps,3));g.setIndex(idx);g.computeVertexNormals();return g}
 
@@ -417,6 +499,15 @@ function fireEvent(ev){
 }
 
 /* ---- build / teardown a course ---- */
+function buildExtras(){
+ trailMat=new T.MeshBasicMaterial({color:MODE.col,transparent:true,opacity:.9,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,depthWrite:false});
+ trail=new T.Mesh(ribbon(curve,.34,.24),trailMat);trail.geometry.setDrawRange(0,0);cg.add(trail);
+ drawn=false;fliesGot=0;fullBreaths=0;seedSent=false;missDone={};missHtml='';
+ const b=new T.Box3().setFromPoints(curve.getPoints(80));b.getCenter(drawC);const sz=new T.Vector3();b.getSize(sz);drawR=Math.max(sz.x,sz.z);
+ consG=null;if(C.id==='D'){consG=new T.Group();const pts=starXZ().filter((_,i)=>i%4===0);const lm=new T.LineBasicMaterial({color:'#e9dcff',transparent:true,opacity:0});
+  consG.add(new T.Line(new T.BufferGeometry().setFromPoints(pts.map(([x,z])=>new T.Vector3(x,22,z))),lm));
+  pts.forEach(([x,z])=>{const st=new T.Mesh(new T.OctahedronGeometry(.9,0),new T.MeshBasicMaterial({color:'#fff6c8',transparent:true,opacity:0}));st.position.set(x,22,z);consG.add(st)});cg.add(consG)}
+}
 function clearRun(){anims.length=0;spawned.length=0;others.length=0;if(cg){scene.remove(cg);cg=null}newOreum=null}
 function buildCourse(id){
  clearRun();C=COURSES[id];birthId++;
@@ -445,13 +536,14 @@ function buildCourse(id){
   if(ev.type==='shard'){const m=new T.Mesh(new T.TorusGeometry(.8,.2,6,16,Math.PI*1.25),new T.MeshBasicMaterial({color:'#fff3cf'}));const sp=P(ev.t);m.position.set(sp.x,sp.y+1.5,sp.z);cg.add(m);ev.obj=m;anims.push(dt=>{if(ev.done)return true;m.rotation.y+=dt*2;m.position.y=sp.y+1.5+Math.sin(performance.now()/300)*.18;return false})}
  }
  setSoil(0);setInv();setSteps();setPhaseLabel('RUN');
+ buildExtras();
 }
 
 /* ---- screens ---- */
 function setPaceUI(){$('walk').setAttribute('aria-pressed',String(pace==='walk'));$('run').setAttribute('aria-pressed',String(pace==='run'))}
 function showCourses(){hideAll();setStage('course');camMode='orbit';$('ctrls').style.display='none';$('say').hidden=true;$('sub').textContent='코스를 골라 주세요';$('pCourse').hidden=false}
 function goCourses(){buildCourse(C.id);showCourses()}
-$('courses').innerHTML=Object.values(COURSES).map(c=>`<button class="course" type="button" data-id="${c.id}"><span class="ic" style="background:${c.grad}">${c.icon}</span><span><b>${c.name} · ${c.sub}</b><small>${c.world}</small><small>${c.blurb}</small><span class="tag${c.walk?' walk':''}">${c.walk?'걷기 전용':'걷기 · 달리기'}</span></span></button>`).join('');
+$('courses').innerHTML=Object.values(COURSES).map(c=>`<button class="course" type="button" data-id="${c.id}"><span class="ic" style="background:${c.grad}">${c.icon}</span><span><b>${c.name} · ${c.sub}</b><small>${c.world}</small><small>${c.blurb}</small><span class="tag${c.walk?' walk':''}">${c.walk?'걷기 전용':'걷기 · 달리기'}</span>${c.id==='D'?'<span class="tag walk">그림 그리기 코스</span>':''}</span></button>`).join('');
 $('courses').addEventListener('click',e=>{const b=e.target.closest('.course');if(b)startCourse(b.dataset.id)});
 function startCourse(id){
  buildCourse(id);hideAll();setStage('play');camMode='follow';camT=0;
@@ -459,10 +551,38 @@ function startCourse(id){
  $('ctrls').style.display='';portal(C.fx);
  if(S.demo){auto=true;$('auto').setAttribute('aria-pressed','true')}else{$('auto').setAttribute('aria-pressed','false')}
  setPhaseLabel('RUN');
- say(`${C.world}로 들어왔어. ${C.walk?'이 길은 천천히 걷는 길이란다. ':''}길은 안전한 산책로만 따라가고, 사건은 저절로 일어나니 화면은 보지 않아도 돼.`,6500);
+ let pc=MODE.pace;if(pc==='run'&&C.walk){pc='walk';toast('다랑쉬오름은 걷기 전용이라 걸어서 가요')}pace=pc;setPaceUI();
+ if(MODE.auto||S.demo){auto=true;$('auto').setAttribute('aria-pressed','true')}
+ if(MODE.id==='dream'){DAY.set('#d6c8f5');NIGHT.set('#1a0f3a');SEAN.set('#2a1a66');setSoil(Math.round(dreamN/1000))}
+ const line=MODE.id==='dream'?`육지에서 걸은 ${dreamN.toLocaleString()}걸음이 바다를 건너 꿈길이 되었어. 흙 ${Math.round(dreamN/1000)}줌을 미리 품고 왔구나. 오늘 밤 꿈속 ${C.name}을 걸어 보렴.`:MODE.line;
+ say(`${C.world}로 들어왔어. ${line} 길은 안전한 산책로만 따라가고, 사건은 저절로 일어난단다.`,7500);
+ chapter('제1장','흙을 줍는 사람',`${MODE.icon} ${MODE.name} · ${C.name} · ${C.sub}`);missDone={0:S.soil>=12};updMiss();
 }
-$('start').addEventListener('click',showCourses);
-$('cBack').addEventListener('click',()=>{hideAll();setStage('intro');$('pIntro').hidden=false;$('sub').textContent='코스를 골라 주세요'});
+function chapter(k,tt,sub){$('chapK').textContent=k;$('chapT').textContent=tt;$('chapS').textContent=sub||'';const e=$('chap');e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
+function showStory(i){storyI=i;const st=STORY[i];storyShot=st.shot;camT=0;
+ $('stK').textContent=st.k;$('stT').textContent=st.t;$('stP').textContent=st.p;$('stL').textContent=st.l;$('stL').className='lore'+(st.fake?' fake':'');
+ $('stD').innerHTML=STORY.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');$('stNext').textContent=i<STORY.length-1?'다음 이야기':'내 여행 방식 고르기';if(i===0||i===3)chime()}
+function startStory(){hideAll();setStage('story');camMode='story';mythTarget=0;$('sub').textContent='프롤로그 · 할망의 마지막 흙 한 줌';$('pStory').hidden=false;showStory(0);chapter('PROLOGUE','할망의 미완성 제주','제주는 아직 완성되지 않았다. 당신이 움직이기 전까지는.')}
+$('stNext').addEventListener('click',()=>{if(storyI<STORY.length-1)showStory(storyI+1);else showModes()});
+$('stSkip').addEventListener('click',showModes);
+function showModes(){hideAll();setStage('mode');camMode='orbit';mythTarget=0;$('say').hidden=true;$('ctrls').style.display='none';$('sub').textContent='여행 방식을 골라 주세요';$('pMode').hidden=false;
+ $('modes').innerHTML=Object.values(MODES).map(m=>`<button class="mode" type="button" data-m="${m.id}" aria-pressed="${modePicked&&MODE.id===m.id}"><span class="mi">${m.icon}</span><b>${m.name}</b><small>${m.desc}</small><em>${m.tag}</em></button>`).join('');
+ $('modeGo').disabled=!modePicked;$('dreamBox').hidden=!(modePicked&&MODE.id==='dream')}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;MODE=MODES[b.dataset.m];modePicked=true;$('modeGo').disabled=false;document.querySelectorAll('#modes .mode').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('dreamBox').hidden=MODE.id!=='dream';chime()});
+$('dreamSteps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dreamN=Number(b.dataset.n);document.querySelectorAll('#dreamSteps button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+$('modeGo').addEventListener('click',showCourses);
+$('modeBack').addEventListener('click',()=>{hideAll();setStage('intro');$('pIntro').hidden=false});
+$('quick').addEventListener('click',showModes);
+const MISS={
+ run:{t:'달리며 신화 그림 완성하기',ok:()=>drawn},
+ walk:{t:'반딧불 흙 3개 찾기',ok:()=>fliesGot>=3},
+ rest:{t:'숨을 끝까지 고르기 3번',ok:()=>fullBreaths>=3},
+ dream:{t:'꿈 씨앗을 제주 친구에게 보내기',ok:()=>seedSent}};
+function missions(){return[{t:'흩어진 흙 12줌 모으기',ok:()=>S.soil>=12},{t:'신화 생명체 만나기',ok:()=>pauseIdx>=1},MISS[MODE.id],{t:'멈춤의 문 3개 열기',ok:()=>pauseIdx>=3},{t:'나만의 오름 깨우기',ok:()=>!!newOreum}]}
+function updMiss(){const ms=missions();let n=0;const rows=ms.map((m,i)=>{const ok=m.ok();if(ok){n++;if(!missDone[i]){missDone[i]=true;chime();toast('🎯 미션 완료: '+m.t)}}return `<span class="${ok?'ok':''}">${ok?'✔':'○'} ${m.t}</span>`});
+ const h=`<b>${MODE.icon} ${MODE.name} · 미션 ${n}/${ms.length}</b>${rows.join('')}`;if(h!==missHtml){missHtml=h;$('miss').innerHTML=h}}
+$('start').addEventListener('click',startStory);
+$('cBack').addEventListener('click',showModes);
 $('backCourse').addEventListener('click',goCourses);
 $('pBackBtn').addEventListener('click',goCourses);
 function setDemo(v){S.demo=v;document.body.classList.toggle('demo',v);$('demoT').setAttribute('aria-pressed',String(v));$('demoI').setAttribute('aria-pressed',String(v));$('demoI').textContent='⚡ 발표용 시연 모드: '+(v?'켜짐':'꺼짐');
@@ -492,7 +612,8 @@ function arrive(i){
  setStage('pause');press(false);auto=false;fast=false;$('auto').setAttribute('aria-pressed','false');sumbi();buzz(40);restT=0;
  const z=C.pauses[i];
  $('pauseK').textContent=`쉬는 곳 ${i+1} / 3 · 할망 ${i+1}걸음 · PAUSE`;
- $('pauseH').textContent=z.h;$('pauseP').textContent=z.p;$('pauseReal').textContent=z.real;
+ $('pauseH').textContent=z.h;$('pauseP').textContent=z.p+(MODE.id==='rest'?' 오늘은 쉼표 여행이니 할망 이야기를 하나 더 들려줄게.':'');$('pauseReal').textContent=z.real+(MODE.id==='rest'?'\n\n'+DEEP[i%3]:'');$('pauseReal').style.whiteSpace='pre-line';
+ $('pauseK').textContent=`${['제2장 · 멈춰야 열리는 문','제3장 · 바람이 전하는 말','제4장 · 깨어나는 신화'][i]} — 쉬는 곳 ${i+1} / 3 · PAUSE`;
  $('breath').classList.remove('full');$('breathbar').style.width='0';$('breathT').textContent='숨을 고르는 중… 충분히 쉬어야 신화 꽃이 피어요';
  setPhaseLabel('PAUSE');$('pPause').hidden=false;
 }
@@ -501,7 +622,7 @@ function openMyth(){
  const need=S.demo?.4:4,rested=restT>=need;
  $('pPause').hidden=true;mythTarget=1;camMode='lamp';camT=0;setStage('myth');portal(C.fx);
  const m=markers[pauseIdx],ci=creOrder[pauseIdx],c=creature(ci);c.position.set(m.p.x-1.8,m.p.y,m.p.z+1.2);c.scale.setScalar(.01);cg.add(c);spawned.push({o:c,grow:0,bob:true});
- if(rested){bloomAt(m.p);S.flowers++;setInv()}
+ if(rested){bloomAt(m.p);S.flowers++;if(MODE.id==='rest'){bloomAt({x:m.p.x+2,y:m.p.y,z:m.p.z-2});S.flowers++}setInv()}
  const cr=CRE[ci],z=C.pauses[pauseIdx];
  say(`${C.myth} 새 친구가 나타났어: ${cr[0]}. ${cr[1]} ✨ 이 앱의 상상: ${z.fake}${rested?' 🌸 충분히 쉬어서 신화 꽃이 피었어요!':' (조금 더 쉬었다 열면 신화 꽃이 피어요)'}`);
  setSoil(S.soil+2);pauseIdx++;setSteps();setPhaseLabel(pauseIdx>=3?'MOVE':'RUN');
@@ -515,15 +636,21 @@ function bloomAt(p){const g=new T.Group();for(let i=0;i<7;i++){const a=i/7*Math.
 
 /* ---- MOVE: last fragment, then seeds ---- */
 function showMove(){
+ if(!drawn){drawn=true;setStage('draw');camMode='draw';camT=0;mythTarget=.7;trail.geometry.setDrawRange(0,Infinity);
+  $('drawH').textContent=`'${C.shape}' 그림이 완성됐어요`;
+  $('drawP').textContent=MODE.id==='dream'?`육지에서 걸은 ${dreamN.toLocaleString()}걸음이 꿈길이 되어, 제주 땅 위에 ${C.shape}을 그렸어요.`:`${pace==='run'?'달리며':'걸으며'} 지나온 길이 ${MODE.id==='run'?'금빛':'빛나는'} 실이 되어 제주 땅 위에 ${C.shape}을 그렸어요. 하늘에서 내려다보세요.`;
+  $('drawF').textContent='✨ 이 게임의 상상: 실제 앱에서는 안전한 길에서 지나온 경로로 신화 그림을 그리고, 어려우면 완주 후 그림으로 대신해요.';
+  chapter('제5장','내가 그린 신화',C.shape);updMiss();setTimeout(()=>{if(stage==='draw')$('pDraw').hidden=false},S.demo?1200:2400);return}
  setStage('move');mythTarget=1;
  $('moveH').textContent=C.frag.h+'을 발견했어요';$('moveP').textContent=C.frag.p;$('moveF').textContent=C.frag.f;
  setPhaseLabel('MOVE');$('pMove').hidden=false;
 }
+$('drawGo').addEventListener('click',()=>{$('pDraw').hidden=true;camMode='lamp';camT=0;showMove()});
 $('pick').addEventListener('click',()=>{$('pMove').hidden=true;chime();showSeeds()});
 function showSeeds(){
  setStage('seed');selSeed=null;$('plant').disabled=true;$('seedInfo').hidden=true;$('wishBox').hidden=true;
  $('seeds').innerHTML=SEEDS.map((s,i)=>`<button class="opt" type="button" aria-pressed="false" data-i="${i}"><b>${s.label}</b><small>${s.short}</small></button>`).join('');
- $('pSeed').hidden=false;
+ $('pSeed').hidden=false;chapter('제6장','씨앗의 선택','할망의 치마폭에서 떨어진 씨앗');
 }
 $('seeds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;selSeed=SEEDS[Number(b.dataset.i)];
  document.querySelectorAll('#seeds .opt').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
@@ -564,7 +691,8 @@ async function birth(){
  setStage('birth');mythTarget=.55;NIGHT.set(S.seed.night);const my=++birthId;
  newOreum=buildOreum();const p=P(.95);const bx=C.id==='B'?p.x+8:p.x-8,bz=p.z-6;newOreum.position.set(bx,H(bx,bz)-.2,bz);newOreum.scale.set(.6,.01,.6);cg.add(newOreum);
  camMode='birth';camT=0;portal(S.seed.tint);buzz(80);
- say(`할망이 '${S.seed.label}'을 담아 흙을 빚는다… 땅이 흔들려요!`);
+ say(`할망이 '${S.seed.label}'을 담아 흙을 빚는다… 땅이 흔들려요!${MODE.id==='dream'?' 꿈 씨앗 하나는 바람을 타고 제주에 있는 친구에게 날아갔어요.':''}`);if(MODE.id==='dream')seedSent=true;
+ chapter('제7장','오름이 태어나다','흙 '+S.soil+'줌 · '+S.seed.label);
  $('bsoilT').textContent=`흙 ${S.soil}줌으로 태어난 세상에 하나뿐인 오름`;
  $('bname').textContent='…';$('bmyth').textContent='할망이 흙을 빚고 있어요…';$('bai').textContent='';$('toIsle').disabled=true;
  const mats=[`${S.seed.mat} ×${2+Math.floor(S.soil/3)}`];if(S.gold)mats.push(`황금 씨앗 ×${S.gold}`);if(S.shard)mats.push(`달 조각 ×${S.shard}`);if(S.generals)mats.push(`작은 장군 ×${S.generals}`);if(S.letters)mats.push(`바람 편지 ×${S.letters}`);if(S.flowers)mats.push(`신화 꽃 ×${S.flowers}`);
@@ -574,7 +702,7 @@ async function birth(){
 }
 $('bback').addEventListener('click',()=>{birthId++;$('pBorn').hidden=true;if(newOreum){cg.remove(newOreum);newOreum=null}NIGHT.set(C.night);mythTarget=1;camMode='lamp';camT=0;$('say').hidden=true;showSeeds()});
 $('toIsle').addEventListener('click',()=>{
- $('pBorn').hidden=true;setStage('isle');camMode='isle';camT=0;mythTarget=0;$('say').hidden=true;$('ctrls').style.display='none';
+ $('pBorn').hidden=true;setStage('isle');camMode='isle';chapter('마지막 장','모두의 제주','다음 설문대할망은 바로 너');camT=0;mythTarget=0;$('say').hidden=true;$('ctrls').style.display='none';
  const cs=['#6fae5f','#4f9a7a','#8a9f5a','#5f8fa8','#a7935a'];
  for(let i=0;i<22;i++){let x,z,k=0;do{x=(Math.random()-.5)*100;z=(Math.random()-.5)*60;k++}while(((x/56)**2+(z/34)**2>.8||Math.hypot(x,z+4)<14)&&k<50);
   const o=new T.Mesh(new T.ConeGeometry(1.6+Math.random()*1.4,1.6+Math.random()*2,8),new T.MeshLambertMaterial({color:cs[i%5],flatShading:true}));o.position.set(x,H(x,z)+.6,z);o.scale.setScalar(.01);o.userData.delay=i*.12;cg.add(o);others.push(o)}
@@ -644,6 +772,45 @@ for(let i=0;i<9;i++){const g=new T.Group();for(const sx of[-1,1]){const w=new T.
 /* 밤 반딧불 */
 const ffG=new T.BufferGeometry();{const ps=[];for(let i=0;i<500;i++){const q=rndPt(.9);if(!q)continue;ps.push(q[0],H(q[0],q[1])+.6+Math.random()*2.5,q[1])}ffG.setAttribute('position',new T.Float32BufferAttribute(ps,3))}
 const ff=new T.Points(ffG,new T.PointsMaterial({color:'#ffe58a',size:.35,transparent:true,opacity:0,depthWrite:false}));scene.add(ff);
+/* ---- jeju village & myth pack ---- */
+const placeOK=(x,z,r)=>inIsle(x,z,.86)&&!nearRoad(x,z,r||3)&&farLM(x,z);
+const thatchM=new T.MeshLambertMaterial({color:'#c9a66b',flatShading:true}),wallM=new T.MeshLambertMaterial({color:'#4a4d4c',flatShading:true}),doorM=new T.MeshLambertMaterial({color:'#6b4a2b'}),ropeM=new T.MeshBasicMaterial({color:'#8a6a3a'});
+function choga(){const g=new T.Group();const w=new T.Mesh(new T.BoxGeometry(3.2,1.5,2.2),wallM);w.position.y=.75;const r=new T.Mesh(new T.SphereGeometry(1.95,14,8,0,Math.PI*2,0,Math.PI/2),thatchM);r.scale.set(1.05,.55,.78);r.position.y=1.45;
+ const d=new T.Mesh(new T.BoxGeometry(.7,1,.05),doorM);d.position.set(0,.55,1.12);g.add(w,r,d);for(let i=-2;i<=2;i++){const rp=new T.Mesh(new T.TorusGeometry(1.9,.03,4,24,Math.PI),ropeM);rp.rotation.y=Math.PI/2;rp.position.set(i*.55,1.42,0);rp.scale.set(1,.58,.8);g.add(rp)}
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+let houses=0;for(const [x,z,ry] of [[-16,22,.2],[-11,25,-.3],[-20,26,.5],[-6,22,0],[36,14,-.6],[40,9,-.2],[-34,12,.4],[-26,-22,.1],[30,-20,-.4],[8,-26,.2]]){if(!placeOK(x,z,3.4))continue;const h=choga();h.position.set(x,H(x,z),z);h.rotation.y=ry;scene.add(h);houses++}
+function batdam(cx,cz,wx,wz){const g=new T.Group();const n=Math.round((wx+wz)*2.2),per=2*(wx+wz);for(let i=0;i<n;i++){const d=i/n*per;let x,z;if(d<wx){x=-wx/2+d;z=-wz/2}else if(d<wx+wz){x=wx/2;z=-wz/2+(d-wx)}else if(d<2*wx+wz){x=wx/2-(d-wx-wz);z=wz/2}else{x=-wx/2;z=wz/2-(d-2*wx-wz)}
+  const m=new T.Mesh(rockGeo,stoneMat);const X=cx+x,Z=cz+z;m.position.set(X,H(X,Z)+.28,Z);m.scale.setScalar(.6+Math.random()*.35);m.rotation.set(Math.random(),Math.random(),0);m.castShadow=true;g.add(m)}
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const X=cx+i*wx*.28,Z=cz+j*wz*.28;const t=new T.Group();const tr=new T.Mesh(new T.CylinderGeometry(.1,.14,.7,5),trunkMat);tr.position.y=.35;const b=new T.Mesh(new T.IcosahedronGeometry(.75,1),leafM[0]);b.position.y=1.05;b.scale.y=.85;b.castShadow=true;t.add(tr,b);
+  for(let k=0;k<6;k++){const o=new T.Mesh(new T.SphereGeometry(.11,7,5),gyulM);const a=k*1.05+Math.random()*.4;o.position.set(Math.cos(a)*.62,.85+Math.random()*.5,Math.sin(a)*.62);t.add(o)}t.position.set(X,H(X,Z),Z);g.add(t)}
+ scene.add(g)}
+for(const [cx,cz] of [[-30,20],[28,22],[-40,-6],[4,26],[-14,-26],[44,-6]]){if(placeOK(cx,cz,5.5))batdam(cx,cz,7,5)}
+const ponies=[];const ponyM=[new T.MeshLambertMaterial({color:'#8a5a3a'}),new T.MeshLambertMaterial({color:'#d9c4a0'}),new T.MeshLambertMaterial({color:'#3a2a22'})];
+for(let i=0;i<7;i++){const q=rndPt(.8);if(!q)continue;const m=ponyM[i%3];const g=new T.Group();const b=new T.Mesh(new T.SphereGeometry(.55,10,8),m);b.scale.set(1.5,.9,.8);b.position.y=1.05;g.add(b);
+ for(const [lx,lz] of [[.5,.25],[.5,-.25],[-.5,.25],[-.5,-.25]]){const l=new T.Mesh(new T.CylinderGeometry(.09,.08,.75,6),m);l.position.set(lx,.4,lz);g.add(l)}
+ const tail=new T.Mesh(new T.ConeGeometry(.1,.6,5),ponyM[2]);tail.position.set(-.85,.95,0);tail.rotation.z=.6;g.add(tail);
+ const nk=new T.Group();nk.position.set(.7,1.25,0);const neck=new T.Mesh(new T.CylinderGeometry(.16,.22,.7,7),m);neck.rotation.z=-.7;neck.position.set(.18,.18,0);const hd=new T.Mesh(new T.SphereGeometry(.24,8,6),m);hd.scale.set(1.5,.8,.8);hd.position.set(.5,.38,0);const mane=new T.Mesh(new T.BoxGeometry(.5,.1,.06),ponyM[2]);mane.rotation.z=-.7;mane.position.set(.12,.35,0);nk.add(neck,hd,mane);g.add(nk);g.userData.nk=nk;g.userData.ph=i;
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.position.set(q[0],H(q[0],q[1]),q[1]);g.rotation.y=Math.random()*6;scene.add(g);ponies.push(g)}
+const camM=new T.MeshBasicMaterial({color:'#e8304a'}),camLeaf=new T.MeshLambertMaterial({color:'#1f5a34',flatShading:true});
+for(let i=0;i<12;i++){const q=rndPt();if(!q)continue;const g=new T.Group();const tr=new T.Mesh(new T.CylinderGeometry(.12,.18,1,6),trunkMat);tr.position.y=.5;const b=new T.Mesh(new T.IcosahedronGeometry(.95,1),camLeaf);b.position.y=1.55;b.castShadow=true;g.add(tr,b);
+ for(let k=0;k<9;k++){const f=new T.Mesh(new T.SphereGeometry(.12,6,5),camM);const a=Math.random()*Math.PI*2,e=Math.random()*1.2-.3;f.position.set(Math.cos(a)*.9*Math.cos(e),1.55+Math.sin(e)*.8,Math.sin(a)*.9*Math.cos(e));g.add(f)}g.position.set(q[0],H(q[0],q[1]),q[1]);scene.add(g)}
+const haenyeo=[];const suitM=new T.MeshLambertMaterial({color:'#1b1f2a'}),maskM=new T.MeshBasicMaterial({color:'#9fd8ff'});
+for(let i=0;i<6;i++){const a=-.35+i*.16;const x=Math.cos(a)*67,z=Math.sin(a)*43+4;const g=new T.Group();const hd=new T.Mesh(new T.SphereGeometry(.32,10,8),suitM);hd.position.y=.15;const mk=new T.Mesh(new T.BoxGeometry(.32,.14,.1),maskM);mk.position.set(0,.18,.28);
+ const tw=new T.Mesh(new T.SphereGeometry(.42,10,8),tewM);tw.position.set(.8,0,0);const net=new T.Mesh(new T.TorusGeometry(.38,.05,5,12),netM);net.rotation.x=Math.PI/2;net.position.set(.8,-.05,0);g.add(hd,mk,tw,net);g.position.set(x,-.55,z);g.rotation.y=-a;g.userData.ph=i*1.3;scene.add(g);haenyeo.push(g)}
+const genM=new T.MeshLambertMaterial({color:'#3d4240',flatShading:true});const generals500=[];
+for(let i=0;i<18;i++){const a=-2.4+i*.12,r=12+Math.sin(i*1.7)*1.5;const x=Math.cos(a)*r,z=Math.sin(a)*r*.8-4;if(nearRoad(x,z,3))continue;const h=2.2+Math.random()*2.6;const g=new T.Group();const b=new T.Mesh(new T.CylinderGeometry(.35,.6,h,6),genM);b.position.y=h/2;const hd=new T.Mesh(new T.DodecahedronGeometry(.48,0),genM);hd.position.y=h+.3;g.add(b,hd);
+ const ey=[-1,1].map(sx=>{const e=new T.Mesh(new T.SphereGeometry(.07,6,5),new T.MeshBasicMaterial({color:'#ffd36b',transparent:true,opacity:0}));e.position.set(sx*.16,h+.35,.42);g.add(e);return e});g.userData.ey=ey;
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.position.set(x,H(x,z)-.2,z);g.lookAt(0,H(x,z),20);scene.add(g);generals500.push(g)}
+const giant=new T.Group();{const mk=c=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:0,depthWrite:false,fog:false});const gm=mk('#ffe6c2'),sm=mk('#8fa0e8'),hm=mk('#ffffff'),lm=mk('#b07446');
+ const skirt=new T.Mesh(new T.ConeGeometry(30,52,24,1,true),sm);skirt.position.y=26;const body=new T.Mesh(new T.SphereGeometry(16,18,14),sm);body.scale.set(1,1.3,.8);body.position.y=58;
+ const head=new T.Mesh(new T.SphereGeometry(11,18,14),gm);head.position.y=82;const hair=new T.Mesh(new T.SphereGeometry(11.6,18,10,0,Math.PI*2,0,Math.PI*.5),hm);hair.position.y=83;const bun=new T.Mesh(new T.SphereGeometry(5,12,10),hm);bun.position.set(0,94,-2);
+ const lap=new T.Mesh(new T.TorusGeometry(14,4,8,24,Math.PI),lm);lap.rotation.set(Math.PI/2,0,Math.PI);lap.position.set(0,40,12);
+ giant.add(skirt,body,head,hair,bun,lap);giant.userData.mats=[gm,sm,hm,lm]}
+giant.position.set(-6,-4,-118);giant.scale.setScalar(.75);giant.visible=false;scene.add(giant);
+const fallG=new T.BufferGeometry();{const ps=[];for(let i=0;i<420;i++)ps.push(-22+Math.random()*30,Math.random()*30,-108+Math.random()*16);fallG.setAttribute('position',new T.Float32BufferAttribute(ps,3))}
+const fall=new T.Points(fallG,new T.PointsMaterial({color:'#e9b98a',size:1.1,transparent:true,opacity:0,depthWrite:false,fog:false}));scene.add(fall);
+const dreamG=new T.BufferGeometry();{const ps=[];for(let i=0;i<260;i++){const q=rndPt(.95)||[0,0];ps.push(q[0],H(q[0],q[1])+1+Math.random()*12,q[1])}dreamG.setAttribute('position',new T.Float32BufferAttribute(ps,3))}
+const dreamP=new T.Points(dreamG,new T.PointsMaterial({color:'#ffd9f0',size:.55,transparent:true,opacity:0,depthWrite:false}));scene.add(dreamP);
 const clock=new T.Clock();const tmpC=new T.Color();
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
@@ -661,10 +828,10 @@ function loop(){
  legL.rotation.x=sw;legR.rotation.x=-sw;armL.rotation.x=-sw*.9;armR.rotation.x=sw*.9;body.position.y=1.45+Math.abs(Math.sin(phase))*.06*Math.min(1,speed/3);
  for(const s of soils){if(s.got){if(s.m.scale.x>.02){s.m.scale.multiplyScalar(.85);s.m.position.y+=dt*4}continue}s.m.rotation.y+=dt*2;s.m.position.y=P(s.t).y+1+Math.sin(time*2+s.t*40)*.15;if(stage==='play'&&t>=s.t-.002){s.got=true;setSoil(S.soil+1);chime()}}
  const slow=pace==='walk'&&stage==='play';
- for(const f of flies){const op=f.m.material.opacity;if(f.got){f.m.material.opacity=Math.max(0,op-dt*2);continue}f.m.material.opacity+=((slow?.95:0)-op)*Math.min(1,dt*3);f.m.position.y=f.base+Math.sin(time*3+f.t*30)*.3;if(slow&&Math.abs(f.t-t)<.008){f.got=true;setSoil(S.soil+2);chime();toast('반딧불 흙! 천천히 걷는 사람만 찾을 수 있어요 (+2)')}}
+ for(const f of flies){const op=f.m.material.opacity;if(f.got){f.m.material.opacity=Math.max(0,op-dt*2);continue}f.m.material.opacity+=((slow?.95:0)-op)*Math.min(1,dt*3);f.m.position.y=f.base+Math.sin(time*3+f.t*30)*.3;if(slow&&Math.abs(f.t-t)<.008){f.got=true;fliesGot++;setSoil(S.soil+2);chime();toast('반딧불 흙! 천천히 걷는 사람만 찾을 수 있어요 (+2)')}}
  markers.forEach((m,i)=>{m.ring.material.color.set(i<pauseIdx?'#5d9b5a':'#f0c060');m.ring.scale.setScalar(1+Math.sin(time*3)*.06)});
  /* resting meter */
- if(stage==='pause'){restT+=dt;const need=S.demo?.4:4,k=Math.min(1,restT/need);$('breathbar').style.width=(k*100)+'%';if(k>=1&&!$('breath').classList.contains('full')){$('breath').classList.add('full');$('breathT').textContent='숨이 고르게 됐어요. 지금 문을 열면 신화 꽃이 피어요!'}}
+ if(stage==='pause'){restT+=dt;const need=S.demo?.4:4,k=Math.min(1,restT/need);$('breathbar').style.width=(k*100)+'%';if(k>=1&&!$('breath').classList.contains('full')){$('breath').classList.add('full');fullBreaths++;$('breathT').textContent='숨이 고르게 됐어요. 지금 문을 열면 신화 꽃이 피어요!'}}
  /* myth blend */
  myth+=(mythTarget-myth)*Math.min(1,dt*1.6);
  tmpC.copy(DAY).lerp(NIGHT,myth);scene.background.copy(tmpC);scene.fog.color.copy(tmpC);skyU.uBot.value.copy(tmpC).lerp(loop.W||(loop.W=new T.Color('#ffffff')),.32*(1-myth));skyU.uTop.value.copy(tmpC).offsetHSL(.01,.08,-.18-.1*myth);sunDisc.material.opacity=1-myth;
@@ -681,6 +848,16 @@ function loop(){
  gulls.forEach(g=>{const u=g.userData,a=time*u.sp+u.o;g.position.set(u.c.x+Math.cos(a)*u.r,u.h+Math.sin(time*.7+u.o)*1.5,u.c.z+Math.sin(a)*u.r*.6);g.rotation.y=-a;g.children.forEach(w=>{w.rotation.z=w.userData.s*Math.sin(time*7+u.o)*.5})});
  ff.material.opacity=myth*.9;ff.material.size=.3+Math.sin(time*3)*.06;
  lhLight.intensity=myth*2.2;beam.material.opacity=myth*.22;beamG.rotation.y=time*.8;lh.userData.lamp.material.emissiveIntensity=.2+myth*1.2;
+ if(trail&&stage==='play'){trail.geometry.setDrawRange(0,Math.floor(Math.min(1,t/.95)*220)*6)}
+ if(trailMat){trailMat.opacity=.75+.2*Math.sin(time*4)}
+ missT+=dt;if(missT>.35){missT=0;if(stage!=='intro'&&stage!=='course'&&stage!=='mode'&&stage!=='story')updMiss()}
+ ponies.forEach(g=>{g.userData.nk.rotation.z=-.15-.35*(.5+.5*Math.sin(time*.8+g.userData.ph))});
+ haenyeo.forEach(g=>{g.position.y=-.55+Math.sin(time*1.4+g.userData.ph)*.15+(Math.sin(time*.3+g.userData.ph)>.85?-.6:0)});
+ generals500.forEach(g=>g.userData.ey.forEach(e=>e.material.opacity=myth));
+ const gv=stage==='story'?1:(myth>.5?.18*myth:0);giantVis+=(gv-giantVis)*Math.min(1,dt*1.5);giant.userData.mats.forEach((m,i)=>m.opacity=giantVis*(i===1?.55:i===3?.7:.75));giant.visible=giantVis>.01;giant.position.y=-4+Math.sin(time*.4)*1.2;
+ fall.material.opacity=stage==='story'?Math.min(.9,fall.material.opacity+dt):Math.max(0,fall.material.opacity-dt);if(fall.material.opacity>0){const fa=fallG.attributes.position;for(let i=0;i<fa.count;i++){let y=fa.getY(i)-dt*(6+i%5);if(y<-2)y=30;fa.setY(i,y)}fa.needsUpdate=true}
+ dreamP.material.opacity+=(((MODE.id==='dream'&&stage!=='intro'&&stage!=='mode'&&stage!=='story'&&stage!=='course')?.9:0)-dreamP.material.opacity)*Math.min(1,dt*2);if(dreamP.material.opacity>.01){const da=dreamG.attributes.position;for(let i=0;i<da.count;i++){let y=da.getY(i)+dt*(.4+(i%7)*.08);if(y>18)y=1;da.setY(i,y)}da.needsUpdate=true}
+ if(consG){const k=Math.max(myth,stage==='draw'?1:0);consG.children.forEach((c,i)=>{c.material.opacity=k*(i?1:.8);if(i){c.rotation.y+=dt*2;c.scale.setScalar(1+Math.sin(time*3+i)*.15)}})}
  const sa=seaGeo.attributes.position;for(let i=0;i<sa.count;i++){const x=seaBase[i*3],z=seaBase[i*3+2];sa.setY(i,Math.sin(x*.12+time*1.3)*.25+Math.cos(z*.15+time)*.2)}sa.needsUpdate=true;
  for(let i=anims.length-1;i>=0;i--){if(anims[i](dt,time))anims.splice(i,1)}
  for(const s of spawned){if(s.pulse){s.o.scale.setScalar(1+Math.sin(time*3)*.08);continue}s.grow=Math.min(1,s.grow+dt*.9);const k=1-Math.pow(1-s.grow,3);s.o.scale.setScalar(Math.max(.01,k));if(s.bob)s.o.position.y+=Math.sin(time*3)*.004}
@@ -689,7 +866,9 @@ function loop(){
  others.forEach(o=>{if(stage==='isle'&&camT>o.userData.delay){const s=Math.min(1,o.scale.x+dt*1.5);o.scale.setScalar(s)}});
  /* camera */
  camT+=dt;
- if(camMode==='orbit'){const a=time*.15;camPos.set(p.x+Math.cos(a)*16,p.y+8,p.z+Math.sin(a)*16);look.set(p.x,p.y+2,p.z)}
+ if(camMode==='story'){const sh=[[0,70,95,0,12,-10],[-40,24,40,-20,4,0],[30,30,70,0,6,-60],[-20,14,26,-10,3,6],[0,26,48,0,10,-20]][storyShot],k=Math.min(1,camT/4),a=time*.05;camPos.set(sh[0]+Math.cos(a)*6*k,sh[1],sh[2]+Math.sin(a)*6*k);look.set(sh[3],sh[4],sh[5])}
+ else if(camMode==='draw'){const k=Math.min(1,camT/2.8),hh=drawR*1.25+18;const oz=drawR*.32;camPos.set(drawC.x,drawC.y+hh*(.45+.55*k),drawC.z+oz+hh*.35*(1-k)+2);look.set(drawC.x,drawC.y,drawC.z+oz)}
+ else if(camMode==='orbit'){const a=time*.15;camPos.set(p.x+Math.cos(a)*16,p.y+8,p.z+Math.sin(a)*16);look.set(p.x,p.y+2,p.z)}
  else if(camMode==='follow'){const back=tan.clone().multiplyScalar(-9);camPos.set(p.x+back.x,p.y+5.2,p.z+back.z+2);look.set(p.x+tan.x*6,p.y+1.6,p.z+tan.z*6)}
  else if(camMode==='lamp'){const k=Math.min(1,camT/2.5);camPos.set(p.x-6-k*4,p.y+6+k*8,p.z+12+k*6);look.set(p.x+(LM.x-p.x)*k*.8,p.y+2+(LM.y-p.y-2)*k*.8,p.z+(LM.z-p.z)*k*.8)}
  else if(camMode==='birth'&&newOreum){const a=camT*.25;const c=newOreum.position;camPos.set(c.x+Math.cos(a)*26,c.y+12,c.z+Math.sin(a)*26+6);look.set(c.x,c.y+5,c.z)}
