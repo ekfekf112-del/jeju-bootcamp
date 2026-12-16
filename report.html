@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e5f6e">
+<title>제주 여행 경험 설문 리포트</title>
+<style>
+.viz-root{
+  color-scheme:light;
+  --page:#f4f8f7;
+  --surface-1:#ffffff;
+  --text-primary:#191919;
+  --text-secondary:#666666;
+  --grid:#e7e7e7;
+  --axis:#c2c2c2;
+  --border:rgba(11,11,11,.10);
+  --track:#eef3f3;
+  --bar:#0e5f6e;            /* 제주 바다 (한 가지 색 막대) */
+  --accent:#ff8a1f;         /* 감귤 (강조 표시) */
+  --accent-ink:#b45300;
+  --series-1:#257de0; --series-2:#f47230; --series-3:#00b894;
+  --series-4:#f2a600; --series-5:#ee7fac; --series-6:#008a17;
+  --div-pos:#257de0; --div-mid:#bdbdbd; --div-neg:#ec4647; --div-neg-light:#f7a8a8; --div-none:#8a8a8a;
+  --warn-bg:#fff4e5; --warn-ink:#8a4b00;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    color-scheme:dark;
+    --page:#0b0b0b; --surface-1:#191919; --text-primary:#efefef; --text-secondary:#9c9c9c;
+    --grid:#303030; --axis:#474747; --border:rgba(255,255,255,.10); --track:#262626;
+    --bar:#3fb3b0; --accent:#ff9d45; --accent-ink:#ffb26b;
+    --series-1:#338ced; --series-2:#e76624; --series-3:#00a888;
+    --series-4:#d28e05; --series-5:#e24d8b; --series-6:#0aac23;
+    --div-pos:#338ced; --div-mid:#5a5a5a; --div-neg:#eb6263; --div-neg-light:#9b4a4a; --div-none:#7a7a7a;
+    --warn-bg:#2b2116; --warn-ink:#ffc078;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body.viz-root{
+  background:var(--page);color:var(--text-primary);
+  font:15px/1.6 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;
+  padding:calc(env(safe-area-inset-top) + 28px) 16px 60px;
+}
+.wrap{max-width:860px;margin:0 auto}
+.top .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--bar);background:var(--surface-1);padding:5px 10px;border-radius:99px;border:1px solid var(--border)}
+h1{font-size:30px;line-height:1.25;margin:12px 0 6px}
+.sub{color:var(--text-secondary);margin:0 0 16px}
+.notice{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:20px}
+.notice b{font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:26px}
+@media (min-width:720px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:14px}
+.kpi .k{font-size:13px;color:var(--text-secondary)}
+.kpi .v{font-size:30px;font-weight:700;line-height:1.2;margin:4px 0 2px}
+.kpi .s{font-size:13px;color:var(--text-secondary)}
+h2.sec{font-size:13px;letter-spacing:.04em;color:var(--text-secondary);margin:30px 0 10px;font-weight:700}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:16px;padding:18px 18px 14px;margin-bottom:14px}
+.card h3{font-size:17px;line-height:1.4;margin:0 0 2px}
+.card .meta{font-size:13px;color:var(--text-secondary);margin:0 0 14px}
+.analysis{margin:14px 0 4px;padding:12px 14px;border-left:3px solid var(--accent);background:var(--track);border-radius:0 10px 10px 0;font-size:14.5px}
+.analysis p{margin:0}
+.analysis p+p{margin-top:4px}
+details{margin-top:10px;font-size:13px;color:var(--text-secondary)}
+details summary{cursor:pointer;width:max-content}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid);color:var(--text-primary)}
+th{color:var(--text-secondary);font-weight:600}
+td.n{text-align:right}
+
+/* 가로 막대 (순위) */
+.hbars{display:flex;flex-direction:column;gap:8px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:4px 10px;align-items:center;cursor:default}
+.hrow .lab{grid-column:1/-1;font-size:14px;display:flex;gap:6px;align-items:center}
+.hrow .rank{font-size:11px;font-weight:700;color:var(--accent-ink);border:1px solid var(--accent);border-radius:6px;padding:0 5px}
+.hrow .track{height:14px;position:relative}
+.hrow .bar{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px;transition:filter .15s}
+.hrow .val{font-size:13px;color:var(--text-secondary);text-align:right;font-variant-numeric:tabular-nums}
+.hrow:hover .bar,.hrow:focus .bar{filter:brightness(1.15)}
+@media (min-width:640px){
+  .hrow{grid-template-columns:230px minmax(0,1fr) 92px}
+  .hrow .lab{grid-column:auto}
+}
+.baseline{border-left:1px solid var(--axis)}
+
+/* 세로 막대 (나이대처럼 순서가 있는 항목) */
+.cols{display:flex;align-items:flex-end;gap:10px;height:200px;padding-top:22px;border-bottom:1px solid var(--axis);position:relative}
+.cols .grid{position:absolute;left:0;right:0;border-top:1px solid var(--grid)}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;z-index:1;cursor:default}
+.col .bar{width:min(56px,70%);background:var(--bar);border-radius:4px 4px 0 0;min-height:2px;transition:filter .15s}
+.col .top{font-size:13px;color:var(--text-secondary);margin-bottom:4px;font-variant-numeric:tabular-nums}
+.col:hover .bar{filter:brightness(1.15)}
+.collabs{display:flex;gap:10px;margin-top:6px}
+.collabs span{flex:1;text-align:center;font-size:13px;color:var(--text-secondary)}
+
+/* 비율 막대 (전체를 나눠 보는 그래프) */
+.seg{display:flex;gap:2px;height:44px;border-radius:6px;overflow:hidden;background:var(--surface-1)}
+.seg .blk{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;min-width:3px;cursor:default;transition:filter .15s}
+.seg .blk.dark-ink{color:#0b0b0b}
+.seg .blk:hover{filter:brightness(1.1)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13.5px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.legend em{font-style:normal;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+
+/* 주관식 묶음 */
+.quotes{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.qgroup{border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.qgroup .qh{display:flex;justify-content:space-between;font-weight:700;font-size:14.5px}
+.qgroup .qh em{font-style:normal;color:var(--text-secondary);font-weight:400;font-size:13px}
+.qgroup ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--text-primary)}
+.qgroup li em{font-style:normal;color:var(--text-secondary);font-size:12.5px}
+
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--text-primary);color:var(--surface-1);font-size:13px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .1s;max-width:260px}
+.foot{margin-top:28px;font-size:13px;color:var(--text-secondary)}
+.foot a{color:var(--bar)}
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <div class="top">
+    <span class="tag">🍊 제주 여행자 앱 기획</span>
+    <h1>제주 여행 경험 설문 리포트</h1>
+    <p class="sub" id="sub"></p>
+  </div>
+
+  <div class="notice" role="note">
+    <span aria-hidden="true">⚠️</span>
+    <div><b>연습용 가상 응답으로 만든 리포트예요.</b> 이 응답 50개는 설문 흐름을 시험하려고 만든 가상 데이터라서 실제 여행자의 의견이 아니에요. 연결 확인용 테스트 응답 1개는 집계에서 뺐어요.</div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <h2 class="sec">기본 정보</h2>
+  <div id="q1"></div>
+  <div id="q2"></div>
+
+  <h2 class="sec">여행 경험</h2>
+  <div id="q3"></div>
+  <div id="q4"></div>
+  <div id="q5"></div>
+  <div id="q6"></div>
+  <div id="q7"></div>
+  <div id="q8"></div>
+  <div id="q9"></div>
+
+  <h2 class="sec">자유 의견</h2>
+  <div id="q10"></div>
+
+  <p class="foot">원본 데이터: <a href="docs/설문결과.xlsx">docs/설문결과.xlsx</a> · 설문지: <a href="docs/설문지.html">docs/설문지.md</a> · <a href="./">작업 모음으로</a></p>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+/* docs/설문결과.xlsx 에서 꺼낸 원본 응답 (첫 줄은 문항 제목) */
+const RAW = [["타임스탬프","1. 나이대를 골라 주세요.","2. 이번(또는 가장 최근) 제주 여행은 누구와 함께했나요?","3. 제주에서 가장 많이 쓴 이동 수단은 무엇인가요?","4. 여행 중 불편했던 점이 있었다면 모두 골라 주세요.","5. 4번에서 고른 불편 때문에 여행 일정이 바뀐 적이 있나요?","6. 여행 정보는 주로 어디서 찾았나요? (모두 고르기)","7. 정보를 찾을 때 아쉬웠던 점에 가장 가까운 것을 골라 주세요.","8. 제주 여행 앱에 다음 기능이 있다면 쓰고 싶은 것을 골라 주세요. (최대 2개)","9. 다시 제주를 여행한다면, 8번에서 고른 기능이 있는 앱을 쓸 생각이 있나요?","10. 제주 여행 중 \"이런 게 있었으면\" 싶었던 순간이 있었다면 자유롭게 적어 주세요. (선택)"],["46371.688689814815","30대","테스트 동행","렌터카","불편했던 점이 없었다","","따로 찾아보지 않았다","정보를 따로 찾아보지 않았다","쓰고 싶은 기능이 없다","8번에서 \"없다\"를 골랐다","[테스트 응답] Claude가 연결 확인용으로 보낸 응답이에요."],["46371.694435474536","20대","친구·연인","자전거·전동킥보드","식당·카페 대기 시간, 갑작스러운 날씨 변화 (바람, 비, 안개)","일정을 일부 바꿨다","따로 찾아보지 않았다","정보를 따로 찾아보지 않았다","관광지·오름 혼잡도 알림","쓸 것 같다","[가상 응답] 웨이팅 맛집 대기 시간을 한눈에 보고 싶었어요."],["46371.69444835648","30대","친구·연인","렌터카","주차할 곳 찾기, 식당·카페 대기 시간, 음식값을 미리 알기 어려움","일정은 그대로였다","지도 앱, 여행 블로그·카페, 인스타그램·유튜브 등 SNS","광고가 너무 많았다","날씨에 맞춘 코스 추천","쓰지 않을 것 같다","[가상 응답] 사진 명소 혼잡도를 미리 알고 싶었어요."],["46371.69446092592","20대","친구·연인","렌터카","불편했던 점이 없었다","","지도 앱","아쉬운 점이 없었다","관광지·오름 혼잡도 알림","쓸 것 같다","[가상 응답] 비 오는 날 갈 실내 데이트 코스가 필요했어요."],["46371.69447123843","30대","친구·연인","렌터카","관광지 혼잡도를 미리 알기 어려움, 음식값을 미리 알기 어려움, 주차할 곳 찾기","일정을 일부 바꿨다","인스타그램·유튜브 등 SNS, 여행 블로그·카페","광고가 너무 많았다","관광지·오름 혼잡도 알림, 근처 식당 대기 정보","쓰지 않을 것 같다","[가상 응답] 사진 명소 혼잡도를 미리 알고 싶었어요."],["46371.69448309028","30대","친구·연인","버스","주차할 곳 찾기","일정을 일부 바꿨다","따로 찾아보지 않았다","정보를 따로 찾아보지 않았다","근처 식당 대기 정보, 날씨에 맞춘 코스 추천","쓸 것 같다","[가상 응답] 웨이팅 맛집 대기 시간을 한눈에 보고 싶었어요."],["46371.69449350695","20대","친구·연인","버스","관광지 혼잡도를 미리 알기 어려움, 식당·카페 대기 시간, 음식값을 미리 알기 어려움","일정은 그대로였다","지도 앱","광고가 너무 많았다","관광지·오름 혼잡도 알림","쓸 것 같다","[가상 응답] 웨이팅 맛집 대기 시간을 한눈에 보고 싶었어요."],["46371.69450403935","30대","친구·연인","렌터카","주차할 곳 찾기, 갑작스러운 날씨 변화 (바람, 비, 안개)","일정을 일부 바꿨다","인스타그램·유튜브 등 SNS, 지도 앱, 여행 블로그·카페","지금 상황을 바로 알 수 없었다 (예: 날씨, 혼잡, 출입 통제)","날씨에 맞춘 코스 추천, 관광지·오름 혼잡도 알림","잘 모르겠다","[가상 응답] 비 오는 날 갈 실내 데이트 코스가 필요했어요."],["46371.6945153125","30대","친구·연인","렌터카","관광지 혼잡도를 미리 알기 어려움, 주차할 곳 찾기","일정은 그대로였다","인스타그램·유튜브 등 SNS, 여행 블로그·카페","정보가 오래되어 실제와 달랐다","근처 식당 대기 정보","쓸 것 같다","[가상 응답] 비 오는 날 갈 실내 데이트 코스가 필요했어요."],["46371.694526527775","20대","친구·연인","버스","식당·카페 대기 시간, 주차할 곳 찾기","일정을 일부 바꿨다","지도 앱, 인스타그램·유튜브 등 SNS","여러 앱·사이트를 오가야 했다","관광지·오름 혼잡도 알림","쓰지 않을 것 같다","[가상 응답] 웨이팅 맛집 대기 시간을 한눈에 보고 싶었어요."],["46371.69453695602","20대","친구·연인","렌터카","음식값을 미리 알기 어려움, 식당·카페 대기 시간","일정은 그대로였다","인스타그램·유튜브 등 SNS, 여행 블로그·카페, 지도 앱","여러 앱·사이트를 오가야 했다","날씨에 맞춘 코스 추천, 근처 식당 대기 정보","쓸 것 같다","[가상 응답] 비 오는 날 갈 실내 데이트 코스가 필요했어요."],["46371.69454662037","20대","친구·연인","렌터카","관광지 혼잡도를 미리 알기 어려움, 식당·카페 대기 시간, 주차할 곳 찾기","일정을 일부 바꿨다","지도 앱, 인스타그램·유튜브 등 SNS","아쉬운 점이 없었다","근처 식당 대기 정보","쓸 것 같다","[가상 응답] 비 오는 날 갈 실내 데이트 코스가 필요했어요."],["46371.69455693287","20대","친구·연인","버스","음식값을 미리 알기 어려움, 주차할 곳 찾기, 관광지 혼잡도를 미리 알기 어려움","계획한 곳을 아예 가지 못했다","여행 블로그·카페","정보가 오래되어 실제와 달랐다","근처 식당 대기 정보, 관광지·오름 혼잡도 알림","쓸 것 같다","[가상 응답] 비 오는 날 갈 실내 데이트 코스가 필요했어요."],["46371.69456752315","40대","가족 (아이 동반)","렌터카","주차할 곳 찾기, 식당·카페 대기 시간","일정은 그대로였다","여행 블로그·카페, 포털 검색 (네이버, 구글 등)","정보가 오래되어 실제와 달랐다","근처 식당 대기 정보, 주차장 빈자리 정보","쓸 것 같다","[가상 응답] 아이랑 갈 수 있는 화장실·수유실 위치가 궁금했어요."],["46371.69457789352","40대","가족 (아이 동반)","렌터카","입장료를 미리 알기 어려움, 주차할 곳 찾기","일정은 그대로였다","따로 찾아보지 않았다","정보를 따로 찾아보지 않았다","날씨에 맞춘 코스 추천","쓰지 않을 것 같다","[가상 응답] 아이랑 갈 수 있는 화장실·수유실 위치가 궁금했어요."],["46371.694588784725","40대","가족 (아이 동반)","렌터카","주차할 곳 찾기","일정은 그대로였다","지도 앱, 여행 블로그·카페, 포털 검색 (네이버, 구글 등)","정보가 오래되어 실제와 달랐다","날씨에 맞춘 코스 추천, 주차장 빈자리 정보","쓸 것 같다","[가상 응답] 주차장 빈자리를 미리 알았으면 했어요."],["46371.69459914352","30대","가족 (아이 동반)","렌터카","화장실 위치를 찾기 어려움, 갑작스러운 날씨 변화 (바람, 비, 안개)","일정은 그대로였다","여행 블로그·카페, 지도 앱","아쉬운 점이 없었다","쓰고 싶은 기능이 없다","8번에서 \"없다\"를 골랐다","[가상 응답] 주차장 빈자리를 미리 알았으면 했어요."],["46371.694610046296","40대","가족 (아이 동반)","렌터카","식당·카페 대기 시간","일정은 그대로였다","지도 앱, 여행 블로그·카페","여러 앱·사이트를 오가야 했다","주차장 빈자리 정보, 날씨에 맞춘 코스 추천","잘 모르겠다","[가상 응답] 주차장 빈자리를 미리 알았으면 했어요."],["46371.694620740745","40대","가족 (아이 동반)","렌터카","주차할 곳 찾기, 화장실 위치를 찾기 어려움, 입장료를 미리 알기 어려움","일정을 일부 바꿨다","지도 앱, 포털 검색 (네이버, 구글 등), 여행 블로그·카페","아쉬운 점이 없었다","주차장 빈자리 정보, 근처 식당 대기 정보","쓸 것 같다","[가상 응답] 주차장 빈자리를 미리 알았으면 했어요."],["46371.6946305787","30대","가족 (아이 동반)","렌터카","입장료를 미리 알기 어려움","일정을 일부 바꿨다","포털 검색 (네이버, 구글 등)","아쉬운 점이 없었다","날씨에 맞춘 코스 추천, 근처 식당 대기 정보","잘 모르겠다","[가상 응답] 날씨가 바뀌면 아이랑 갈 대체 코스가 필요했어요."],["46371.694641064816","40대","가족 (아이 동반)","렌터카","식당·카페 대기 시간","일정은 그대로였다","여행 블로그·카페, 지도 앱, 포털 검색 (네이버, 구글 등)","정보가 오래되어 실제와 달랐다","주차장 빈자리 정보","잘 모르겠다","[가상 응답] 아이랑 갈 수 있는 화장실·수유실 위치가 궁금했어요."],["46371.694651342594","30대","가족 (아이 동반)","렌터카","식당·카페 대기 시간","일정은 그대로였다","지도 앱, 포털 검색 (네이버, 구글 등), 여행 블로그·카페","아쉬운 점이 없었다","주차장 빈자리 정보","쓰지 않을 것 같다","[가상 응답] 아이랑 갈 수 있는 화장실·수유실 위치가 궁금했어요."],["46371.69466246528","40대","가족 (아이 동반)","렌터카","화장실 위치를 찾기 어려움","일정은 그대로였다","포털 검색 (네이버, 구글 등)","아쉬운 점이 없었다","날씨에 맞춘 코스 추천","쓰지 않을 것 같다","[가상 응답] 주차장 빈자리를 미리 알았으면 했어요."],["46371.69467319445","50대","가족 (아이 없음)","택시","갑작스러운 날씨 변화 (바람, 비, 안개)","일정을 일부 바꿨다","제주 공식 관광 사이트·앱","지금 상황을 바로 알 수 없었다 (예: 날씨, 혼잡, 출입 통제)","날씨에 맞춘 코스 추천, 관광지·오름 출입 통제 알림","잘 모르겠다","[가상 응답] 오름이 통제 중인 걸 가서야 알았어요."],["46371.69468375","30대","가족 (아이 없음)","투어 버스·여행사 차량","오름·관광지가 출입 통제 중인지 알기 어려움, 오름·관광지 휴무일을 알기 어려움","일정은 그대로였다","현지 사람, 숙소 직원에게 물어봄, 포털 검색 (네이버, 구글 등), 제주 공식 관광 사이트·앱","광고가 너무 많았다","날씨에 맞춘 코스 추천, 관광지·오름 출입 통제 알림","쓸 것 같다","[가상 응답] 휴무일을 몰라서 헛걸음했어요."],["46371.69469387732","60대 이상","가족 (아이 없음)","투어 버스·여행사 차량","오름·관광지 휴무일을 알기 어려움, 오름·관광지가 출입 통제 중인지 알기 어려움, 식당·카페 영업시간을 알기 어려움","일정을 일부 바꿨다","제주 공식 관광 사이트·앱, 현지 사람, 숙소 직원에게 물어봄, 포털 검색 (네이버, 구글 등)","여러 앱·사이트를 오가야 했다","제주 이야기(전설, 역사) 안내, 관광지·오름 출입 통제 알림","쓸 것 같다","[가상 응답] 오름이 통제 중인 걸 가서야 알았어요."],["46371.694704629626","30대","부모님 모시고","렌터카","오름·관광지가 출입 통제 중인지 알기 어려움","계획한 곳을 아예 가지 못했다","포털 검색 (네이버, 구글 등), 제주 공식 관광 사이트·앱","지금 상황을 바로 알 수 없었다 (예: 날씨, 혼잡, 출입 통제)","제주 이야기(전설, 역사) 안내, 날씨에 맞춘 코스 추천","쓸 것 같다","[가상 응답] 오름이 통제 중인 걸 가서야 알았어요."],["46371.69471565972","50대","부모님 모시고","투어 버스·여행사 차량","오름·관광지 휴무일을 알기 어려움, 갑작스러운 날씨 변화 (바람, 비, 안개)","일정은 그대로였다","포털 검색 (네이버, 구글 등)","광고가 너무 많았다","날씨에 맞춘 코스 추천","쓰지 않을 것 같다","[가상 응답] 휴무일을 몰라서 헛걸음했어요."],["46371.69472575231","50대","부모님 모시고","렌터카","식당·카페 영업시간을 알기 어려움, 갑작스러운 날씨 변화 (바람, 비, 안개)","일정을 일부 바꿨다","따로 찾아보지 않았다","정보를 따로 찾아보지 않았다","관광지·오름 출입 통제 알림, 제주 이야기(전설, 역사) 안내","쓸 것 같다","[가상 응답] 휴무일을 몰라서 헛걸음했어요."],["46371.69473682871","60대 이상","가족 (아이 없음)","택시","불편했던 점이 없었다","","따로 찾아보지 않았다","정보를 따로 찾아보지 않았다","날씨에 맞춘 코스 추천","잘 모르겠다","[가상 응답] 오름이 통제 중인 걸 가서야 알았어요."],["46371.694749664355","20대","혼자","버스","버스 도착 시간을 알기 어려움","일정은 그대로였다","인스타그램·유튜브 등 SNS, 제주 공식 관광 사이트·앱, 지도 앱","지금 상황을 바로 알 수 없었다 (예: 날씨, 혼잡, 출입 통제)","날씨에 맞춘 코스 추천, 버스 도착 시간 안내","쓰지 않을 것 같다","[가상 응답] 버스가 언제 오는지 몰라 정류장에서 오래 기다렸어요."],["46371.694759826394","20대","혼자","자전거·전동킥보드","갑작스러운 날씨 변화 (바람, 비, 안개)","계획한 곳을 아예 가지 못했다","인스타그램·유튜브 등 SNS","광고가 너무 많았다","버스 도착 시간 안내, 제주 이야기(전설, 역사) 안내","쓸 것 같다","[가상 응답] 버스가 언제 오는지 몰라 정류장에서 오래 기다렸어요."],["46371.69477081018","30대","혼자","버스","불편했던 점이 없었다","","인스타그램·유튜브 등 SNS, 지도 앱, 제주 공식 관광 사이트·앱","지금 상황을 바로 알 수 없었다 (예: 날씨, 혼잡, 출입 통제)","버스 도착 시간 안내","쓸 것 같다","[가상 응답]"],["46371.6947821412","20대","혼자","버스","버스 도착 시간을 알기 어려움, 갑작스러운 날씨 변화 (바람, 비, 안개), 버스 노선을 알기 어려움","일정은 그대로였다","인스타그램·유튜브 등 SNS","지금 상황을 바로 알 수 없었다 (예: 날씨, 혼잡, 출입 통제)","제주 이야기(전설, 역사) 안내","쓸 것 같다","[가상 응답]"],["46371.69479304398","20대","혼자","자전거·전동킥보드","갑작스러운 날씨 변화 (바람, 비, 안개), 음식값을 미리 알기 어려움, 화장실 위치를 찾기 어려움","일정을 일부 바꿨다","제주 공식 관광 사이트·앱, 인스타그램·유튜브 등 SNS, 지도 앱","지금 상황을 바로 알 수 없었다 (예: 날씨, 혼잡, 출입 통제)","버스 도착 시간 안내","쓰지 않을 것 같다","[가상 응답] 혼자 걷기 좋은 오름 코스 추천이 있으면 좋겠어요."],["46371.6948055324","20대","혼자","버스","버스 노선을 알기 어려움, 버스 도착 시간을 알기 어려움","일정을 일부 바꿨다","지도 앱, 제주 공식 관광 사이트·앱, 인스타그램·유튜브 등 SNS","여러 앱·사이트를 오가야 했다","제주 이야기(전설, 역사) 안내","쓸 것 같다","[가상 응답] 혼자 걷기 좋은 오름 코스 추천이 있으면 좋겠어요."],["46371.69481784722","10대","혼자","자전거·전동킥보드","버스 도착 시간을 알기 어려움, 버스 노선을 알기 어려움, 음식값을 미리 알기 어려움","일정을 일부 바꿨다","제주 공식 관광 사이트·앱","지금 상황을 바로 알 수 없었다 (예: 날씨, 혼잡, 출입 통제)","날씨에 맞춘 코스 추천","쓸 것 같다","[가상 응답]"],["46371.6948281713","20대","혼자","택시","불편했던 점이 없었다","","지도 앱, 제주 공식 관광 사이트·앱","광고가 너무 많았다","날씨에 맞춘 코스 추천","쓸 것 같다","[가상 응답]"],["46371.6948390162","30대","혼자","버스","버스 노선을 알기 어려움","일정을 일부 바꿨다","지도 앱, 제주 공식 관광 사이트·앱, 인스타그램·유튜브 등 SNS","여러 앱·사이트를 오가야 했다","버스 도착 시간 안내, 날씨에 맞춘 코스 추천","쓰지 않을 것 같다","[가상 응답] 버스가 언제 오는지 몰라 정류장에서 오래 기다렸어요."],["46371.69484916667","20대","혼자","택시","버스 노선을 알기 어려움, 외국어 안내 부족, 버스 도착 시간을 알기 어려움","일정을 일부 바꿨다","인스타그램·유튜브 등 SNS, 현지 사람, 숙소 직원에게 물어봄, 지도 앱","광고가 너무 많았다","제주 이야기(전설, 역사) 안내, 날씨에 맞춘 코스 추천","쓸 것 같다","[가상 응답] 外国人向けの案内がもっと欲しいです。"],["46371.69485979166","20대","해외 친구들과","버스","외국어 안내 부족, 입장료를 미리 알기 어려움","일정을 일부 바꿨다","따로 찾아보지 않았다","정보를 따로 찾아보지 않았다","제주 이야기(전설, 역사) 안내","잘 모르겠다","[가상 응답] 영어 안내가 있는 버스 앱이 있으면 좋겠어요."],["46371.69487028936","30대","친구·연인","택시","불편했던 점이 없었다","","지도 앱, 인스타그램·유튜브 등 SNS","여러 앱·사이트를 오가야 했다","제주 이야기(전설, 역사) 안내, 날씨에 맞춘 코스 추천","쓸 것 같다","[가상 응답] 영어 안내가 있는 버스 앱이 있으면 좋겠어요."],["46371.69488063657","40대","해외 친구들과","버스","외국어 안내 부족","계획한 곳을 아예 가지 못했다","지도 앱, 인스타그램·유튜브 등 SNS","정보가 오래되어 실제와 달랐다","날씨에 맞춘 코스 추천","쓸 것 같다","[가상 응답] Menu and bus signs in English would help a lot."],["46371.694891875","40대","친구·연인","버스","불편했던 점이 없었다","","인스타그램·유튜브 등 SNS, 지도 앱","광고가 너무 많았다","제주 이야기(전설, 역사) 안내","쓸 것 같다","[가상 응답] 영어 안내가 있는 버스 앱이 있으면 좋겠어요."],["46371.694904375","20대","혼자","투어 버스·여행사 차량","버스 도착 시간을 알기 어려움, 입장료를 미리 알기 어려움","일정을 일부 바꿨다","현지 사람, 숙소 직원에게 물어봄","정보가 오래되어 실제와 달랐다","제주 이야기(전설, 역사) 안내","쓸 것 같다","[가상 응답] Menu and bus signs in English would help a lot."],["46371.69491502315","40대","혼자","택시","입장료를 미리 알기 어려움, 식당·카페 영업시간을 알기 어려움","일정은 그대로였다","인스타그램·유튜브 등 SNS","정보가 오래되어 실제와 달랐다","날씨에 맞춘 코스 추천, 버스 도착 시간 안내","잘 모르겠다","[가상 응답] 영어 안내가 있는 버스 앱이 있으면 좋겠어요."],["46371.69492543981","50대","단체·회사","투어 버스·여행사 차량","관광지 혼잡도를 미리 알기 어려움","일정을 일부 바꿨다","포털 검색 (네이버, 구글 등), 여행 블로그·카페","여러 앱·사이트를 오가야 했다","근처 식당 대기 정보","쓰지 않을 것 같다","[가상 응답]"],["46371.694935312495","50대","단체·회사","렌터카","관광지 혼잡도를 미리 알기 어려움, 식당·카페 대기 시간","일정을 일부 바꿨다","포털 검색 (네이버, 구글 등)","지금 상황을 바로 알 수 없었다 (예: 날씨, 혼잡, 출입 통제)","주차장 빈자리 정보","쓸 것 같다","[가상 응답]"],["46371.6949460301","40대","단체·회사","렌터카","관광지 혼잡도를 미리 알기 어려움, 주차할 곳 찾기, 식당·카페 대기 시간","일정은 그대로였다","여행 블로그·카페, 포털 검색 (네이버, 구글 등)","여러 앱·사이트를 오가야 했다","근처 식당 대기 정보","쓸 것 같다","[가상 응답] 단체로 갈 식당 대기 정보가 필요했어요."],["46371.694956481486","50대","단체·회사","투어 버스·여행사 차량","식당·카페 대기 시간, 갑작스러운 날씨 변화 (바람, 비, 안개)","일정을 일부 바꿨다","포털 검색 (네이버, 구글 등), 여행 블로그·카페","지금 상황을 바로 알 수 없었다 (예: 날씨, 혼잡, 출입 통제)","관광지·오름 혼잡도 알림, 주차장 빈자리 정보","쓸 것 같다","[가상 응답] 단체로 갈 식당 대기 정보가 필요했어요."],["46371.6949678588","50대","단체·회사","투어 버스·여행사 차량","주차할 곳 찾기, 식당·카페 대기 시간, 관광지 혼잡도를 미리 알기 어려움","일정을 일부 바꿨다","여행 블로그·카페, 포털 검색 (네이버, 구글 등)","여러 앱·사이트를 오가야 했다","주차장 빈자리 정보","쓸 것 같다","[가상 응답]"]];
+
+/* ---------- 분석 글 (가상 응답 50개 기준) ---------- */
+const ANALYSIS = {
+  q1:['20대(32%)와 30대(26%)가 절반을 넘고, 40대까지 합치면 80%예요.',
+      '60대 이상(4%)과 10대(2%)는 아주 적어서, 이 나이대 의견은 따로 더 들어 봐야 해요.'],
+  q2:['친구·연인(28%)과 혼자(24%)가 가장 많고, 아이와 함께 온 가족도 20%예요.',
+      '혼자 여행과 아이 동반 가족은 필요한 정보가 달라서(버스·코스 vs 주차·편의시설), 앱에서 여행 유형을 고르게 하면 좋아요.'],
+  q3:['렌터카가 42%로 가장 많지만, 버스·택시·투어 버스 등 차 없이 다닌 사람도 58%예요.',
+      '렌터카 이용자를 위한 주차 정보와 대중교통 이용자를 위한 버스 정보를 함께 챙겨야 해요.'],
+  q4:['"식당·카페 대기 시간"과 "주차할 곳 찾기"가 각각 28%로 가장 큰 불편이고, 날씨 변화(20%)와 관광지 혼잡도(18%)가 뒤를 이어요.',
+      '위쪽 네 가지는 모두 "지금 상황을 미리 알 수 없다"는 문제라서, 실시간 정보가 앱의 핵심이 될 수 있어요.'],
+  q5:['불편을 겪은 44명 중 59%가 일정을 바꿨고, 9%는 계획한 곳을 아예 가지 못했어요.',
+      '불편이 실제 여행 계획까지 흔들고 있어서, 미리 알려 주는 기능의 가치가 커요.'],
+  q6:['지도 앱(46%)이 가장 많이 쓰이고, SNS(38%)·블로그(34%)·포털(32%)도 고르게 쓰여요.',
+      '여러 곳을 함께 보는 사람이 많아서, 흩어진 정보를 한곳에 모아 주는 것이 강점이 될 수 있어요.'],
+  q7:['"지금 상황을 바로 알 수 없었다"와 "여러 앱·사이트를 오가야 했다"가 각각 20%로 가장 많아요.',
+      '광고(18%)와 오래된 정보(16%)까지 합치면 74%가 정보 찾기에 아쉬움이 있었어요.'],
+  q8:['"날씨에 맞춘 코스 추천"이 44%로 2위(22%)보다 두 배 많아, 가장 먼저 만들 기능으로 보여요.',
+      '제주 이야기 안내와 식당 대기 정보(각 22%), 주차장 빈자리(18%)가 그다음이에요.'],
+  q9:['60%가 "쓸 것 같다"고 답했고, "쓰지 않을 것 같다"는 22%예요.',
+      '쓰지 않겠다는 사람이 왜 그런지(이미 쓰는 앱이 있는지 등) 다음 조사에서 물어보면 좋아요.'],
+  q10:['자유 의견 43개를 비슷한 내용끼리 묶으면 "식당·명소 대기와 혼잡"이 가장 많고, 날씨 대체 코스·외국어 안내·출입 통제 정보가 뒤를 이어요.',
+       '객관식 결과(대기·주차·날씨)와 같은 방향이라, 앞의 결과를 뒷받침해 줘요. 외국어 안내는 객관식(6%)보다 자유 의견에서 더 많이 나왔어요.']
+};
+
+/* ---------- 데이터 정리 ---------- */
+const HEAD = RAW[0];
+const ROWS = RAW.slice(1).filter(r => !/^\[테스트/.test(r[10] || ''));
+const N = ROWS.length;
+const OTHER_Q2 = ['혼자','친구·연인','가족 (아이 동반)','가족 (아이 없음)','단체·회사'];
+const COMMA_OPTIONS = ['현지 사람, 숙소 직원에게 물어봄'];   // 보기 이름 안에 쉼표가 있는 것
+
+function splitMulti(v){
+  if (!v) return [];
+  let s = v; const out = [];
+  COMMA_OPTIONS.forEach(o => { if (s.includes(o)) { out.push(o); s = s.replace(o, ''); } });
+  return out.concat(s.split(/,\s(?![^()]*\))/).map(x => x.trim()).filter(x => x && x !== ','));
+}
+function count(col, {multi=false, order=null, fold=null} = {}){
+  const m = new Map(); let answered = 0;
+  ROWS.forEach(r => {
+    const v = (r[col] || '').trim(); if (!v) return;
+    answered++;
+    (multi ? splitMulti(v) : [v]).forEach(x => {
+      const k = fold ? fold(x) : x;
+      m.set(k, (m.get(k) || 0) + 1);
+    });
+  });
+  let items = [...m].map(([label, n]) => ({label, n}));
+  if (order) items.sort((a, b) => order.indexOf(a.label) - order.indexOf(b.label));
+  else items.sort((a, b) => (a.label === '기타') - (b.label === '기타') || b.n - a.n);
+  return {items, answered};
+}
+const pct = (n, d) => Math.round(n / d * 100);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- 툴팁 ---------- */
+const tip = document.getElementById('tip');
+function bindTip(el, text){
+  el.tabIndex = 0;
+  el.setAttribute('aria-label', text);
+  const show = e => { tip.textContent = text; tip.style.opacity = 1; move(e); };
+  const move = e => {
+    const r = e.clientX !== undefined && e.type !== 'focus' ? {x:e.clientX, y:e.clientY} : (() => { const b = el.getBoundingClientRect(); return {x:b.left + b.width / 2, y:b.top}; })();
+    const w = tip.offsetWidth;
+    tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, r.x - w / 2)) + 'px';
+    tip.style.top = (r.y - tip.offsetHeight - 12) + 'px';
+  };
+  el.addEventListener('mouseenter', show); el.addEventListener('mousemove', move);
+  el.addEventListener('focus', show);
+  ['mouseleave','blur'].forEach(t => el.addEventListener(t, () => tip.style.opacity = 0));
+}
+
+/* ---------- 카드 틀 ---------- */
+function card(id, title, meta, body, tableItems, base){
+  const box = document.getElementById(id);
+  box.className = 'card';
+  box.innerHTML = `<h3>${esc(title)}</h3><p class="meta">${esc(meta)}</p>`;
+  box.appendChild(body);
+  const an = document.createElement('div'); an.className = 'analysis';
+  an.innerHTML = ANALYSIS[id].map(t => `<p>${esc(t)}</p>`).join('');
+  box.appendChild(an);
+  const d = document.createElement('details');
+  d.innerHTML = `<summary>표로 보기</summary><table><thead><tr><th>답변</th><th class="n">응답 수</th><th class="n">비율</th></tr></thead><tbody>${
+    tableItems.map(i => `<tr><td>${esc(i.label)}</td><td class="n">${i.n}</td><td class="n">${pct(i.n, base)}%</td></tr>`).join('')
+  }</tbody></table>`;
+  box.appendChild(d);
+}
+
+/* 가로 막대: 많이 나온 순서 */
+function hbars(items, base, unit = '명'){
+  const el = document.createElement('div'); el.className = 'hbars';
+  const max = Math.max(...items.map(i => i.n));
+  items.forEach((i, k) => {
+    const row = document.createElement('div'); row.className = 'hrow';
+    row.innerHTML = `<div class="lab">${k === 0 ? '<span class="rank">1위</span>' : ''}${esc(i.label)}</div>
+      <div class="track baseline"><div class="bar" style="width:${i.n / max * 100}%"></div></div>
+      <div class="val">${i.n}${unit} · ${pct(i.n, base)}%</div>`;
+    bindTip(row, `${i.label}: ${i.n}${unit} (${pct(i.n, base)}%)`);
+    el.appendChild(row);
+  });
+  return el;
+}
+
+/* 세로 막대: 순서가 있는 항목 */
+function cols(items, base){
+  const wrap = document.createElement('div');
+  const el = document.createElement('div'); el.className = 'cols';
+  const max = Math.max(...items.map(i => i.n));
+  [0.5, 1].forEach(f => { const g = document.createElement('div'); g.className = 'grid'; g.style.bottom = `calc(${f} * (100% - 22px))`; el.appendChild(g); });
+  items.forEach(i => {
+    const c = document.createElement('div'); c.className = 'col';
+    c.innerHTML = `<div class="top">${pct(i.n, base)}%</div><div class="bar" style="height:calc(${i.n / max} * (100% - 44px))"></div>`;
+    bindTip(c, `${i.label}: ${i.n}명 (${pct(i.n, base)}%)`);
+    el.appendChild(c);
+  });
+  const labs = document.createElement('div'); labs.className = 'collabs';
+  labs.innerHTML = items.map(i => `<span>${esc(i.label)}</span>`).join('');
+  wrap.append(el, labs);
+  return wrap;
+}
+
+/* 비율 막대: 전체가 어떻게 나뉘는지 */
+function seg(items, base, colors){
+  const wrap = document.createElement('div');
+  const el = document.createElement('div'); el.className = 'seg';
+  const lg = document.createElement('div'); lg.className = 'legend';
+  items.forEach((i, k) => {
+    const c = colors[k];
+    const b = document.createElement('div'); b.className = 'blk' + (c.dark ? ' dark-ink' : '');
+    b.style.flex = `${i.n} 0 0`; b.style.background = `var(${c.v})`;
+    const p = pct(i.n, base);
+    b.textContent = p >= 9 ? p + '%' : '';
+    bindTip(b, `${i.label}: ${i.n}명 (${p}%)`);
+    el.appendChild(b);
+    lg.insertAdjacentHTML('beforeend', `<span><i style="background:var(${c.v})"></i>${esc(i.label)} <em>${i.n}명 · ${p}%</em></span>`);
+  });
+  wrap.append(el, lg);
+  return wrap;
+}
+const CAT = [{v:'--series-1'},{v:'--series-2'},{v:'--series-3'},{v:'--series-4', dark:true},{v:'--series-5'},{v:'--series-6'}];
+const title = col => HEAD[col].replace(/\s*\((모두 고르기|최대 2개|선택)\)\s*$/, '');
+
+/* ---------- 문항별 그리기 ---------- */
+const AGE = ['10대','20대','30대','40대','50대','60대 이상'];
+let r;
+
+r = count(1, {order:AGE});
+card('q1', title(1), `응답 ${r.answered}명 · 하나 고르기`, cols(r.items, r.answered), r.items, r.answered);
+
+r = count(2, {fold: x => OTHER_Q2.includes(x) ? x : '기타'});
+{
+  const others = ROWS.map(x => x[2]).filter(x => x && !OTHER_Q2.includes(x));
+  const meta = `응답 ${r.answered}명 · 하나 고르기 · 기타: ${[...new Set(others)].join(', ')}`;
+  card('q2', title(2), meta, seg(r.items, r.answered, CAT), r.items, r.answered);
+}
+
+r = count(3);
+card('q3', title(3), `응답 ${r.answered}명 · 하나 고르기`, seg(r.items, r.answered, CAT), r.items, r.answered);
+
+r = count(4, {multi:true});
+card('q4', title(4), `응답 ${r.answered}명 · 여러 개 고르기 · 비율은 응답자 수 기준`, hbars(r.items, r.answered), r.items, r.answered);
+
+{
+  const ORDER5 = ['일정은 그대로였다','일정을 일부 바꿨다','계획한 곳을 아예 가지 못했다'];
+  r = count(5, {order:ORDER5});
+  card('q5', title(5), `응답 ${r.answered}명 · 4번에서 "없었다"를 고른 ${N - r.answered}명은 건너뜀`,
+       seg(r.items, r.answered, [{v:'--div-mid', dark:true},{v:'--div-neg-light', dark:true},{v:'--div-neg'}]), r.items, r.answered);
+}
+
+r = count(6, {multi:true});
+card('q6', title(6), `응답 ${r.answered}명 · 여러 개 고르기 · 비율은 응답자 수 기준`, hbars(r.items, r.answered), r.items, r.answered);
+
+r = count(7);
+card('q7', title(7), `응답 ${r.answered}명 · 하나 고르기`, hbars(r.items, r.answered), r.items, r.answered);
+
+r = count(8, {multi:true});
+card('q8', title(8), `응답 ${r.answered}명 · 최대 2개 고르기 · 비율은 응답자 수 기준`, hbars(r.items, r.answered), r.items, r.answered);
+
+{
+  const ORDER9 = ['쓸 것 같다','잘 모르겠다','쓰지 않을 것 같다','8번에서 "없다"를 골랐다'];
+  r = count(9, {order:ORDER9});
+  card('q9', title(9), `응답 ${r.answered}명 · 하나 고르기`,
+       seg(r.items, r.answered, [{v:'--div-pos'},{v:'--div-mid', dark:true},{v:'--div-neg'},{v:'--div-none'}]), r.items, r.answered);
+}
+
+/* 주관식: 비슷한 내용끼리 묶기 (위에서부터 먼저 맞는 묶음에 넣음) */
+const GROUPS = [
+  {name:'외국어 안내', re:/영어|English|外国|외국어/i},
+  {name:'아이 동반 편의시설 (화장실·수유실)', re:/화장실|수유실/},
+  {name:'주차 정보', re:/주차/},
+  {name:'출입 통제·휴무 정보', re:/통제|휴무/},
+  {name:'날씨에 맞춘 대체 코스', re:/비 오는|날씨/},
+  {name:'식당·명소 대기와 혼잡', re:/대기|웨이팅|혼잡/},
+  {name:'버스 도착 정보', re:/버스/},
+  {name:'혼자 걷기 좋은 코스', re:/혼자|걷기/}
+];
+{
+  const texts = ROWS.map(x => (x[10] || '').replace(/^\[가상 응답\]\s*/, '').trim()).filter(Boolean);
+  const bucket = new Map();
+  texts.forEach(t => {
+    const g = (GROUPS.find(g => g.re.test(t)) || {name:'기타'}).name;
+    if (!bucket.has(g)) bucket.set(g, new Map());
+    const m = bucket.get(g); m.set(t, (m.get(t) || 0) + 1);
+  });
+  const items = [...bucket].map(([label, m]) => ({label, n:[...m.values()].reduce((a, b) => a + b, 0), m}))
+    .sort((a, b) => b.n - a.n || (a.label === '기타') - (b.label === '기타'));
+  const body = document.createElement('div');
+  body.appendChild(hbars(items, texts.length, '개'));
+  const q = document.createElement('div'); q.className = 'quotes';
+  items.forEach(i => {
+    q.insertAdjacentHTML('beforeend', `<div class="qgroup"><div class="qh">${esc(i.label)} <em>${i.n}개</em></div><ul>${
+      [...i.m].sort((a, b) => b[1] - a[1]).map(([t, n]) => `<li>${esc(t)}${n > 1 ? ` <em>×${n}</em>` : ''}</li>`).join('')
+    }</ul></div>`);
+  });
+  body.appendChild(q);
+  const empty = N - texts.length;
+  card('q10', title(10), `내용이 있는 응답 ${texts.length}개 · 비어 있는 응답 ${empty}개 제외 · 비슷한 내용끼리 묶어 많은 순서로 정렬`, body, items, texts.length);
+}
+
+/* ---------- 요약 숫자 ---------- */
+{
+  const c5 = count(5), c8 = count(8, {multi:true}), c9 = count(9);
+  const changed = c5.items.filter(i => i.label !== '일정은 그대로였다').reduce((a, b) => a + b.n, 0);
+  const top8 = c8.items[0];
+  const use = (c9.items.find(i => i.label === '쓸 것 같다') || {n:0}).n;
+  const k = [
+    ['응답 수', `${N}명`, '가상 응답 · 테스트 1개 제외'],
+    ['불편 때문에 일정 변경', `${pct(changed, c5.answered)}%`, `불편을 겪은 ${c5.answered}명 중 ${changed}명`],
+    ['가장 원하는 기능', `${pct(top8.n, c8.answered)}%`, top8.label],
+    ['앱 사용 의향', `${pct(use, c9.answered)}%`, '"쓸 것 같다"']
+  ];
+  document.getElementById('kpis').innerHTML = k.map(([a, b, c]) => `<div class="kpi"><div class="k">${a}</div><div class="v">${b}</div><div class="s">${esc(c)}</div></div>`).join('');
+}
+
+/* 응답 기간 (엑셀 날짜 숫자 → 날짜) */
+{
+  const ts = ROWS.map(x => parseFloat(x[0])).filter(x => !isNaN(x)).sort((a, b) => a - b);
+  const toDate = s => new Date(Date.UTC(1899, 11, 30) + s * 86400000);
+  const f = d => `${d.getUTCFullYear()}.${d.getUTCMonth() + 1}.${d.getUTCDate()}`;
+  const a = toDate(ts[0]), b = toDate(ts[ts.length - 1]);
+  document.getElementById('sub').textContent = `구글 폼 응답 ${N}개 · 응답일 ${f(a) === f(b) ? f(a) : f(a) + ' ~ ' + f(b)} · 문항 10개`;
+}
+</script>
+</body>
+</html>
