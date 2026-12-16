@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFBF5">
+<title>지금제주 · 삼춘의 귀띔</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+ --gyul:#FF8A1F;--gyul-d:#E8700A;--gyul-l:#FFF1E2;
+ --sea:#2F86C8;--sea-d:#1F6AA5;--sea-l:#E6F2FB;
+ --basalt:#33383D;--basalt-2:#6B737A;--basalt-3:#A9B0B6;
+ --cream:#FFFBF5;--line:#EEE7DD;--paper:#F6F3EE;
+ --ok:#1F9D55;--ok-l:#E4F6EC;--mid:#A87500;--mid-dot:#D99A00;--mid-l:#FFF5D6;--busy:#E0531A;--busy-l:#FDE9E0;
+ --fs:1;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#E9E2D8;color:var(--basalt);font:calc(15px*var(--fs))/1.5 'Pretendard',system-ui,'Malgun Gothic',sans-serif;display:flex;justify-content:center;align-items:center}
+button{font:inherit;color:inherit}
+/* 휴대폰 틀: 넓은 화면에서는 폰 모양, 휴대폰에서는 꽉 차게 */
+.device{width:390px;height:min(844px,100vh - 32px);background:var(--cream);border-radius:44px;box-shadow:0 0 0 11px #1E2226,0 40px 70px -30px rgba(0,0,0,.6);overflow:hidden;position:relative;display:flex;flex-direction:column}
+@media (max-width:500px){body{display:block;background:var(--cream)}.device{width:100%;height:100vh;height:100dvh;border-radius:0;box-shadow:none}}
+.sbar{display:flex;justify-content:space-between;padding:12px 26px 4px;font-size:12px;font-weight:800;flex:none}
+@media (max-width:500px){.sbar{display:none}}
+#view{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:none}
+#view::-webkit-scrollbar{display:none}
+.screen{padding:8px 18px 22px;display:flex;flex-direction:column;gap:12px;min-height:100%;animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.screen.back{animation-name:inb}@keyframes inb{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+
+/* 탭 */
+.tabbar{display:none;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:8px 4px calc(10px + env(safe-area-inset-bottom));flex:none}
+.tabbar.on{display:flex}
+.tabbar button{border:0;background:none;display:grid;justify-items:center;gap:1px;font-size:11px;font-weight:700;color:var(--basalt-3);cursor:pointer;padding:2px 8px;min-width:64px}
+.tabbar button i{font-style:normal;font-size:21px;filter:grayscale(1);opacity:.55}
+.tabbar button.on{color:var(--gyul-d)}.tabbar button.on i{filter:none;opacity:1}
+
+/* 공통 부품 */
+.nav{display:flex;align-items:center;gap:10px;min-height:40px}
+.nav h1{margin:0;font-size:calc(20px*var(--fs));letter-spacing:-.03em}
+.nav .r{margin-left:auto;font-size:12px;color:var(--basalt-2);font-weight:600;text-align:right}
+.ic{width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:16px;cursor:pointer;flex:none}
+.btn{border:0;border-radius:16px;min-height:52px;padding:0 18px;cursor:pointer;font-weight:800;font-size:calc(16px*var(--fs));display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--gyul);color:#fff;box-shadow:0 10px 18px -10px rgba(232,112,10,.8)}
+.btn.sec{background:var(--sea-l);color:var(--sea-d)}
+.btn.line{background:#fff;border:1.5px solid var(--line)}
+.btn.ghost{background:none;color:var(--basalt-2);min-height:44px;font-weight:700}
+.btn.sm{min-height:38px;font-size:13.5px;border-radius:12px;padding:0 12px}
+.btn.full{width:100%}
+button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;font-size:13.5px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--basalt);border-color:var(--basalt);color:#fff}
+.seg{display:flex;background:#EDE8E1;border-radius:14px;padding:4px}
+.seg button{flex:1;border:0;background:none;font-size:13.5px;font-weight:800;padding:8px 0;border-radius:10px;color:var(--basalt-2);cursor:pointer}
+.seg button.on{background:#fff;color:var(--basalt);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.cd{background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px 14px;display:flex;flex-direction:column;gap:4px;text-align:left;width:100%}
+button.cd{cursor:pointer}
+button.cd:active{transform:scale(.99)}
+.cd .top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:var(--basalt-2);font-weight:700}
+.cd .name{font-weight:800;font-size:calc(16px*var(--fs))}
+.num{font-size:calc(28px*var(--fs));font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.num small{font-size:14px;font-weight:700;color:var(--basalt-2);margin-left:3px}
+.when{font-size:11.5px;color:var(--basalt-3)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bd{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.bd::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.bd.ok{color:var(--ok);background:var(--ok-l)}.bd.mid{color:var(--mid);background:var(--mid-l)}.bd.busy{color:var(--busy);background:var(--busy-l)}.bd.stop{color:#fff;background:var(--basalt)}
+.sam{display:flex;gap:9px;align-items:flex-start;background:var(--gyul-l);border-radius:14px;padding:10px 12px;font-size:calc(14px*var(--fs));line-height:1.45}
+.sam svg{flex:none;width:28px;height:28px}
+.tag{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;background:var(--sea-l);color:var(--sea-d);white-space:nowrap}
+.note{font-size:11.5px;color:var(--basalt-3);text-align:center}
+.h2{font-size:13px;font-weight:800;color:var(--basalt-2);margin:4px 0 -4px;letter-spacing:.02em}
+.wx{background:linear-gradient(135deg,var(--sea),#5BB0E8);color:#fff;border-radius:18px;padding:13px 15px}
+.wx .t{font-size:12px;opacity:.9}.wx .n{font-size:28px;font-weight:900}.wx .s{font-size:13px}
+
+/* 첫 인사 */
+.wel{justify-content:center;align-items:center;text-align:center;background:radial-gradient(70% 40% at 50% 26%,#FFE3C4,transparent 70%)}
+.wel .big{width:170px;height:170px;animation:wave 2.4s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg) translateY(-3px)}}
+.wel h1{margin:0;font-size:32px;letter-spacing:-.03em}
+.wel p{margin:0;color:var(--basalt-2)}
+.val{display:grid;gap:8px;width:100%;margin:8px 0}
+.val div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;text-align:left;font-weight:700;display:flex;gap:10px;align-items:center}
+.val div i{font-style:normal;font-size:22px}
+.dots{display:flex;gap:5px;justify-content:center}.dots i{width:7px;height:7px;border-radius:50%;background:#E0D8CC}.dots i.on{width:18px;border-radius:5px;background:var(--gyul)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick button{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:14px 10px;font-weight:800;cursor:pointer;display:grid;gap:2px;justify-items:center}
+.pick button i{font-style:normal;font-size:26px}
+.pick button.on{border-color:var(--gyul);background:var(--gyul-l);color:var(--gyul-d)}
+
+/* 코스 타임라인 */
+.tl .st{display:grid;grid-template-columns:46px 16px 1fr;gap:6px}
+.tl .tm{font-size:12px;font-weight:800;color:var(--basalt-2);padding-top:15px}
+.tl .ln{position:relative}
+.tl .ln::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:#E6DED2}
+.tl .st:first-child .ln::before{top:18px}.tl .st:last-child .ln::before{bottom:calc(100% - 18px)}
+.tl .ln i{position:absolute;left:1px;top:16px;width:14px;height:14px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
+.tl .cd{margin:5px 0}
+.tl .new{animation:pop 1.2s ease}
+@keyframes pop{0%{box-shadow:0 0 0 4px var(--gyul)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* 오름 */
+.thumb{border-radius:14px;flex:none;position:relative;overflow:hidden}
+.thumb svg{width:100%;height:100%;display:block}
+.hero{height:210px;margin:-8px -18px 0;position:relative;flex:none}
+.hero svg{width:100%;height:100%;display:block}
+.hero .bar{position:absolute;left:14px;right:14px;top:10px;display:flex;justify-content:space-between}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.facts div{background:var(--paper);border-radius:14px;padding:10px 6px;text-align:center}
+.facts b{display:block;font-size:calc(19px*var(--fs));font-weight:900;letter-spacing:-.02em}
+.facts small{font-size:11px;color:var(--basalt-2);font-weight:700}
+.info{background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 14px;font-size:calc(13.5px*var(--fs))}
+.info div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #F2ECE3}
+.info div:last-child{border-bottom:0}
+.info span{color:var(--basalt-2);flex:none}
+.info b{font-weight:700;text-align:right}
+.story{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:calc(14px*var(--fs))}
+.story em{font-style:normal;font-size:12px;font-weight:800;color:var(--sea-d)}
+.story p{margin:3px 0 0}
+.warn{background:var(--mid-l);border:1px solid #F1DD9E;border-radius:16px;padding:11px 14px;font-size:calc(13.5px*var(--fs))}
+.warn b{display:block;font-size:12px;color:var(--mid)}
+.act{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.heart.on{color:var(--busy)}
+
+/* 시트·토스트 */
+.dim{position:absolute;inset:0;background:rgba(30,34,38,.4);display:none;align-items:flex-end;z-index:20}
+.dim.on{display:flex;animation:fd .2s}
+@keyframes fd{from{opacity:0}}
+.sheet{background:var(--cream);width:100%;border-radius:26px 26px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px)}}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:#DDD4C7;margin:0 auto 4px}
+.sheet h3{margin:0;font-size:19px}
+.slot{display:flex;flex-direction:column;gap:7px}
+.slot button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;text-align:left;font-weight:700;cursor:pointer;display:flex;gap:10px;align-items:center}
+.slot button.on{border-color:var(--gyul);background:var(--gyul-l)}
+.slot button small{color:var(--basalt-2);font-weight:600;margin-left:auto}
+.toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:var(--basalt);color:#fff;padding:11px 16px;border-radius:14px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:30;width:max-content;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toggle{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;width:100%;text-align:left}
+.toggle .sw{margin-left:auto;width:46px;height:28px;border-radius:14px;background:#DDD6CC;position:relative;flex:none;transition:.2s}
+.toggle .sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle[aria-checked=true] .sw{background:var(--ok)}
+.toggle[aria-checked=true] .sw::after{left:21px}
+.toggle b{display:block}.toggle small{color:var(--basalt-2);font-size:12px}
+.map{height:210px;border-radius:18px;overflow:hidden;border:1px solid var(--line);flex:none}
+.map svg{width:100%;height:100%;display:block}
+.empty{text-align:center;color:var(--basalt-2);padding:24px 10px}
+.empty svg{width:90px;height:90px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <radialGradient id="gy" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFC27A"/><stop offset=".6" stop-color="#FF8A1F"/><stop offset="1" stop-color="#E06A00"/></radialGradient>
+  <radialGradient id="fc" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFE9D6"/><stop offset="1" stop-color="#F3C9A4"/></radialGradient>
+  <symbol id="samchun" viewBox="0 0 120 120">
+   <ellipse cx="60" cy="112" rx="30" ry="5" fill="#000" opacity=".08"/>
+   <path d="M24 108 Q26 82 60 80 Q94 82 96 108Z" fill="#2F86C8"/><path d="M50 82 L60 96 L70 82Z" fill="#fff"/>
+   <circle cx="60" cy="62" r="27" fill="url(#fc)"/>
+   <ellipse cx="45" cy="70" rx="6" ry="4" fill="#FF9A8A" opacity=".55"/><ellipse cx="75" cy="70" rx="6" ry="4" fill="#FF9A8A" opacity=".55"/>
+   <path d="M47 62 q4 -4 8 0" stroke="#33383D" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M65 62 q4 -4 8 0" stroke="#33383D" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <path d="M51 73 q9 8 18 0" stroke="#33383D" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <path d="M30 50 Q30 18 60 18 Q90 18 90 50 Q60 42 30 50Z" fill="url(#gy)"/>
+   <ellipse cx="60" cy="49" rx="33" ry="7" fill="#E8700A"/>
+   <circle cx="44" cy="30" r="2" fill="#FFD3A0"/><circle cx="70" cy="26" r="1.6" fill="#FFD3A0"/><circle cx="78" cy="36" r="1.6" fill="#FFD3A0"/>
+   <path d="M60 18 q-2 -8 4 -12" stroke="#5B8A2E" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <path d="M63 9 q12 -6 18 4 q-10 6 -18 -4Z" fill="#6FB03C"/>
+  </symbol>
+ </defs>
+</svg>
+
+<div class="device">
+ <div class="sbar" aria-hidden="true"><span id="clock">9:41</span><span>●●● 🔋</span></div>
+ <main id="view" aria-live="polite"></main>
+ <nav class="tabbar" id="tabbar" aria-label="아래 탭">
+  <button data-tab="home"><i>☀️</i>오늘</button>
+  <button data-tab="near"><i>🗺️</i>주변</button>
+  <button data-tab="picks"><i>🧑‍🌾</i>현지인 추천</button>
+  <button data-tab="me"><i>👤</i>내 여행</button>
+ </nav>
+ <div class="dim" id="dim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+ <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+/* ===== 데이터 =====
+   오름 정보: ../oreums.json (이름·위치·높이·걷는 시간·계절·이야기·주의)
+   식당·주차·날씨·혼잡 상태는 실제 데이터가 아니라 화면을 보여 주기 위한 예시예요. */
+const SAM = '<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#samchun"/></svg>';
+const EX = {
+ weather:{area:'애월', temp:9, wind:9, icon:'⛅', mins:2},
+ food:[
+  {id:'f1',name:'△△국수',kind:'국수',dist:'400m',team:0,min:0,st:'ok',ago:2,local:true},
+  {id:'f2',name:'바당 해물라면',kind:'해물',dist:'900m',team:4,min:10,st:'mid',ago:4},
+  {id:'f3',name:'○○ 고기국수',kind:'국수',dist:'1.2km',team:12,min:30,st:'busy',ago:3,mine:true},
+  {id:'f4',name:'돌담 흑돼지',kind:'흑돼지',dist:'1.5km',team:1,min:5,st:'ok',ago:6}
+ ],
+ park:[
+  {name:'곽지 공영주차장',left:8,walk:3,st:'ok',ago:1,free:true},
+  {name:'곽지 2주차장',left:23,walk:7,st:'ok',ago:2,free:true},
+  {name:'해변 앞 주차장',left:0,walk:1,st:'busy',ago:1},
+  {name:'카페거리 주차장',left:3,walk:5,st:'mid',ago:4}
+ ],
+ // 오름별 '지금 상태' 예시 (실제 아님)
+ oreumNow:{'seongsan-ilchulbong':{st:'busy',park:4,crowd:'붐빔'},'saebyeol-oreum':{st:'ok',park:31,crowd:'여유'},'darangshi-oreum':{st:'mid',park:12,crowd:'보통'},'yongnuni-oreum':{st:'stop',park:0,crowd:'확인 필요'},'ttarabi-oreum':{st:'ok',park:18,crowd:'여유'}}
+};
+const STL={ok:'여유',mid:'보통',busy:'붐빔',stop:'통제 확인'};
+let OREUMS=[], DATA_NOTE='';
+
+/* ===== 상태 (이 기기에 저장) ===== */
+const store = {
+ get(){try{return JSON.parse(localStorage.getItem('jigeumjeju')||'{}')}catch(e){return {}}},
+ set(v){localStorage.setItem('jigeumjeju',JSON.stringify(v))}
+};
+const S = Object.assign({started:false, who:'friends', ride:'car', saved:[], alerts:{}, big:false, voice:false, lang:'ko',
+ course:[
+  {t:'09:30',kind:'oreum',id:'saebyeol-oreum'},
+  {t:'12:00',kind:'food',id:'f3'},
+  {t:'14:00',kind:'place',icon:'🖼️',name:'바람 미술관',sub:'실내 · 바람 피하기',st:'ok'},
+  {t:'16:00',kind:'place',icon:'☕',name:'돌담 골목 끝 작은 카페',sub:'실내 · 동네 사람 추천',st:'ok'}
+ ]}, store.get());
+const save=()=>store.set(S);
+
+/* ===== 화면 이동 ===== */
+const view=document.getElementById('view'), tabbar=document.getElementById('tabbar');
+let stack=[];
+function go(name,arg,opt={}){
+ if(opt.tab){stack=[{name,arg}]} else if(opt.replace){stack[stack.length-1]={name,arg}} else stack.push({name,arg});
+ history.pushState({d:stack.length},'');
+ render(false);
+}
+function back(){ if(stack.length>1){stack.pop();render(true)} }
+window.addEventListener('popstate',()=>{ if(stack.length>1){stack.pop();render(true)} });
+function render(isBack){
+ const cur=stack[stack.length-1], fn=SCREENS[cur.name];
+ view.innerHTML='<section class="screen'+(isBack?' back':'')+(cur.name==='welcome'?' wel':'')+'">'+fn(cur.arg)+'</section>';
+ view.scrollTop=0;
+ const tab=TABOF[cur.name];
+ tabbar.classList.toggle('on',!!tab);
+ tabbar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ const after=AFTER[cur.name]; if(after) after(cur.arg);
+}
+const TABOF={home:'home',course:'home',near:'near',picks:'picks',me:'me',oreum:'picks',food:'near',alt:'near'};
+tabbar.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab,null,{tab:true})});
+
+/* 한 곳에서 모든 클릭 처리: data-go="화면:값" */
+view.addEventListener('click',e=>{
+ const el=e.target.closest('[data-go],[data-do]'); if(!el) return;
+ if(el.dataset.go){const [n,a]=el.dataset.go.split(':'),p=el.dataset.push;go(n,a,{replace:p==='0',tab:['home','near','picks','me'].includes(n)&&!p})}
+ else ACTIONS[el.dataset.do](el.dataset.v,el);
+});
+
+/* ===== 작은 도우미 ===== */
+const $=s=>document.querySelector(s);
+const bd=st=>`<span class="bd ${st}">${STL[st]}</span>`;
+const sam=t=>`<div class="sam">${SAM}<span>${t}</span></div>`;
+const backBtn='<button class="ic" data-do="back" aria-label="뒤로">←</button>';
+const O=id=>OREUMS.find(o=>o.id===id);
+const F=id=>EX.food.find(f=>f.id===id);
+const nowOf=id=>EX.oreumNow[id]||{st:'mid',park:'-',crowd:'보통'};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>el.classList.remove('on'),2000)}
+function sheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#dim').classList.add('on')}
+function closeSheet(){$('#dim').classList.remove('on')}
+$('#dim').addEventListener('click',e=>{if(e.target.id==='dim')closeSheet();const el=e.target.closest('[data-do]');if(el&&$('#sheet').contains(el))ACTIONS[el.dataset.do](el.dataset.v,el)});
+function hue(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;return h}
+/* 오름 그림: 데이터의 높이로 능선 모양을 그려요 */
+function oreumArt(o,w=300,h=160){
+ const rel=o.height.relativeM||o.height.elevationM, k=Math.min(1,rel/230), top=h*(.62-.38*k);
+ const autumn=o.seasons.some(s=>s.season==='가을'), sea=o.id==='seongsan-ilchulbong';
+ const g1=autumn?'#C9B27A':'#8DBF6A', g2=autumn?'#A88F55':'#5E9A4A';
+ return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="sk${o.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD2F2"/><stop offset="1" stop-color="#FFF1DE"/></linearGradient>
+  <linearGradient id="hl${o.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g1}"/><stop offset="1" stop-color="${g2}"/></linearGradient></defs>
+  <rect width="${w}" height="${h}" fill="url(#sk${o.id})"/>
+  <circle cx="${w*.8}" cy="${h*.22}" r="${h*.09}" fill="#FFD27A" opacity=".9"/>
+  <path d="M0 ${h*.78} Q${w*.18} ${h*.62} ${w*.34} ${h*.74} T${w} ${h*.7} V${h} H0Z" fill="#B7CFA0" opacity=".7"/>
+  ${sea?`<rect y="${h*.8}" width="${w}" height="${h*.2}" fill="#5BB0E8"/>`:''}
+  <path d="M${w*.12} ${h*.86} C${w*.3} ${h*.86} ${w*.33} ${top} ${w*.5} ${top} C${w*.67} ${top} ${w*.7} ${h*.86} ${w*.88} ${h*.86}Z" fill="url(#hl${o.id})"/>
+  <ellipse cx="${w*.5}" cy="${top+3}" rx="${w*.08}" ry="3" fill="#000" opacity=".12"/>
+  ${autumn?Array.from({length:14},(_,i)=>`<path d="M${w*(.2+i*.045)} ${h*.86} q2 -${8+i%3*3} 5 -${12+i%4*2}" stroke="#F3E6C4" stroke-width="1.6" fill="none" opacity=".85"/>`).join(''):''}
+  ${sea?'':`<rect y="${h*.86}" width="${w}" height="${h*.14}" fill="#7FA866"/>`}
+ </svg>`;
+}
+const seasonTxt=o=>o.seasons.map(s=>s.season).join(' · ');
+
+/* ===== 화면들 ===== */
+const SCREENS={
+/* 0-1 첫 인사 */
+welcome:()=>`
+ <svg class="big" viewBox="0 0 120 120" role="img" aria-label="귤 모자를 쓴 삼춘"><use href="#samchun"/></svg>
+ <h1>혼저 옵서예!</h1>
+ <p>줄 서고 헤매는 시간,<br>삼춘이 먼저 귀띔해 드릴게요.</p>
+ <div class="val"><div><i>🍽️</i>식당 줄을 가기 전에 알려 드려요</div><div><i>🅿️</i>주차 빈자리를 미리 찾아 드려요</div><div><i>🌄</i>동네 사람이 아끼는 오름을 골라 드려요</div></div>
+ <div class="dots"><i class="on"></i><i></i><i></i></div>
+ <button class="btn pri full" data-go="type">삼춘이랑 시작하기</button>
+ <p class="note">"혼저 옵서예"는 제주말로 "어서 오세요"예요.</p>`,
+
+/* 0-2 여행 유형 */
+type:()=>`
+ <div class="nav">${backBtn}<span class="r">1 / 2</span></div>
+ ${sam('렌터카면 주차부터, 버스면 시간표부터 챙겨 드릴게요.')}
+ <h2 style="margin:6px 0 0;font-size:24px;letter-spacing:-.03em">누구랑, 뭘 타고 다니세요?</h2>
+ <div class="h2">누구랑</div>
+ <div class="pick" data-group="who">${[['friends','👫','친구·연인'],['family','👨‍👩‍👧','가족'],['solo','🙋','혼자'],['parents','👵','부모님']].map(([v,i,t])=>`<button data-do="pick" data-v="who:${v}" class="${S.who===v?'on':''}"><i>${i}</i>${t}</button>`).join('')}</div>
+ <div class="h2">뭘 타고</div>
+ <div class="pick" data-group="ride">${[['car','🚗','렌터카'],['bus','🚌','버스'],['taxi','🚕','택시'],['walk','🚶','걸어서']].map(([v,i,t])=>`<button data-do="pick" data-v="ride:${v}" class="${S.ride===v?'on':''}"><i>${i}</i>${t}</button>`).join('')}</div>
+ <span class="sp"></span>
+ <button class="btn pri full" data-go="loc">이렇게 다닐게요</button>
+ <button class="btn ghost" data-go="loc">나중에 고를게요</button>`,
+
+/* 0-3 위치 허락 */
+loc:()=>`
+ <div class="nav">${backBtn}<span class="r">2 / 2</span></div>
+ <div style="display:grid;place-items:center;margin-top:20px"><div style="width:150px;height:150px;border-radius:50%;background:var(--sea-l);display:grid;place-items:center;font-size:64px">📍</div></div>
+ <h2 style="margin:10px 0 0;font-size:24px;letter-spacing:-.03em;text-align:center">지금 계신 곳을 알려 주세요</h2>
+ ${sam('근처 줄과 주차 자리를 보려고만 써요. 안 알려 주셔도 앱은 쓸 수 있어요.')}
+ <span class="sp"></span>
+ <button class="btn pri full" data-do="start" data-v="yes">위치 알려 주기</button>
+ <button class="btn ghost" data-do="start" data-v="no">지금은 안 할게요</button>
+ <p class="note">시안이라 실제 위치는 쓰지 않아요. 애월 근처로 보여 드려요.</p>`,
+
+/* 1-1 오늘 홈 */
+home:()=>{
+ const w=EX.weather, pick=todayPick(), food=EX.food.filter(f=>f.mine)[0]||EX.food[0], park=EX.park[0];
+ return `
+ <div class="row" style="gap:12px"><svg viewBox="0 0 120 120" width="48" height="48" aria-hidden="true"><use href="#samchun"/></svg><div><b style="font-size:calc(18px*var(--fs))">좋은 아침이에요</b><div style="font-size:13px;color:var(--basalt-2)">${S.ride==='bus'?'버스 시간부터 챙길게요.':'오늘은 오후에 바람이 세요.'}</div></div></div>
+ <div class="wx"><div class="t">지금 ${w.area} · ${w.mins}분 전 확인 · 예시</div><div class="row"><div class="n">${w.icon} ${w.temp}°</div><span class="sp"></span><b style="font-size:13px">바람 ${w.wind}m/s</b></div><div class="s">바람 강함 → 오름은 오전에, 오후엔 실내로</div></div>
+ <button class="cd" data-go="course" data-push="1"><div class="top"><span>☀️ 오늘 코스 · ${S.course.length}곳</span><span style="color:var(--sea-d)">보기 →</span></div><div style="font-weight:700;font-size:14px">${S.course.map(c=>itemName(c)).join(' → ')}</div></button>
+ <div class="two">
+  <button class="cd" data-go="near"><div class="top"><span>🍽️ ${food.name}</span></div><div class="num">${food.team}팀<small>${food.min}분</small></div>${bd(food.st)}</button>
+  <button class="cd" data-go="near:park"><div class="top"><span>🅿️ 주차</span></div><div class="num">${park.left}칸<small>${park.walk}분</small></div>${bd(park.st)}</button>
+ </div>
+ ${pick?`<div class="h2">🧑‍🌾 오늘 같은 날 가 볼 오름</div>
+ <button class="cd" data-go="oreum:${pick.id}" data-push="1" style="flex-direction:row;gap:12px;align-items:center"><div class="thumb" style="width:72px;height:72px">${oreumArt(pick,72,72)}</div><div style="flex:1;display:grid;gap:2px"><div class="top"><span>${pick.location.area}</span>${bd(nowOf(pick.id).st)}</div><div class="name">${pick.name}</div><div class="when">왕복 약 ${pick.walk.roundTripMin}분 · ${seasonTxt(pick)}</div></div></button>`:''}
+ ${sam('오후에 바람이 세져요. 오름은 오전에 먼저 올라요.')}
+ <button class="btn pri full" data-go="course" data-push="1">이 길로 출발할게요</button>
+ ${DATA_NOTE}`},
+
+/* 1-2 날씨 맞춤 코스 (+1-3 조건) */
+course:(arg)=>`
+ <div class="nav">${backBtn}<h1>오늘은 이 순서가 좋아요</h1></div>
+ <div class="wx" style="padding:10px 13px"><div class="s"><b>🌬️ 오후 2시부터 바람 강함 (예시)</b><br>오름은 오전에, 오후엔 실내로 짰어요</div></div>
+ <div class="chips">${[['car','🚗 렌터카'],['bus','🚌 버스'],['family','👶 아이와'],['slow','🚶 천천히']].map(([v,t])=>`<button class="chip ${(S.ride===v||S.who===v||(v==='slow'&&S.slow))?'on':''}" data-do="cond" data-v="${v}">${t}</button>`).join('')}</div>
+ <div class="tl">${S.course.map((c,i)=>`<div class="st"><span class="tm">${c.t}</span><span class="ln"><i style="background:var(--${itemSt(c)==='mid'?'mid-dot':itemSt(c)==='stop'?'basalt':itemSt(c)})"></i></span>${itemCard(c,i,arg)}</div>`).join('')}</div>
+ ${sam(courseTip())}
+ <button class="btn pri full" data-do="depart">첫 장소로 출발</button>
+ <button class="btn line full" data-go="picks">＋ 동네 사람 추천 오름 넣기</button>`,
+
+/* 2-1~2-4 주변 */
+near:(arg)=>{
+ const tab=arg||'food';
+ const seg=`<div class="seg">${[['food','🍽️ 식당 대기'],['park','🅿️ 주차'],['crowd','🚦 오름 상황']].map(([v,t])=>`<button class="${tab===v?'on':''}" data-go="near:${v}" data-push="0">${t}</button>`).join('')}</div>`;
+ let body='';
+ if(tab==='food'){
+  const list=[...EX.food].sort((a,b)=>a.min-b.min);
+  body=sam('○○ 고기국수는 지금 12팀이에요. 5분 거리 △△국수는 바로 앉아요.')+list.map(f=>`<button class="cd" data-go="food:${f.id}" data-push="1" ${f.mine?'style="border-color:#F6C9B4"':''}><div class="top"><span>${f.kind} · ${f.dist}${f.mine?' · 가려던 곳':''}</span>${bd(f.st)}</div><div class="row"><div class="name">${f.name}</div><span class="sp"></span><div class="num" style="font-size:24px">${f.team}팀<small>${f.min?f.min+'분':'바로'}</small></div></div><div class="when">${f.ago}분 전 확인${f.local?' · 🧑‍🌾 동네 사람 추천':''}</div></button>`).join('');
+ } else if(tab==='park'){
+  body=`<div class="map" role="img" aria-label="주차장 지도 예시"><svg viewBox="0 0 354 210"><rect width="354" height="210" fill="#E9F1E4"/><path d="M0 160 Q100 125 190 148 T354 125 V210 H0Z" fill="#BFE0F2"/><path d="M26 0 Q76 76 50 210" stroke="#fff" stroke-width="11" fill="none"/><path d="M0 74 H354" stroke="#fff" stroke-width="9"/><path d="M236 0 V146" stroke="#fff" stroke-width="7"/>
+   <circle cx="176" cy="114" r="10" fill="#2F86C8" stroke="#fff" stroke-width="3"/><text x="176" y="100" text-anchor="middle" font-size="12" font-weight="800" fill="#1F6AA5">곽지 해변</text>
+   ${[[96,40,'#E0531A','0칸'],[196,82,'#1F9D55','8칸'],[262,30,'#1F9D55','23칸'],[44,100,'#D99A00','3칸']].map(([x,y,c,t])=>`<rect x="${x}" y="${y}" width="48" height="26" rx="9" fill="${c}"/><text x="${x+24}" y="${y+18}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${t}</text>`).join('')}</svg></div>`
+  +sam('바로 앞은 꽉 찼어요. 한 블록 옆에 8칸 남았어요.')
+  +EX.park.map(p=>`<div class="cd"><div class="top"><span>🅿️ ${p.free?'공영 · 무료 · ':''}걸어서 ${p.walk}분</span>${bd(p.st)}</div><div class="row"><div class="name">${p.name}</div><span class="sp"></span><div class="num" style="font-size:24px">${p.left}칸</div></div><div class="when">${p.ago}분 전 확인</div></div>`).join('')
+  +`<div class="row" style="gap:8px"><button class="btn pri" style="flex:1" data-do="navi" data-v="곽지 공영주차장">여기로 길 안내</button><button class="btn sec" data-do="toggleVoice">🔊 ${S.voice?'음성 켬':'운전 중 음성'}</button></div>`;
+ } else {
+  const open=OREUMS.filter(o=>nowOf(o.id).st!=='stop');
+  body=sam(`용눈이오름은 오르기 전에 출입을 꼭 확인해요. ${open[0]?open.find(o=>nowOf(o.id).st==='ok')?.name+'은 지금 여유 있어요.':''}`)
+  +OREUMS.map(o=>{const n=nowOf(o.id);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>${o.location.area}</span>${bd(n.st)}</div><div class="row"><div class="name">${o.name}</div><span class="sp"></span><div class="num" style="font-size:22px">${n.park}<small>주차 칸</small></div></div><div class="when">${o.notice?'⚠️ '+o.notice.split('.')[0]+'.':'왕복 약 '+o.walk.roundTripMin+'분'}</div></button>`}).join('');
+ }
+ return `<div class="nav"><h1>주변</h1><span class="r">애월 근처 · 예시 상황</span></div>${seg}${body}`},
+
+/* 5-1 식당 상세 */
+food:(id)=>{const f=F(id);return `
+ <div class="nav">${backBtn}<h1>${f.name}</h1></div>
+ <div class="cd" style="gap:8px"><div class="top"><span>지금 상태 · ${f.ago}분 전 확인</span>${bd(f.st)}</div>
+  <div class="facts"><div><b>${f.team}팀</b><small>대기</small></div><div><b>${f.min?'약 '+f.min+'분':'바로'}</b><small>기다리는 시간</small></div><div><b>${f.st==='busy'?3:9}칸</b><small>주차 빈자리</small></div></div></div>
+ ${sam(f.st==='busy'?'오늘은 문 여는 날이에요. 3시 이후가 덜 붐벼요.':'지금 가시면 바로 앉을 수 있어요.')}
+ <div class="info"><div><span>운영 시간</span><b>09:00 – 20:00</b></div><div><span>쉬는 날</span><b>매주 수요일</b></div><div><span>거리</span><b>${f.dist}</b></div><div><span>마지막 확인</span><b>예시 정보</b></div></div>
+ <div class="act"><button class="btn pri sm" data-do="navi" data-v="${f.name}">🧭 길 찾기</button><button class="btn sec sm" data-go="alt:${f.id}" data-push="1">대신 갈 곳</button><button class="btn line sm" data-do="addFood" data-v="${f.id}">＋ 코스</button></div>`},
+
+/* 5-2 대신 갈 곳 */
+alt:(id)=>{const f=F(id), alts=EX.food.filter(x=>x.id!==id&&x.min<f.min).sort((a,b)=>a.min-b.min);return `
+ <div class="nav">${backBtn}<h1>비슷한데 지금 바로 되는 곳</h1></div>
+ ${sam('분위기는 비슷한데 지금 바로 들어갈 수 있어요.')}
+ ${alts.length?alts.map(a=>`<div class="cd"><div class="top"><span>${a.kind} · ${a.dist}</span>${bd(a.st)}</div><div class="row"><div class="name">${a.name}</div><span class="sp"></span><div class="num" style="font-size:22px">${a.min?a.min+'분':'바로'}</div></div><button class="btn sec sm" style="margin-top:6px" data-do="swapFood" data-v="${id}>${a.id}">여기로 바꿀게요</button></div>`).join(''):'<div class="empty">'+SAM+'<p>여기가 지금 제일 빨라요.</p></div>'}`},
+
+/* 3-1·3-2 현지인 추천 (oreums.json) */
+picks:(arg)=>{
+ const f=arg||'all';
+ const filters=[['all','전체'],['가을','🌾 가을 억새'],['봄','🌼 봄'],['sun','🌅 해돋이'],['short','⏱️ 왕복 1시간'],['east','➡️ 동쪽'],['west','⬅️ 서쪽']];
+ const list=OREUMS.filter(o=>f==='all'||(f==='sun'?o.seasons.some(s=>/해/.test(s.season+s.reason)):f==='short'?o.walk.roundTripMin<=60:f==='east'?/동/.test(o.location.area):f==='west'?/서/.test(o.location.area):o.seasons.some(s=>s.season===f)));
+ return `
+ <div class="nav"><h1>동네 사람이 가는 곳</h1><span class="r">광고 없음</span></div>
+ <div class="chips">${filters.map(([v,t])=>`<button class="chip ${f===v?'on':''}" data-go="picks:${v}" data-push="0">${t}</button>`).join('')}</div>
+ ${sam(f==='sun'?'해 뜨는 걸 보려면 일찍 나서야 해요. 전날 일찍 주무세요.':f==='가을'?'10~11월엔 억새가 은빛으로 출렁여요.':'처음 가 보기 좋은 오름 '+OREUMS.length+'곳이에요. 오늘은 바람 덜 타는 곳부터 보세요.')}
+ ${list.length?list.map(o=>`<button class="cd" data-go="oreum:${o.id}" data-push="1" style="padding:0;overflow:hidden;gap:0">
+  <div class="thumb" style="height:120px;border-radius:0">${oreumArt(o,354,120)}</div>
+  <div style="padding:11px 14px;display:grid;gap:3px;width:100%"><div class="top"><span>${o.location.area} · ${o.location.address.split(' ').slice(0,2).join(' ')}</span>${bd(nowOf(o.id).st)}</div>
+  <div class="row"><div class="name">${o.name}</div><span class="sp"></span><span class="tag">${seasonTxt(o)}</span></div>
+  <div class="when">높이 ${o.height.elevationM}m · 꼭대기까지 ${o.walk.toTopMin}분 · 왕복 ${o.walk.roundTripMin}분</div></div></button>`).join(''):`<div class="empty">${SAM}<p>이 조건에 맞는 오름이 아직 없어요.</p></div>`}
+ <p class="note">${DATA_TITLE} · 오름 정보는 oreums.json에서 가져와요. '여유·붐빔'은 예시예요.</p>`},
+
+/* 5-1 오름 상세 (oreums.json) */
+oreum:(id)=>{const o=O(id); if(!o) return '<div class="empty">오름을 찾지 못했어요.</div>'; const n=nowOf(id), saved=S.saved.includes(id);
+ return `
+ <div class="hero">${oreumArt(o,390,210)}<div class="bar">${backBtn}<button class="ic heart ${saved?'on':''}" data-do="save" data-v="${id}" aria-label="찜하기">${saved?'♥':'♡'}</button></div></div>
+ <div><div style="font-size:12.5px;color:var(--basalt-2);font-weight:700">${o.location.area} · ${o.location.address}</div><div class="row"><div style="font-size:calc(24px*var(--fs));font-weight:900;letter-spacing:-.03em">${o.name}</div><span class="sp"></span>${bd(n.st)}</div><div class="when">${o.nameEn}</div></div>
+ <div class="facts"><div><b>${o.height.elevationM}m</b><small>높이${o.height.relativeM?' (오르는 높이 '+o.height.relativeM+'m)':''}</small></div><div><b>${o.walk.toTopMin}분</b><small>꼭대기까지</small></div><div><b>${o.walk.roundTripMin}분</b><small>왕복${o.walk.note?'<br>'+o.walk.note:''}</small></div></div>
+ ${sam(oreumTip(o,n))}
+ <div class="story"><em>삼춘이 들려주는 이름 이야기</em><p>${o.story}</p></div>
+ <div class="info">${o.seasons.map(s=>`<div><span>${s.season}</span><b>${s.reason}</b></div>`).join('')}<div><span>지금 주차 (예시)</span><b>${n.park}칸</b></div></div>
+ ${o.notice?`<div class="warn"><b>⚠️ 가기 전에 확인해요</b>${o.notice}</div>`:''}
+ <div class="act"><button class="btn pri sm" data-do="navi" data-v="${o.name}">🧭 길 찾기</button><button class="btn sec sm" data-do="altOreum" data-v="${id}">대신 갈 곳</button><button class="btn line sm" data-do="addSheet" data-v="${id}">＋ 코스</button></div>
+ <p class="note">${DATA_DISC}</p>`},
+
+/* 4. 내 여행 */
+me:()=>`
+ <div class="nav"><h1>내 여행</h1></div>
+ <div class="h2">♥ 찜해 둔 곳</div>
+ ${S.saved.length?S.saved.map(id=>{const o=O(id);if(!o)return'';const n=nowOf(id),on=!!S.alerts[id];return `<div class="cd"><div class="top"><span>${o.location.area}</span>${bd(n.st)}</div><button class="row" data-go="oreum:${id}" data-push="1" style="border:0;background:none;padding:0;cursor:pointer;text-align:left"><div class="thumb" style="width:52px;height:52px">${oreumArt(o,52,52)}</div><div class="name">${o.name}</div></button>
+   <button class="toggle" role="switch" aria-checked="${on}" data-do="alert" data-v="${id}" style="padding:9px 0;border:0"><div><b style="font-size:14px">붐비면 알려 주세요</b></div><span class="sw"></span></button></div>`}).join('')
+ :`<div class="cd empty" style="padding:18px">${SAM}<p style="margin:4px 0 10px">아직 찜한 곳이 없어요.</p><button class="btn sec sm" data-go="picks">동네 사람 추천 보러 가기</button></div>`}
+ ${S.saved.length?sam(S.saved.map(id=>O(id)).filter(Boolean).map(o=>`찜해 둔 ${o.name}, 지금은 ${{ok:'여유 있어요',mid:'보통이에요',busy:'붐벼요',stop:'출입 확인이 필요해요'}[nowOf(o.id).st]}.`)[0]):''}
+ <div class="h2">이번 여행은요</div>
+ <div class="info"><div><span>누구랑</span><b>${{friends:'친구·연인',family:'가족',solo:'혼자',parents:'부모님'}[S.who]}</b></div><div><span>뭘 타고</span><b>${{car:'렌터카',bus:'버스',taxi:'택시',walk:'걸어서'}[S.ride]}</b></div><div><span>오늘 코스</span><b>${S.course.length}곳</b></div></div>
+ <button class="btn line full" data-go="type" data-push="1">여행 정보 바꾸기</button>
+ <div class="h2">보기 편하게, 듣기 편하게</div>
+ <button class="toggle" role="switch" aria-checked="${S.big}" data-do="big"><div><b>글자 크게</b><small>모든 글자를 조금 크게 보여 줘요</small></div><span class="sw"></span></button>
+ <button class="toggle" role="switch" aria-checked="${S.voice}" data-do="toggleVoice"><div><b>운전 중엔 말로 알려 주기</b><small>화면 대신 삼춘이 짧게 말해요</small></div><span class="sw"></span></button>
+ <div class="seg"><button class="${S.lang==='ko'?'on':''}" data-do="lang" data-v="ko">한국어</button><button class="${S.lang==='en'?'on':''}" data-do="lang" data-v="en">English</button></div>
+ ${S.lang==='en'?sam("Welcome to Jeju! I'll tell you what's happening now. (English screens are coming soon.)"):''}
+ <div class="h2">곧 만나요</div>
+ <div class="two"><div class="cd" style="opacity:.6"><b>👵 할망 이야기</b><span class="when">준비 중</span></div><div class="cd" style="opacity:.6"><b>💰 예산 관리</b><span class="when">준비 중</span></div></div>
+ ${sam('다음 여행엔 더 재밌는 얘기 들고 올게요.')}
+ <button class="btn ghost" data-do="reset">처음부터 다시 보기</button>`
+};
+const AFTER={};
+
+/* ===== 코스 도우미 ===== */
+function itemName(c){return c.kind==='oreum'?(O(c.id)?.name||'오름'):c.kind==='food'?F(c.id)?.name:c.name}
+function itemSt(c){return c.kind==='oreum'?nowOf(c.id).st:c.kind==='food'?F(c.id).st:c.st}
+function itemCard(c,i,flash){
+ const cls='cd'+(flash==='new'+i?' new':'');
+ if(c.kind==='oreum'){const o=O(c.id);if(!o)return '<div class="cd">오름 정보를 불러오는 중…</div>';return `<button class="${cls}" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>🌄 오름 · 야외 · 왕복 ${o.walk.roundTripMin}분</span>${bd(nowOf(o.id).st)}</div><div class="name">${o.name}</div><div class="when">${o.location.area} · 주차 ${nowOf(o.id).park}칸 (예시)</div></button>`}
+ if(c.kind==='food'){const f=F(c.id);return `<button class="${cls}" data-go="food:${f.id}" data-push="1"><div class="top"><span>🍽️ 식사</span>${bd(f.st)}</div><div class="name">${f.name}</div><div class="when">지금 대기 ${f.team}팀 · ${f.min?'약 '+f.min+'분':'바로'}</div></button>`}
+ return `<div class="${cls}"><div class="top"><span>${c.icon} ${c.sub}</span>${bd(c.st)}</div><div class="name">${c.name}</div></div>`;
+}
+function retime(){const base=[9.5,12,14,16,17.5,19];S.course.forEach((c,i)=>{const h=base[i]??(19+i-5);c.t=String(Math.floor(h)).padStart(2,'0')+':'+(h%1?'30':'00')})}
+function courseTip(){const f=S.course.find(c=>c.kind==='food');if(f&&F(f.id).st==='busy')return '점심은 11시 반에 가시면 거의 안 기다려요.';return '오늘 길은 줄 설 곳 없이 딱 좋아요.'}
+function todayPick(){return OREUMS.filter(o=>nowOf(o.id).st==='ok').sort((a,b)=>a.walk.roundTripMin-b.walk.roundTripMin)[0]||OREUMS[0]}
+function oreumTip(o,n){
+ if(n.st==='stop')return '오늘은 올라갈 수 있는지 먼저 확인해요. 바람 센 날은 능선이 위험해요.';
+ if(n.st==='busy')return `지금 사람이 많아요. 주차 ${n.park}칸 남았어요. 이른 아침이 덜 붐벼요.`;
+ return `지금 여유 있어요. 꼭대기까지 ${o.walk.toTopMin}분이면 돼요.`;
+}
+
+/* ===== 버튼 동작 ===== */
+const ACTIONS={
+ back,
+ pick(v,el){const [k,val]=v.split(':');S[k]=val;save();el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))},
+ start(){S.started=true;save();go('home',null,{tab:true});toast('삼춘이 오늘 길을 짜 뒀어요')},
+ cond(v){if(v==='car'||v==='bus')S.ride=v;else if(v==='family')S.who=S.who==='family'?'friends':'family';else S.slow=!S.slow;save();render();toast(v==='family'?(S.who==='family'?'아이랑 가시면 화장실 가까운 곳으로 바꿔 드릴게요.':'아이 동반을 껐어요'):v==='slow'?(S.slow?'천천히 걷는 길로 바꿨어요':'보통 속도로 돌렸어요'):v==='bus'?'버스 시간에 맞춰 다시 짰어요':'렌터카 길로 짰어요')},
+ depart(){const c=S.course[0];toast(`${itemName(c)}(으)로 출발해요! 가는 동안 지켜볼게요`);if(c.kind==='oreum')setTimeout(()=>go('oreum',c.id),500)},
+ navi(v){toast(`🧭 ${v}까지 길 안내 (시안이라 지도 앱은 열지 않아요)`)},
+ toggleVoice(){S.voice=!S.voice;save();render();toast(S.voice?'운전 중에는 제가 말로만 짧게 알려 드릴게요.':'음성 안내를 껐어요')},
+ save(id){const i=S.saved.indexOf(id);if(i<0){S.saved.push(id);toast('♥ 찜했어요. 내 여행에서 볼 수 있어요')}else{S.saved.splice(i,1);toast('찜을 뺐어요')}save();render()},
+ alert(id,el){S.alerts[id]=!S.alerts[id];save();el.setAttribute('aria-checked',S.alerts[id]);toast(S.alerts[id]?'붐비면 바로 알려 드릴게요':'알림을 껐어요')},
+ big(){S.big=!S.big;save();applyPrefs();render()},
+ lang(v){S.lang=v;save();render()},
+ reset(){localStorage.removeItem('jigeumjeju');location.reload()},
+ addSheet(id){
+  const o=O(id);if(S.course.some(c=>c.kind==='oreum'&&c.id===id)){toast('이미 오늘 코스에 있어요');return}
+  sheet(`<h3>언제 들를까요?</h3>${sam(`${o.name}은 왕복 ${o.walk.roundTripMin}분이에요. 바람 덜 부는 오전이 좋아요.`)}
+  <div class="slot">${S.course.map((c,i)=>`<button data-do="addAt" data-v="${id}>${i}"><b>${itemName(c)}</b>&nbsp;앞에<small>${c.t}</small></button>`).join('')}<button data-do="addAt" data-v="${id}>${S.course.length}"><b>맨 끝에</b><small>마지막</small></button></div>
+  <button class="btn ghost" data-do="close">그만둘게요</button>`)},
+ addAt(v){const [id,i]=v.split('>');S.course.splice(+i,0,{kind:'oreum',id});retime();save();closeSheet();go('course','new'+i,{tab:false});tabbar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='home'));toast('＋ 오늘 코스에 넣었어요')},
+ close:closeSheet,
+ addFood(id){if(S.course.some(c=>c.kind==='food'&&c.id===id)){toast('이미 오늘 코스에 있어요');return}const i=S.course.findIndex(c=>c.kind==='food');if(i>=0)S.course[i]={kind:'food',id};else S.course.splice(1,0,{kind:'food',id});retime();save();toast('점심을 '+F(id).name+'(으)로 바꿨어요')},
+ swapFood(v){const [from,to]=v.split('>');const i=S.course.findIndex(c=>c.kind==='food'&&c.id===from);if(i>=0)S.course[i].id=to;else ACTIONS.addFood(to);save();toast('여기로 바꿨어요. '+F(to).name+'은 '+(F(to).min?F(to).min+'분이면 앉아요':'바로 앉아요'));back()},
+ altOreum(id){const o=O(id);const alts=OREUMS.filter(x=>x.id!==id&&nowOf(x.id).st==='ok');
+  sheet(`<h3>지금 바로 갈 만한 오름</h3>${sam(alts.length?`${o.name} 대신, 지금 여유 있는 곳이에요.`:'지금은 다른 곳도 붐벼요.')}<div class="slot">${alts.map(a=>`<button data-do="openOreum" data-v="${a.id}"><b>${a.name}</b><small>${a.location.area} · 왕복 ${a.walk.roundTripMin}분</small></button>`).join('')}</div><button class="btn ghost" data-do="close">닫기</button>`)},
+ openOreum(id){closeSheet();go('oreum',id)}
+};
+function applyPrefs(){document.documentElement.style.setProperty('--fs',S.big?1.12:1)}
+
+/* ===== 시작: oreums.json 불러오기 ===== */
+let DATA_TITLE='제주 오름', DATA_DISC='';
+function tick(){const d=new Date();$('#clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+tick();setInterval(tick,30000);applyPrefs();
+fetch('../oreums.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+ OREUMS=d.oreums;DATA_TITLE=d.title;DATA_DISC=d.disclaimer||'';
+}).catch(()=>{
+ DATA_NOTE='<p class="note" style="color:var(--busy)">오름 데이터(oreums.json)를 못 불러왔어요. 웹 주소로 열어 주세요.</p>';
+}).finally(()=>{
+ stack=[{name:S.started?'home':'welcome'}];history.replaceState({d:1},'');render();
+});
+</script>
+</body>
+</html>
