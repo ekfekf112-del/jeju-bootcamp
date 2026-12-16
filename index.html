@@ -41,6 +41,17 @@ a.card.main{grid-column:1/-1;background:linear-gradient(135deg,#fff 0%,#fff6ec 1
 .kind{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--sea);background:#eef7f6;padding:3px 8px;border-radius:8px}
 .foot{margin-top:36px;font-size:13px;color:var(--stone);line-height:1.7}
 .foot a{color:var(--sea)}
+.sum{background:#fff;border-radius:22px;padding:22px 22px 18px;box-shadow:0 1px 2px rgba(10,63,74,.06),0 10px 28px rgba(10,63,74,.08);border:2px solid #ffd9b0}
+.sum .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.sum .new{font-size:12px;font-weight:700;color:#fff;background:var(--tangerine);padding:3px 9px;border-radius:99px}
+.sum h3{font-size:22px;margin:0;color:var(--sea-deep)}
+.sum ol{margin:12px 0 4px;padding-left:20px;font-size:14.5px;line-height:1.75;color:#3d474a}
+.sum ol b{color:var(--sea-deep)}
+.sum .vv{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:4px;vertical-align:1px}
+.v2{background:#e3f4e4;color:#23702e}.v3{background:#ffe9d3;color:#a14f00}
+.sum .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sum .btns a{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;border:1.5px solid #d6e4e5;color:var(--sea-deep);background:#fff}
+.sum .btns a.pri{background:var(--tangerine);border-color:var(--tangerine);color:#2b1a05}
 .scenery{position:fixed;left:0;right:0;bottom:0;height:200px;z-index:0;pointer-events:none}
 .scenery svg{position:absolute;bottom:0;width:100%;height:100%}
 </style>
@@ -50,6 +61,22 @@ a.card.main{grid-column:1/-1;background:linear-gradient(135deg,#fff 0%,#fff6ec 1
   <span class="tag">🍊 제주대 2차 부트캠프</span>
   <h1 class="disp">작업 모음,<br><em>바로 열어 보기</em></h1>
   <p class="lead">GitHub에 올린 작업을 웹에서 바로 볼 수 있어요. 카드를 누르면 열려요.</p>
+
+  <div class="sum">
+    <div class="top"><span class="new">3일차 · 12/16</span><h3 class="disp">🧩 할망의 미완성 제주, 오늘 한 것</h3></div>
+    <p class="d">설문대할망이 비워 둔 제주의 마지막 한 조각을, 걷고 쉬며 모은 흙으로 채워 나만의 오름을 만드는 신화 여행 앱이에요.</p>
+    <ol>
+      <li><b>콘셉트 · 화면 목록 · 스토리</b>: '마지막 한 조각' 콘셉트, 화면 21개, 이야기 5막(= 아래 탭 5개)</li>
+      <li><b>앱 화면 v1</b>: 실제 오름 5곳 데이터로 흙 모으기 → 멈춤의 문 → 신화 → 씨앗 → 나만의 오름 → 모두의 제주</li>
+      <li><span class="vv v2">v2</span><b>UI 디자이너 점검 반영</b>: 읽기 쉬운 버튼 글자, 선 아이콘 탭, 44px 버튼, 크게 빛나는 빈 조각, 로딩·오류 화면, 숙소에서 듣는 첫 이야기</li>
+      <li><span class="vv v3">v3</span><b>페르소나(이하은) 점검 반영</b>: 쉬는 곳마다 다른 이야기(전설 → 상상 → 숨은 보물), 오름 하나로 조각 채우기, 🌧️ 비 오는 날, 걸을 시간 고르기, 🔔 비 그치면 알림</li>
+    </ol>
+    <div class="btns">
+      <a class="pri" href="할망/">📱 할망 앱 써 보기 (v3)</a>
+      <a href="할망/모음.html">📸 화면 16장 · 바뀐 점 한눈에</a>
+      <a href="발표.html">🎤 발표자료</a>
+    </div>
+  </div>
 
   <h2 class="disp">✨ 앱 화면</h2>
   <div class="grid">
@@ -100,9 +127,17 @@ a.card.main{grid-column:1/-1;background:linear-gradient(135deg,#fff 0%,#fff6ec 1
     <a class="card" href="할망/">
       <div class="ic">🧩</div>
       <div>
-        <p class="t">할망의 미완성 제주 앱 · 마지막 한 조각 (눌러서 써 보기)</p>
-        <p class="d">설문대할망이 안내하는 휴대폰 앱이에요. 오름 5곳(oreums.json)에서 흙을 모으고, 쉬는 곳에서 멈춤의 문을 꾹 눌러 신화를 듣고, 씨앗을 심어 제주의 마지막 한 조각을 채워요.</p>
+        <p class="t">할망의 미완성 제주 앱 · 마지막 한 조각 v3 (눌러서 써 보기)</p>
+        <p class="d">설문대할망이 안내하는 휴대폰 앱이에요. 오름 5곳(oreums.json)에서 흙을 모으고, 쉬는 곳에서 멈춤의 문을 열어 이야기를 듣고, 씨앗을 심어 제주의 마지막 한 조각을 채워요. UI 점검(v2)과 페르소나 점검(v3)을 반영했어요.</p>
         <span class="kind">할망/index.html · 콘셉트·화면목록·스토리 문서 포함</span>
+      </div>
+    </a>
+    <a class="card" href="할망/모음.html">
+      <div class="ic">📸</div>
+      <div>
+        <p class="t">할망 작업 모음 · 화면 16장과 바뀐 점</p>
+        <p class="d">걸어온 길, 콘셉트 한 장, 이야기 5막별 앱 화면 사진, v1 → v2 → v3 비교, 모든 자료 링크를 한 페이지에 모았어요.</p>
+        <span class="kind">할망/모음.html</span>
       </div>
     </a>
     <a class="card" href="할망/app.html">

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>할망의 미완성 제주 · 작업 모음</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--tang:#FF9A2E;--tang-d:#B85A00;--tang-l:#FFEBD2;--night:#3A3148;--night-2:#655B74;--night-d:#241D30;--leaf:#4FB35A;--leaf-l:#E3F4E4;--rest:#5E43A8;--rest-l:#EEE8FF;--cream:#FFF6E8;--line:#EEDFCB}
+*{box-sizing:border-box}
+body{margin:0;font-family:Pretendard,system-ui,sans-serif;background:var(--cream);color:var(--night);line-height:1.6;word-break:keep-all}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{background:radial-gradient(ellipse at 70% 30%,#4A3E5E 0%,var(--night-d) 70%);color:#fff;padding:56px 0 64px}
+header .wrap{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}
+.eyebrow{display:inline-block;font-size:13px;font-weight:800;color:#FFC46B;letter-spacing:.04em;margin-bottom:10px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.2;margin:0 0 14px;letter-spacing:-.03em}
+.lead{font-size:17px;color:#E4DDF0;margin:0 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;font-weight:800;font-size:16px;text-decoration:none}
+.btn.pri{background:var(--tang);color:var(--night-d);box-shadow:0 8px 24px rgba(255,154,46,.35)}
+.btn.line{border:1.5px solid rgba(255,255,255,.4);color:#fff}
+.hero-shot{justify-self:center;width:min(250px,100%);box-shadow:0 30px 60px rgba(0,0,0,.45)}
+nav.jump{position:sticky;top:0;z-index:5;background:rgba(255,246,232,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.jump .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px 20px}
+nav.jump a{white-space:nowrap;text-decoration:none;font-weight:700;font-size:14px;padding:10px 12px;border-radius:10px;color:var(--night-2)}
+nav.jump a:hover{background:var(--tang-l);color:var(--tang-d)}
+section{padding:52px 0 8px}
+h2{font-size:26px;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--night-2);margin:0 0 22px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--night-2);font-size:15px}
+a.card{text-decoration:none;display:block;transition:transform .15s,box-shadow .15s}
+a.card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(58,49,72,.1)}
+a.card .go{display:block;margin-top:10px;font-weight:800;color:var(--tang-d);font-size:14px}
+.ico{font-size:26px;line-height:1;margin-bottom:8px;display:block}
+.one{background:#fff;border-left:6px solid var(--tang);border-radius:14px;padding:18px 22px;font-size:18px;font-weight:700;margin:0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{background:var(--tang-l);color:var(--tang-d);font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px}
+.sw{display:flex;align-items:center;gap:10px;font-size:14px}
+.sw i{width:38px;height:38px;border-radius:10px;display:inline-block;border:1px solid rgba(0,0,0,.08)}
+/* 걸어온 길 */
+.time{list-style:none;margin:0;padding:0;position:relative}
+.time:before{content:"";position:absolute;left:15px;top:8px;bottom:8px;width:2px;background:repeating-linear-gradient(var(--tang) 0 6px,transparent 6px 11px)}
+.time li{position:relative;padding:0 0 18px 46px}
+.time li b{display:block;font-size:16px}
+.time li span{color:var(--night-2);font-size:15px}
+.time li:before{content:attr(data-n);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--tang);display:grid;place-items:center;font-size:13px;font-weight:900;color:var(--tang-d)}
+.time li.now:before{background:var(--tang);color:var(--night-d)}
+/* 사진 */
+.act{margin:26px 0 10px;font-weight:900;font-size:16px;display:flex;align-items:center;gap:8px}
+.act small{font-weight:600;color:var(--night-2);font-size:14px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.shot{background:none;border:0;padding:0;cursor:zoom-in;text-align:left;font:inherit;color:inherit}
+.ph{display:block;aspect-ratio:412/866;overflow:hidden;border-radius:30px;box-shadow:0 8px 20px rgba(58,49,72,.15)}
+.ph img{display:block;width:156.55%;max-width:none;margin:-49.27% 0 0 -28.4%}
+.shot span{display:block;font-size:13.5px;font-weight:700;margin-top:6px}
+.shot em{font-style:normal;font-size:12px;font-weight:800;color:var(--rest);background:var(--rest-l);border-radius:6px;padding:1px 6px;margin-left:4px}
+/* 버전 */
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:15px}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{background:var(--tang-l);font-size:14px}
+td:first-child{font-weight:800;white-space:nowrap}
+.v{display:inline-block;font-size:12px;font-weight:900;border-radius:6px;padding:1px 7px;margin-right:4px}
+.v1{background:#EEE;color:#555}.v2{background:var(--leaf-l);color:#23702E}.v3{background:var(--tang-l);color:var(--tang-d)}
+.tablewrap{overflow-x:auto}
+footer{margin-top:56px;padding:28px 0 40px;border-top:1px solid var(--line);color:var(--night-2);font-size:14px}
+/* 크게 보기 */
+dialog{border:0;padding:0;background:none;max-width:92vw;max-height:92vh}
+dialog::backdrop{background:rgba(36,29,48,.8)}
+dialog img{max-height:86vh;max-width:92vw;border-radius:24px;display:block}
+dialog p{color:#fff;text-align:center;font-weight:700;margin:10px 0 0}
+@media (max-width:760px){header .wrap{grid-template-columns:1fr}.hero-shot{width:200px}.g3,.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+@media (max-width:440px){.g3,.g4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap">
+  <div>
+   <span class="eyebrow">제주대 2차 부트캠프 · 작업 모음</span>
+   <h1>할망의 미완성 제주<br>— 마지막 한 조각</h1>
+   <p class="lead">설문대할망이 비워 둔 제주의 마지막 한 조각을, 여행자가 걷고 쉬며 모은 흙으로 채워 나만의 오름을 만드는 신화 여행 앱이에요. 기획부터 앱까지 이 페이지에 모두 모았어요.</p>
+   <div class="cta">
+    <a class="btn pri" href="./">📱 앱 바로 써 보기</a>
+    <a class="btn line" href="../발표.html">🎤 발표자료 보기</a>
+   </div>
+  </div>
+  <a class="ph hero-shot" href="./" aria-label="앱 바로 써 보기"><img src="사진/01_할망의부름.jpg" alt="앱 첫 화면: 비어 있는 한 조각 앞에 선 설문대할망"></a>
+ </div>
+</header>
+
+<nav class="jump" aria-label="바로 가기"><div class="wrap">
+ <a href="#road">🧭 걸어온 길</a><a href="#concept">🧩 콘셉트</a><a href="#shots">📸 앱 화면</a><a href="#versions">🔁 바뀐 점</a><a href="#files">📂 모든 자료</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="road">
+ <h2>🧭 걸어온 길</h2>
+ <p class="sub">어떤 순서로 만들었는지 한눈에 보여요.</p>
+ <ol class="time">
+  <li data-n="1"><b>기획서</b><span>할망 신화와 달리기·걷기 여행을 묶은 아이디어</span></li>
+  <li data-n="2"><b>설문과 리포트</b><span>제주에서 달리고 걷는 여행 설문 (AI로 만든 가상 응답 50건)</span></li>
+  <li data-n="3"><b>메뉴 구조도 · 이용 흐름도</b><span>핵심 페르소나 이하은의 비 오는 둘째 날 아침</span></li>
+  <li data-n="4"><b>3D 게임</b><span>현무암 몸으로 달리는 할망 세계</span></li>
+  <li data-n="5"><b>콘셉트 · 화면 목록 · 스토리</b><span>'마지막 한 조각' 콘셉트, 화면 21개, 이야기 5막</span></li>
+  <li data-n="6"><b>앱 화면 v1</b><span>실제 오름 데이터 5곳으로 흙 모으기부터 나만의 오름까지</span></li>
+  <li data-n="7"><b>앱 화면 v2 · UI 디자이너 점검 반영</b><span>글자 대비, 44px 버튼, 로딩·오류 화면, 숙소에서 듣는 이야기</span></li>
+  <li data-n="8" class="now"><b>앱 화면 v3 · 페르소나 점검 반영 (지금)</b><span>쉬는 곳마다 다른 이야기, 오름 하나로 조각 채우기, 비 오는 날과 걸을 시간 고르기</span></li>
+ </ol>
+</section>
+
+<section id="concept">
+ <h2>🧩 콘셉트 한 장</h2>
+ <p class="sub">앱의 모든 화면과 말투는 이 콘셉트에서 나왔어요.</p>
+ <p class="one">"km 대신 이야기로 걷고, 끝에 나만의 오름이 남아요."</p>
+ <div class="grid g4">
+  <div class="card"><span class="ico">🌱</span><h3>누구를 위해</h3><p>이하은(25세, 초보 여행자). "'5km'라는 숫자만 봐도 부담돼요."</p></div>
+  <div class="card"><span class="ico">✨</span><h3>분위기</h3><div class="chips"><span class="chip">신비로운</span><span class="chip">따뜻한</span><span class="chip">느긋한</span></div></div>
+  <div class="card"><span class="ico">👵</span><h3>안내자</h3><p>설문대할망이 손주를 맞듯 다정한 반말로, 한 번에 한 문장씩 말해요.</p></div>
+  <div class="card"><span class="ico">🎮</span><h3>참고한 느낌</h3><p>포켓몬고(걸으며 발견) + 동물의 숲(천천히 가꾸기)</p></div>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h3>색 4개</h3>
+  <div class="grid g4" style="margin-top:10px">
+   <div class="sw"><i style="background:#FF9A2E"></i><span><b>감귤 노을</b><br>#FF9A2E</span></div>
+   <div class="sw"><i style="background:#3A3148"></i><span><b>신화 밤하늘</b><br>#3A3148</span></div>
+   <div class="sw"><i style="background:#4FB35A"></i><span><b>오름 풀빛</b><br>#4FB35A</span></div>
+   <div class="sw"><i style="background:#FFF6E8"></i><span><b>모래 크림</b><br>#FFF6E8</span></div>
+  </div>
+ </div>
+ <div class="grid g3" style="margin-top:14px">
+  <div class="card"><h3>이야기 5막 = 아래 탭 5개</h3><p>부름(할망의 집) → 흙을 모으다 → 멈추다(멈춤의 문) → 오름이 태어나다 → 함께 자라다(모두의 제주)</p></div>
+  <div class="card"><h3>숫자는 두 가지만</h3><p>'할망 걸음'(쉬는 곳 수)과 실제 걸리는 시간만 보여 줘요. km, 속도, 순위는 보여 주지 않아요.</p></div>
+  <div class="card"><h3>전설과 상상을 나눠요</h3><p>📜 전해지는 이야기와 ✨ 할망의 상상(앱이 지은 이야기)을 다른 색 상자로 구분해요.</p></div>
+ </div>
+</section>
+
+<section id="shots">
+ <h2>📸 앱 화면 16장</h2>
+ <p class="sub">사진을 누르면 크게 보여요. 직접 눌러 보려면 <a href="./"><b>앱 바로 써 보기</b></a>를 열어 주세요.</p>
+ <div id="gallery"></div>
+</section>
+
+<section id="versions">
+ <h2>🔁 v1 → v2 → v3, 무엇이 바뀌었나</h2>
+ <p class="sub">UI 디자이너 점검(v2)과 페르소나 점검(v3)을 거치며 고친 것들이에요.</p>
+ <div class="tablewrap"><table>
+  <thead><tr><th>구분</th><th>처음 (v1)</th><th>고친 뒤</th></tr></thead>
+  <tbody>
+   <tr><td>주황 버튼 글자</td><td>흰 글자, 읽기 어려움 (대비 2.1:1)</td><td><span class="v v2">v2</span>밤하늘색 글자 (약 6:1)</td></tr>
+   <tr><td>아래 탭</td><td>회색 이모지, 작은 글자</td><td><span class="v v2">v2</span>할망 그림과 같은 선 아이콘, 12px</td></tr>
+   <tr><td>버튼 크기</td><td>38~40px</td><td><span class="v v2">v2</span>모두 44px 이상</td></tr>
+   <tr><td>첫 화면</td><td>빈 조각이 작고 흐림</td><td><span class="v v2">v2</span>빈 조각을 크게, 빛나게</td></tr>
+   <tr><td>멈춤의 문</td><td>꾹 누르기만</td><td><span class="v v2">v2</span>두 번 톡톡으로도 열림</td></tr>
+   <tr><td>오류 · 빈 화면</td><td>하얀 화면, 빨간 한 줄</td><td><span class="v v2">v2</span>할망 그림 + 설명 + 다시 불러오기</td></tr>
+   <tr><td>바람 · 비 오는 날</td><td>숙소 이야기 버튼이 빈 화면으로</td><td><span class="v v2">v2</span>어디서나 듣는 '할망이 흙을 나르던 밤'<br><span class="v v3">v3</span>날씨에 🌧️ 비 추가, 🔔 비 그치면 알려 줘</td></tr>
+   <tr><td>쉬는 곳 이야기</td><td>매번 같은 신화</td><td><span class="v v3">v3</span>전해지는 이야기 → 할망의 상상 → 숨은 보물</td></tr>
+   <tr><td>조각 채우기</td><td>오름 두 곳을 걸어야 함</td><td><span class="v v3">v3</span>오름 하나를 끝까지 걸으면 채워짐</td></tr>
+   <tr><td>걷기 시작</td><td>고르면 바로 출발</td><td><span class="v v3">v3</span>지금 출발 / 나중에(오후 4시·저녁·내일 아침), 📅 오늘의 길 카드</td></tr>
+  </tbody>
+ </table></div>
+ <p class="sub" style="margin-top:12px">날씨와 알림은 시연용 예시예요. 실제 앱에서는 기상청 정보와 휴대폰 알림을 써요.</p>
+</section>
+
+<section id="files">
+ <h2>📂 모든 자료</h2>
+ <p class="sub">카드를 누르면 바로 열려요.</p>
+ <div class="act">🖥️ 눌러 보는 화면</div>
+ <div class="grid g3">
+  <a class="card" href="./"><span class="ico">📱</span><h3>할망 앱 (화면 v3)</h3><p>흙 모으기부터 나만의 오름까지 직접 써 보기</p><span class="go">열기 →</span></a>
+  <a class="card" href="../발표.html"><span class="ico">🎤</span><h3>발표자료</h3><p>발표용 슬라이드 페이지</p><span class="go">열기 →</span></a>
+  <a class="card" href="../1일차/halmang3d.html"><span class="ico">🎮</span><h3>3D 게임</h3><p>현무암 몸으로 달리는 할망 세계</p><span class="go">열기 →</span></a>
+  <a class="card" href="flow.html"><span class="ico">🗺️</span><h3>메뉴 구조도 · 이용 흐름도</h3><p>이하은의 비 오는 둘째 날 아침</p><span class="go">열기 →</span></a>
+  <a class="card" href="report.html"><span class="ico">📊</span><h3>설문 리포트</h3><p>가상 응답 50건으로 만든 결과</p><span class="go">열기 →</span></a>
+  <a class="card" href="survey.html"><span class="ico">📝</span><h3>설문지</h3><p>제주에서 달리고 걷는 여행 설문</p><span class="go">열기 →</span></a>
+ </div>
+ <div class="act">📄 읽는 문서 <small>GitHub에서 열려요</small></div>
+ <div class="grid g3">
+  <a class="card" href="https://github.com/ekfekf112-del/jeju-bootcamp/blob/main/1%EC%9D%BC%EC%B0%A8/%EA%B8%B0%ED%9A%8D%EC%84%9C.md"><span class="ico">📒</span><h3>기획서</h3><p>처음 아이디어와 기능 목록</p><span class="go">읽기 →</span></a>
+  <a class="card" href="https://github.com/ekfekf112-del/jeju-bootcamp/blob/main/%ED%95%A0%EB%A7%9D/%EC%BD%98%EC%85%89%ED%8A%B8.md"><span class="ico">🧩</span><h3>콘셉트</h3><p>마지막 한 조각, 색·분위기·말투</p><span class="go">읽기 →</span></a>
+  <a class="card" href="https://github.com/ekfekf112-del/jeju-bootcamp/blob/main/%ED%95%A0%EB%A7%9D/%ED%99%94%EB%A9%B4%EB%AA%A9%EB%A1%9D.md"><span class="ico">📋</span><h3>화면 목록</h3><p>화면 21개 (꼭 필요한 것 13개)</p><span class="go">읽기 →</span></a>
+  <a class="card" href="https://github.com/ekfekf112-del/jeju-bootcamp/blob/main/%ED%95%A0%EB%A7%9D/%EC%8A%A4%ED%86%A0%EB%A6%AC.md"><span class="ico">📜</span><h3>스토리</h3><p>화면마다 장면·제목·버튼·할망 한마디</p><span class="go">읽기 →</span></a>
+  <a class="card" href="https://github.com/ekfekf112-del/jeju-bootcamp/blob/main/%ED%95%A0%EB%A7%9D/%EB%B3%80%EA%B2%BD%EA%B8%B0%EB%A1%9D.md"><span class="ico">🔁</span><h3>변경 기록</h3><p>v1 → v2 → v3 자세한 비교</p><span class="go">읽기 →</span></a>
+  <a class="card" href="https://github.com/ekfekf112-del/jeju-bootcamp/tree/main/%ED%95%A0%EB%A7%9D"><span class="ico">🗂️</span><h3>할망 폴더 전체</h3><p>코드와 사진 파일 모두</p><span class="go">열기 →</span></a>
+ </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">할망의 미완성 제주 · 제주대 2차 부트캠프 · 전해지는 설문대할망 신화에 이 앱의 상상을 더한 이야기예요. 설문 숫자는 AI로 만든 가상 응답이에요.</div></footer>
+
+<dialog id="big"><img alt=""><p></p></dialog>
+
+<script>
+const ACTS=[
+ ['1막 · 부름','할망의 집',[['01_할망의부름','할망의 부름'],['02_할망의집','할망의 집'],['11_바람센날_할망의집','바람 센 날의 할망의 집','v2'],['15_오늘의길_비그치면알림','오늘의 길 · 비 그치면 알림','v3']]],
+ ['2막 · 흙을 모으다','흙 모으기',[['03_흙자리고르기','흙자리 고르기'],['04_오름이야기','오름 이야기'],['14_언제걸을까','언제 걸을까?','v3'],['05_걷는중_화면끄기','걷는 중 · 화면 끄기']]],
+ ['3막 · 멈추다','멈춤의 문',[['06_멈춤의문','멈춤의 문'],['07_신화듣기','신화 듣기'],['16_세번째쉬는곳_숨은보물','세 번째 쉬는 곳 · 숨은 보물','v3'],['12_숙소에서듣는이야기','숙소에서 듣는 이야기','v2']]],
+ ['4막 · 오름이 태어나다','나만의 오름',[['08_마지막조각','마지막 조각'],['09_나만의오름카드','나만의 오름 카드']]],
+ ['5막 · 함께 자라다','모두의 제주',[['10_모두의제주','모두의 제주']]],
+ ['안전한 화면','오류가 나도',[['13_오류화면','오류 화면 · 다시 불러오기','v2']]]
+];
+const g=document.getElementById('gallery');
+g.innerHTML=ACTS.map(([a,t,list])=>`<div class="act">${a} <small>${t}</small></div><div class="shots">${list.map(([f,c,v])=>`<button class="shot" data-src="사진/${f}.jpg" data-cap="${c}"><span class="ph"><img loading="lazy" src="사진/${f}.jpg" alt="${c}"></span><span>${c}${v?`<em>${v}</em>`:''}</span></button>`).join('')}</div>`).join('');
+const dlg=document.getElementById('big');
+g.addEventListener('click',e=>{const b=e.target.closest('.shot');if(!b)return;dlg.querySelector('img').src=b.dataset.src;dlg.querySelector('img').alt=b.dataset.cap;dlg.querySelector('p').textContent=b.dataset.cap+' (누르면 닫혀요)';dlg.showModal()});
+dlg.addEventListener('click',()=>dlg.close());
+</script>
+</body>
+</html>
