@@ -7,213 +7,312 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5/index.css">
 <style>
-:root{--ink:#3a3148;--soft:#776d84;--line:#c9b9a6;--o:#ff8a1f;--b:#2f8ee8;--g:#3faa45;--p:#f0567c;--v:#8a63d9;--t:#0f9b8e}
+:root{--ink:#2b2540;--soft:#6f6a85;--mute:#a19cb6;--teal:#0fa596;--red:#e5374f;--blue:#3b82f6;
+ --c1:#ff9a3c;--c2:#e9a23b;--c3:#8b5cf6;--c4:#22a45d;--c5:#2f8ee8}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.55 'Pretendard',system-ui,'Malgun Gothic',sans-serif;color:var(--ink);background:linear-gradient(170deg,#cfe4ff,#f3f8ff 40%,#ffe8d6)}
-main{max-width:1180px;margin:0 auto;padding:34px 18px 48px}
-h1,h2,h3{font-family:'Jua','Pretendard',sans-serif;font-weight:400;margin:0}
-header{text-align:center}
-header .k0{margin:0;color:var(--soft);font-size:14px}
-header h1{font-size:34px;margin:4px 0 6px}
-header p{margin:0;color:var(--soft);font-size:14px}
-.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin:12px 0 0;font-size:13px;color:var(--soft)}
-.legend span{display:flex;align-items:center;gap:6px}
-.legend i{width:30px;height:16px;border-radius:6px;background:#fff;border:2px solid var(--ink)}
-.legend i.d{border-style:dashed;border-color:#9c90a8}.legend i.a{border-color:var(--t);background:#effcfa}
-nav.jump{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
-nav.jump a{font-size:13px;background:#fff;border-radius:999px;padding:3px 12px;color:var(--ink);text-decoration:none;box-shadow:0 3px 8px rgba(40,70,130,.1)}
-.sec{font-size:26px;text-align:center;margin:46px 0 6px}
-.sub2{text-align:center;color:var(--soft);margin:0 0 16px;font-size:14px}
+body{margin:0;font:15px/1.6 'Pretendard',system-ui,'Malgun Gothic',sans-serif;color:var(--ink);background:#f7f4fb;overflow-x:hidden}
+body:before{content:'';position:fixed;inset:-20%;z-index:-1;background:
+ radial-gradient(40% 35% at 12% 8%,#ffe3c9 0,transparent 70%),
+ radial-gradient(35% 30% at 92% 12%,#dfe9ff 0,transparent 70%),
+ radial-gradient(45% 40% at 80% 85%,#e8ddff 0,transparent 70%),
+ radial-gradient(40% 35% at 8% 90%,#d8f4ec 0,transparent 70%),#f7f4fb}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+h1,h2,h3{margin:0;letter-spacing:-.02em}
+.brand{font-family:'Jua','Pretendard',sans-serif;font-weight:400}
+
+/* glass + clay */
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,255,255,.66));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ border:1px solid rgba(255,255,255,.9);border-radius:28px;
+ box-shadow:0 1px 0 #fff inset,0 -1px 0 rgba(120,100,170,.06) inset,0 2px 4px rgba(60,40,110,.04),0 24px 48px -18px rgba(60,40,110,.22)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:20px;padding:26px 34px;overflow:hidden;position:relative}
+.hero .eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700;color:#8a5a2b;background:linear-gradient(#fff3e3,#ffe6c7);border-radius:999px;padding:4px 12px;box-shadow:0 1px 0 #fff inset,0 4px 10px -4px rgba(200,120,40,.4)}
+.hero h1{font-size:44px;line-height:1.15;margin:12px 0 10px}
+.hero h1 b{background:linear-gradient(90deg,#ff7a2f,#d9468f 55%,#7a5cf0);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:400}
+.hero p{margin:0;color:var(--soft);font-size:15px;max-width:520px}
+.hero .quote{margin-top:14px;font-size:14px;color:#7a6a9a;border-left:3px solid #e6dcff;padding-left:12px}
+.hero svg{width:100%;height:auto;filter:drop-shadow(0 30px 30px rgba(80,60,140,.22))}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px;background:#fff;box-shadow:0 1px 0 #fff inset,0 6px 14px -8px rgba(60,40,110,.35)}
+.chip i{width:22px;height:12px;border-radius:5px;border:1.6px solid var(--ink);background:#fff}
+.chip i.d{border:1.6px dashed var(--mute)}.chip i.a{border-color:var(--teal);background:#e3faf6}
+nav.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+nav.jump a{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;padding:6px 14px;border-radius:999px;background:linear-gradient(#fff,#f1edf9);box-shadow:0 1px 0 #fff inset,0 6px 12px -6px rgba(60,40,110,.35)}
+nav.jump a:hover{transform:translateY(-1px)}
+
+.sec{text-align:center;margin:56px 0 6px}
+.sec small{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--mute)}
+.sec h2{font-size:30px;margin-top:4px}
+.lead{text-align:center;color:var(--soft);margin:0 auto 22px;max-width:760px;font-size:14.5px}
+
+/* cycle strip */
+.cycle{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin:0 auto 26px}
+.cycle span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:14px;background:#fff;box-shadow:0 1px 0 #fff inset,0 8px 16px -10px rgba(60,40,110,.4)}
+.cycle em{font-style:normal;color:var(--mute);font-weight:800}
+
 /* mind map */
-.mm{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"home . map" "room core oreum" "fr fr2 safe";gap:34px 40px;margin-top:22px;align-items:center}
+.mm{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"home . run" "all core pause" ". oreum .";gap:30px 34px;align-items:center}
 .mm svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
-.core{grid-area:core;justify-self:center;position:relative;z-index:1;width:230px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe9d2 60%,#ffcf9e);box-shadow:0 16px 30px rgba(200,120,40,.28),0 0 0 8px rgba(255,255,255,.7);display:grid;place-items:center;text-align:center;padding:22px}
-.core b{font-family:'Jua',sans-serif;font-size:25px;line-height:1.15;display:block}
-.core small{display:block;color:var(--soft);font-size:12.5px;margin-top:6px}
-.core .face{font-size:42px;line-height:1}
-.br{position:relative;z-index:1;background:rgba(255,255,255,.9);border-radius:22px;padding:12px;box-shadow:0 10px 22px rgba(40,70,130,.14)}
-.br h3{font-size:20px;color:#fff;border-radius:14px;padding:6px 12px;margin:-2px -2px 10px;display:flex;justify-content:space-between;align-items:center}
-.br h3 small{font-family:'Pretendard';font-size:12px;opacity:.95}
-.b-home{grid-area:home}.b-home h3{background:linear-gradient(#ffb04d,var(--o))}
-.b-map{grid-area:map}.b-map h3{background:linear-gradient(#69bbff,var(--b))}
-.b-oreum{grid-area:oreum}.b-oreum h3{background:linear-gradient(#7fd56a,var(--g))}
-.b-room{grid-area:room}.b-room h3{background:linear-gradient(#ff9fb6,var(--p))}
-.b-fr{grid-area:fr}.b-fr h3{background:linear-gradient(#b58cff,var(--v))}
-.b-safe{grid-area:safe}.b-safe h3{background:linear-gradient(#7a8aa6,#4d5b78)}
-.b-trip{grid-area:fr2}.b-trip h3{background:linear-gradient(#ffcf5c,#f0a21f)}
-.n{position:relative;border:2px solid var(--ink);border-radius:14px;padding:7px 10px;margin-top:9px;background:#fff}
-.n b{display:block;font-size:14.5px}
-.n p{margin:1px 0 0;font-size:12.5px;color:var(--soft)}
-.n .why{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;color:#c8344f;background:#ffe9ee;border-radius:999px;padding:0 7px}
-.n .who{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;color:#0b7a70;background:#d7f5f1;border-radius:999px;padding:0 7px}
-.n.must:after,.n.nice:after,.n.add:after{position:absolute;right:8px;top:-9px;font-size:10.5px;font-weight:800;border-radius:999px;padding:0 7px}
+.core{grid-area:core;justify-self:center;position:relative;z-index:1;width:280px;aspect-ratio:1;display:grid;place-items:center}
+.core .ring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(77,91,120,.35)}
+.core .safe{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:700;color:#4d5b78;background:#fff;border-radius:999px;padding:3px 10px;box-shadow:0 6px 14px -8px rgba(60,40,110,.5)}
+.core .orb{width:230px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;
+ background:radial-gradient(circle at 32% 26%,#fff 0,#fff6ea 22%,#ffd9ae 62%,#f5b072 100%);
+ box-shadow:inset -14px -18px 30px rgba(200,110,40,.35),inset 10px 12px 24px rgba(255,255,255,.9),0 30px 50px -16px rgba(210,120,50,.55)}
+.core .orb svg{width:96px;height:auto;margin-bottom:-4px}
+.core b{display:block;font-size:22px;line-height:1.15}
+.core small{display:block;font-size:11.5px;color:#8a6a4a;margin-top:4px}
+
+.br{position:relative;z-index:1;padding:16px 16px 14px}
+.br .hd{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.br .hd svg{width:58px;height:58px;flex:none;filter:drop-shadow(0 10px 10px rgba(60,40,110,.22))}
+.br .num{position:absolute;top:-10px;left:-8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;box-shadow:inset -3px -4px 6px rgba(0,0,0,.18),inset 2px 3px 4px rgba(255,255,255,.5),0 6px 10px -4px rgba(0,0,0,.3)}
+.br h3{font-size:19px}
+.br h3 .tag{display:inline-block;vertical-align:2px;margin-left:6px;font-family:'Pretendard',sans-serif;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#fff;border-radius:6px;padding:1px 7px}
+.br .hd p{margin:1px 0 0;font-size:12.5px;color:var(--soft)}
+.b-home{grid-area:home;--c:var(--c1)}.b-run{grid-area:run;--c:var(--c2)}.b-pause{grid-area:pause;--c:var(--c3)}.b-oreum{grid-area:oreum;--c:var(--c4)}.b-all{grid-area:all;--c:var(--c5)}
+.br .num,.br .tag{background:var(--c)}
+.br:before{content:'';position:absolute;left:22px;right:22px;top:0;height:3px;border-radius:0 0 4px 4px;background:var(--c);opacity:.8}
+
+.n{position:relative;border-radius:16px;padding:8px 12px 8px 14px;margin-top:9px;background:#fff;border:1.5px solid rgba(43,37,64,.85);box-shadow:0 1px 0 #fff inset,0 8px 16px -12px rgba(60,40,110,.5)}
+.n b{display:block;font-size:14px}
+.n p{margin:1px 0 0;font-size:12.3px;color:var(--soft);line-height:1.5}
+.n .why,.n .who{display:inline-block;margin-top:5px;font-size:10.8px;font-weight:700;border-radius:999px;padding:1px 8px}
+.n .why{color:#b42a48;background:#ffeaf0}
+.n .who{color:#0b7a70;background:#d9f6f1}
+.n:after{position:absolute;right:10px;top:-9px;font-size:10px;font-weight:800;border-radius:999px;padding:1px 8px}
 .n.must:after{content:'꼭 필요';background:var(--ink);color:#fff}
-.n.nice{border-style:dashed;border-color:#9c90a8;background:rgba(255,255,255,.6)}
-.n.nice b{color:#5d536a}
-.n.nice:after{content:'있으면 좋음';background:#fff;color:var(--soft);border:1.5px dashed #9c90a8}
-.n.add{border-color:var(--t);background:#effcfa}
-.n.add:after{content:'추가 메뉴';background:var(--t);color:#fff}
-.n.base{border-color:#4d5b78;background:#f3f5fa}
-.reason{max-width:880px;margin:26px auto 0;background:#fff;border-radius:20px;padding:16px 20px;box-shadow:0 8px 20px rgba(40,70,130,.1)}
-.reason h2{font-size:19px;margin:0 0 6px}
-.reason p{margin:4px 0}
-@media(max-width:900px){.mm{grid-template-columns:1fr;grid-template-areas:"core" "home" "map" "oreum" "room" "fr" "fr2" "safe"}.mm svg.links{display:none}}
+.n.nice{border:1.5px dashed var(--mute);background:rgba(255,255,255,.55);box-shadow:none}
+.n.nice b{color:#55506b}
+.n.nice:after{content:'있으면 좋음';background:#fff;color:var(--soft);border:1.2px dashed var(--mute)}
+.n.add{border-color:var(--teal);background:linear-gradient(135deg,#f1fdfb,#dff7f2)}
+.n.add:after{content:'추가 메뉴';background:linear-gradient(#22c3b1,var(--teal));color:#fff}
+
+.why-box{max-width:900px;margin:34px auto 0;padding:20px 26px}
+.why-box h3{font-size:19px;margin-bottom:8px}
+.why-box p{margin:6px 0;color:#4a4560}
+.why-box .t{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.why-box .t div{border-radius:14px;padding:8px 10px;font-size:12.3px;background:#faf8ff;border:1px solid #eee8fb}
+.why-box .t div b{display:block;font-size:13px}
+.why-box .t div s{text-decoration:none;color:var(--mute)}
+@media(max-width:960px){.hero{grid-template-columns:1fr}.hero h1{font-size:34px}
+ .mm{grid-template-columns:1fr;grid-template-areas:"core" "home" "run" "pause" "oreum" "all"}.mm svg.links{display:none}.why-box .t{grid-template-columns:1fr 1fr}}
+
 /* flow */
 .uf{max-width:900px;margin:0 auto}
-.k{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:0 8px;margin:0 2px;border:2px solid var(--ink);background:#fff}
-.k.dec{border-color:var(--b);color:#1d6cc0;background:#e8f3ff}.k.bad{border-color:#e0283f;color:#c01d33;background:#ffeef0}.k.addk{border-color:var(--t);color:#0b7a70;background:#effcfa}
-.ctx{background:linear-gradient(#5d6f9e,#8a8fb8);color:#fff;border-radius:16px;padding:12px 16px;font-size:14px;margin-bottom:14px}
-.steps{list-style:none;margin:0;padding:0}
-.st{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;padding-bottom:26px}
-.st:after{content:'↓';position:absolute;left:15px;bottom:2px;color:#9c90a8;font-weight:800}
-.st.end:after{display:none}
-.st .no{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:#fff;border:2px solid var(--ink)}
-.st.dec .no{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0;border-radius:0;background:var(--b);color:#fff;width:46px;height:46px;margin-left:-2px}
-.st>div{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 6px 14px rgba(40,70,130,.1)}
-.st.dec>div{border-color:var(--b);background:#f6fbff}
-.st.end>div{border-color:var(--g);background:#f1fbef}.st.end .no{border-color:var(--g);background:var(--g);color:#fff}
-.st.bad>div{border-color:#e0283f;box-shadow:0 0 0 4px #ffe1e5}
-.st em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--soft)}
+.k{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:1px 9px;margin:0 2px;background:#fff;border:1.5px solid var(--ink)}
+.k.dec{border-color:var(--blue);color:#1d5fc0;background:#eaf2ff}.k.bad{border-color:var(--red);color:#c01d33;background:#fff0f2}.k.addk{border-color:var(--teal);color:#0b7a70;background:#e3faf6}
+.ctx{display:flex;gap:14px;align-items:center;padding:14px 18px;margin-bottom:18px;color:#fff;border-radius:22px;
+ background:linear-gradient(135deg,#55628f,#7b7fb6 60%,#a29bd0);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 20px 36px -18px rgba(60,60,130,.7)}
+.ctx .rain{font-size:34px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+.ctx p{margin:0;font-size:14px;opacity:.95}
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps:before{content:'';position:absolute;left:23px;top:24px;bottom:30px;width:3px;border-radius:3px;background:linear-gradient(#ffd2a8,#d9c9ff,#b6e8c5)}
+.st{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;padding-bottom:16px}
+.st .no{position:relative;z-index:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--ink);
+ background:radial-gradient(circle at 35% 28%,#fff,#f1ecfb 60%,#ddd3f3);box-shadow:inset -4px -6px 10px rgba(90,70,150,.2),0 10px 16px -8px rgba(60,40,110,.5)}
+.st.dec .no{color:#fff;border-radius:12px;width:40px;height:40px;margin:4px;transform:rotate(45deg);background:linear-gradient(135deg,#7fb2ff,#2f6fe0);box-shadow:inset -3px -4px 8px rgba(0,0,0,.2),inset 3px 3px 5px rgba(255,255,255,.45),0 10px 16px -8px rgba(40,90,200,.7)}
+.st.dec .no span{transform:rotate(-45deg)}
+.st.end .no{color:#fff;background:radial-gradient(circle at 35% 28%,#9fe8a8,#2fae55 70%);box-shadow:inset -4px -6px 10px rgba(0,60,20,.25),0 10px 16px -8px rgba(30,140,70,.7)}
+.st .card{padding:12px 16px;border-radius:20px}
+.st.dec .card{background:linear-gradient(160deg,#fff,#f2f7ff)}
+.st.bad .card{box-shadow:0 0 0 2px var(--red),0 0 0 7px rgba(229,55,79,.12),0 20px 30px -18px rgba(229,55,79,.5)}
+.st.end .card{background:linear-gradient(160deg,#fff,#eefbf1)}
+.st em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--mute)}
 .st b{font-size:16px}
 .st p{margin:3px 0 0;font-size:14px;color:var(--soft)}
-.st p.warn{color:#c01d33;font-weight:600;background:#fff1f3;border-radius:10px;padding:6px 10px;margin-top:8px}
+.st p.warn{color:#b3203a;font-weight:600;background:#fff1f3;border-radius:12px;padding:7px 11px;margin-top:8px}
 .st p.warn:before{content:'⚠ '}
-.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.opts span{font-size:13px;border:1.5px solid #9fc4ec;border-radius:999px;padding:1px 10px;background:#fff;color:#3a5a80}
-.opts span.pick{background:var(--b);border-color:var(--b);color:#fff;font-weight:700}
-.opts span.pick:after{content:' ← 이하은 선택'}
-.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:900px;margin:0 auto}
-@media(max-width:700px){.pgrid{grid-template-columns:1fr}}
-.pc{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 8px 18px rgba(40,70,130,.1)}
-.pc.em{border:2px solid var(--t)}
-.pc h3{font-size:19px}
-.pc .pw{margin:2px 0 6px;color:var(--soft);font-size:13px}
-.pc ul{margin:0;padding-left:18px;font-size:14px;display:grid;gap:4px}
-.pc i{font-style:normal;font-weight:700;color:#0b7a70;background:#e2f7f4;border-radius:6px;padding:0 5px}
-.pc .ev{margin:8px 0 0;font-size:12px;color:var(--soft)}
-.added{max-width:900px;margin:14px auto 0;background:#effcfa;border:2px solid var(--t);border-radius:16px;padding:12px 16px;font-size:14px}
-.foot{text-align:center;color:var(--soft);font-size:12.5px;margin-top:22px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.opts span{font-size:13px;border-radius:999px;padding:3px 11px;background:#fff;color:#3a5a80;box-shadow:inset 0 0 0 1.4px #bcd3f3}
+.opts span.pick{color:#fff;font-weight:700;background:linear-gradient(#5f9dff,#2f6fe0);box-shadow:0 6px 12px -6px rgba(40,90,200,.8)}
+.opts span.pick:after{content:' ← 이하은'}
+
+/* personas */
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:920px;margin:0 auto}
+@media(max-width:720px){.pgrid{grid-template-columns:1fr}}
+.pc{padding:16px 18px}
+.pc .top{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.av{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:26px;box-shadow:inset -5px -7px 12px rgba(0,0,0,.12),inset 4px 5px 8px rgba(255,255,255,.8),0 12px 18px -10px rgba(60,40,110,.5)}
+.pc h3{font-size:17px}
+.pc .pw{margin:0;color:var(--soft);font-size:12.5px}
+.pc.em{box-shadow:0 0 0 2px var(--teal),0 24px 48px -18px rgba(15,165,150,.4)}
+.pc ul{margin:0;padding-left:18px;font-size:14px;display:grid;gap:5px}
+.pc i{font-style:normal;font-weight:700;color:#0b7a70;background:#dff7f2;border-radius:6px;padding:0 6px}
+.pc .ev{margin:9px 0 0;font-size:12px;color:var(--mute)}
+.added{max-width:920px;margin:16px auto 0;padding:14px 18px;font-size:14px;box-shadow:0 0 0 2px var(--teal),0 24px 48px -18px rgba(15,165,150,.35)}
+.foot{text-align:center;color:var(--mute);font-size:12.5px;margin-top:30px}
 .foot a{color:inherit}
 </style>
 </head>
 <body>
 <main>
-<header>
- <p class="k0">할망의 미완성 제주 · 신화 러닝 여행 앱</p>
- <h1>메뉴 구조도와 이용 흐름도</h1>
- <p>설문대할망을 가운데 두고 앱의 탭 5개가 뻗어 나가는 <b>마인드맵</b>이에요. 핵심 페르소나 <b>이하은(25세, 가끔 걷는 초보 여행자)</b> 기준이에요.</p>
- <div class="legend"><span><i></i>꼭 필요 (첫 버전)</span><span><i class="d"></i>있으면 좋음 (다음 버전)</span><span><i class="a"></i>추가 메뉴 (다른 페르소나용)</span></div>
- <nav class="jump"><a href="#tree">메뉴 구조도</a><a href="#userflow">비 오는 아침 이용 흐름도</a><a href="#personas">다른 페르소나가 막히는 곳</a><a href="app.html">앱 시안 열기</a></nav>
-</header>
 
-<h2 class="sec" id="tree">메뉴 구조도 · 할망의 치마폭에서 뻗어 나가는 마인드맵</h2>
-<p class="sub2">앱 아래쪽 탭 5개(홈 · 여행지도 · 내 오름 · 미니룸 · 친구들)와, 여행 중에만 열리는 화면, 늘 켜져 있는 안전 원칙이에요.</p>
+<section class="hero glass">
+ <div>
+  <span class="eyebrow">⛰️ 할망의 미완성 제주 · 신화 러닝 여행 앱</span>
+  <h1 class="brand">메뉴도 <b>할망의 여행</b>처럼<br>흙에서 오름까지</h1>
+  <p>탭 다섯 개가 <b>흙을 모으고(RUN) → 멈춰 듣고(PAUSE) → 오름을 만들고(MOVE) → 모두의 제주가 자라는</b> 세계관 순서 그대로 놓여 있어요. 핵심 페르소나는 <b>이하은(25세, 가끔 걷는 초보 여행자)</b>이에요.</p>
+  <p class="quote">"제주는 아직 완성되지 않았다. 당신이 움직이기 전까지는."</p>
+  <div class="legend"><span class="chip"><i></i>꼭 필요 · 첫 버전</span><span class="chip"><i class="d"></i>있으면 좋음 · 다음 버전</span><span class="chip"><i class="a"></i>추가 메뉴 · 다른 페르소나용</span></div>
+  <nav class="jump"><a href="#tree">메뉴 구조도</a><a href="#userflow">비 오는 아침 흐름도</a><a href="#personas">막히는 곳</a><a href="app.html">앱 시안 ↗</a></nav>
+ </div>
+ <svg viewBox="0 0 420 330" aria-label="떠 있는 제주 섬과 할망의 흙" role="img">
+  <defs>
+   <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6e27a"/><stop offset="1" stop-color="#4fae4a"/></linearGradient>
+   <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7464"/><stop offset=".6" stop-color="#5a4a42"/><stop offset="1" stop-color="#3a302d"/></linearGradient>
+   <linearGradient id="halla" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd16a"/><stop offset="1" stop-color="#2f8a46"/></linearGradient>
+   <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe9ff"/></linearGradient>
+   <radialGradient id="soil" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e9b98a"/><stop offset=".6" stop-color="#b07446"/><stop offset="1" stop-color="#7a4a2a"/></radialGradient>
+   <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff7c2"/><stop offset="1" stop-color="#fff7c2" stop-opacity="0"/></radialGradient>
+   <linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e6e2f7"/></linearGradient>
+  </defs>
+  <ellipse cx="210" cy="300" rx="150" ry="16" fill="#5b4a8a" opacity=".12"/>
+  <circle cx="322" cy="70" r="46" fill="url(#glow)"/>
+  <path d="M70 178 Q90 250 160 272 Q210 292 262 270 Q330 248 352 178 Z" fill="url(#rock)"/>
+  <path d="M120 200 l10 30 l10-18 l14 34 l12-26 l16 30 l14-22 l12 20 l18-36 l12 24 l16-32" stroke="#2c2422" stroke-width="2" fill="none" opacity=".25"/>
+  <ellipse cx="211" cy="178" rx="142" ry="46" fill="url(#grass)"/>
+  <ellipse cx="211" cy="172" rx="132" ry="38" fill="#b9ec8e" opacity=".55"/>
+  <path d="M150 168 Q190 92 211 88 Q232 92 272 168 Q211 186 150 168Z" fill="url(#halla)"/>
+  <path d="M196 98 Q211 84 226 98 Q218 108 211 104 Q204 108 196 98Z" fill="url(#snow)"/>
+  <path d="M211 92 Q240 120 262 162" stroke="#fff" stroke-width="3" opacity=".25" fill="none"/>
+  <g><ellipse cx="110" cy="176" rx="24" ry="14" fill="#6cc25a"/><ellipse cx="106" cy="171" rx="12" ry="5" fill="#9ee27f"/></g>
+  <g><ellipse cx="300" cy="182" rx="20" ry="11" fill="#5fb653"/><ellipse cx="297" cy="178" rx="9" ry="4" fill="#9ee27f"/></g>
+  <g><ellipse cx="255" cy="196" rx="18" ry="9" fill="#ffd36b"/><ellipse cx="255" cy="196" rx="25" ry="13" fill="none" stroke="#ffb020" stroke-width="2.5" stroke-dasharray="4 4"/><text x="255" y="222" font-size="11" font-weight="800" fill="#8a5a1a" text-anchor="middle">나의 오름</text></g>
+  <path d="M90 196 Q140 214 180 204 T250 196" stroke="#fff" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>
+  <g><circle cx="340" cy="112" r="13" fill="url(#soil)"/><circle cx="318" cy="138" r="8" fill="url(#soil)"/><circle cx="300" cy="156" r="5" fill="url(#soil)"/></g>
+  <g opacity=".95"><ellipse cx="88" cy="88" rx="34" ry="14" fill="url(#cl)"/><circle cx="76" cy="80" r="14" fill="url(#cl)"/><circle cx="98" cy="76" r="17" fill="url(#cl)"/></g>
+  <g opacity=".9"><ellipse cx="350" cy="238" rx="26" ry="10" fill="url(#cl)"/><circle cx="342" cy="232" r="11" fill="url(#cl)"/></g>
+ </svg>
+</section>
+
+<div class="sec" id="tree"><small>MENU STRUCTURE</small><h2>메뉴 구조도 · 할망의 여행 순서대로</h2></div>
+<p class="lead">가운데 할망에서 시작해 ①→⑤ 시계 방향으로 한 바퀴 돌면 하루 여행이 끝나고, 모두의 제주에서 다시 할망의 집으로 돌아와요. 안전은 탭이 아니라 모든 탭을 두르는 고리예요.</p>
+<div class="cycle"><span>🏡 할망의 집</span><em>→</em><span>🧺 흙 모으기 RUN</span><em>→</em><span>🌀 멈춤의 문 PAUSE</span><em>→</em><span>⛰️ 나만의 오름 MOVE</span><em>→</em><span>🌏 모두의 제주</span><em>↺</em></div>
+
 <div class="mm" id="mm">
  <svg class="links" id="links" aria-hidden="true"></svg>
- <div class="core" id="core"><div><div class="face">👵</div><b>할망의<br>미완성 제주</b><small>"제주는 아직 완성되지 않았다.<br>당신이 움직이기 전까지는."</small></div></div>
+ <div class="core" id="core"><div class="ring"></div><span class="safe">🛡️ 늘 켜진 안전 · 차도·밤길 없는 길만</span><div class="orb"><div>
+  <svg viewBox="0 0 100 90" aria-hidden="true"><defs><radialGradient id="hf" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffe9d6"/><stop offset="1" stop-color="#f2b98e"/></radialGradient><linearGradient id="hh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfd3e6"/></linearGradient><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b8bd6"/><stop offset="1" stop-color="#4c5aa8"/></linearGradient></defs>
+   <path d="M18 88 Q22 60 50 58 Q78 60 82 88Z" fill="url(#sk)"/><path d="M30 76 Q50 86 70 76" stroke="#b07446" stroke-width="6" fill="none" stroke-linecap="round"/>
+   <circle cx="50" cy="38" r="22" fill="url(#hf)"/><path d="M28 34 Q30 12 50 12 Q70 12 72 34 Q66 22 50 22 Q34 22 28 34Z" fill="url(#hh)"/><circle cx="50" cy="12" r="8" fill="url(#hh)"/>
+   <path d="M41 39 q3 -3 6 0 M53 39 q3 -3 6 0" stroke="#5a3a2a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M44 47 q6 5 12 0" stroke="#c0543a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="38" cy="45" r="3" fill="#ff9e8a" opacity=".6"/><circle cx="62" cy="45" r="3" fill="#ff9e8a" opacity=".6"/></svg>
+  <b class="brand">설문대할망</b><small>마지막 흙 한 줌을<br>여행객에게 남겼어요</small></div></div></div>
 
- <section class="br b-home" data-link><h3>🏠 홈 <small>매일 여는 미니홈피</small></h3>
-  <div class="n must"><b>오늘의 할망 인사 + RUN · PAUSE · MOVE</b><p>날씨와 기분에 따라 매일 달라지는 AI 할망이 오늘 걸을 길을 권해요</p><span class="why">날씨 걱정 28%</span></div>
-  <div class="n add"><b>오늘 걸어도 될까? 날씨 카드</b><p>비·바람 세기와 "오늘은 숙소에서 이야기 듣기" 대안을 맨 위에</p><span class="who">이하은 · 김정희 · 박소연</span></div>
-  <div class="n add"><b>내 걸음 고르기</b><p>러너 · 가족 · 천천히 · 초보를 고르면 홈이 바뀌어요 (기획서의 새 기능)</p><span class="who">한도윤 · 박소연</span></div>
-  <div class="n nice"><b>오늘의 할망 미션 · 출석 감귤</b><p>매일 들어오고 싶게 만드는 작은 재미</p></div>
-  <div class="n add"><b>언어 · 글자 크기 설정</b><p>English · 日本語, 큰 글씨 모드</p><span class="who">에마 · 김정희</span></div>
+ <section class="br b-home glass" data-link><span class="num">1</span><div class="hd"><svg data-ic="home"></svg><div><h3 class="brand">할망의 집 <span class="tag">HOME</span></h3><p>매일 여는 첫 화면 · 내 방과 할망 인사</p></div></div>
+  <div class="n must"><b>오늘의 할망 인사</b><p>날씨와 기분에 따라 AI 할망이 오늘의 이야기와 길을 권해요</p><span class="why">날씨 걱정 28%</span></div>
+  <div class="n add"><b>오늘 걸어도 될까? 날씨 카드</b><p>비·바람 세기, 실내 이야기 대안, "비 그치면 알려 줘"</p><span class="who">이하은 · 김정희 · 박소연</span></div>
+  <div class="n add"><b>내 걸음 고르기</b><p>러너 · 가족 · 천천히 · 초보 → 집 화면이 바뀌어요</p><span class="who">한도윤 · 박소연</span></div>
+  <div class="n add"><b>언어 · 글자 크기</b><p>English · 日本語 할망 목소리, 큰 글씨 모드</p><span class="who">에마 · 김정희</span></div>
+  <div class="n nice"><b>미니룸 · 옷장</b><p>모은 테왁·현무암으로 방 꾸미기, 감귤로 옷 사기</p></div>
  </section>
 
- <section class="br b-map" data-link><h3>🗺️ 여행지도 <small>코스와 모두의 제주</small></h3>
-  <div class="n must"><b>할망 걸음 짧은 코스</b><p>km 대신 쉬는 곳 개수. 첫 코스는 쉬는 곳 2~3개로 끝나요</p><span class="why">초보 52% 숫자 부담</span></div>
-  <div class="n add"><b>코스 정보 더 보기</b><p>실제 시간, 지붕 있는 쉬는 곳, 아이와 가능, 비 오는 날 가능</p><span class="who">이하은 · 박소연 · 김정희</span></div>
-  <div class="n nice"><b>함께 만드는 가상 제주 지도</b><p>모든 여행객의 오름이 모이는 지도</p><span class="why">러너 36%</span></div>
+ <section class="br b-run glass" data-link><span class="num">2</span><div class="hd"><svg data-ic="soil"></svg><div><h3 class="brand">흙 모으기 <span class="tag">RUN</span></h3><p>할망 걸음으로 세는 신화 코스</p></div></div>
+  <div class="n must"><b>할망 걸음 짧은 코스</b><p>km 대신 쉬는 곳 개수. 첫 코스는 쉬는 곳 2~3개 (성산 · 산방산 · 다랑쉬)</p><span class="why">초보 52% 숫자 부담</span></div>
+  <div class="n add"><b>코스 정보 더 보기</b><p>실제 시간, 지붕 있는 쉬는 곳, 아이와 가능, 비 오는 날 가능</p><span class="who">이하은 · 박소연 · 에마</span></div>
+  <div class="n add"><b>길 안전 확인</b><p>차도 · 밤길 · 비 오는 날 미끄러운 곳 표시</p><span class="who">한도윤 · 박소연</span></div>
+  <div class="n nice"><b>화면 끄기 · 목소리 안내</b><p>걷고 달리는 동안 귀로만 안내</p><span class="why">러너 73%</span></div>
  </section>
 
- <section class="br b-oreum" data-link><h3>⛰️ 내 오름 <small>여행의 결과물</small></h3>
-  <div class="n must"><b>AI가 지어 주는 나만의 오름</b><p>씨앗 선택 + 쉰 횟수로 이름과 신화를 지어요</p><span class="why">초보 52%가 원함</span></div>
-  <div class="n must"><b>오름 카드로 SNS 올리기</b><p>제주어 한마디가 들어간 카드 (엽서 대신)</p><span class="why">여행 뒤 SNS 58%</span></div>
-  <div class="n nice"><b>떠난 뒤에도 자라는 오름 알림</b><p>다른 여행객이 꽃을 남기면 소식이 와요</p></div>
+ <section class="br b-pause glass" data-link><span class="num">3</span><div class="hd"><svg data-ic="door"></svg><div><h3 class="brand">멈춤의 문 <span class="tag">PAUSE</span></h3><p>쉬는 곳에서만 열리는 신화 제주</p></div></div>
+  <div class="n must"><b>멈춤의 문 + 신화 듣기</b><p>멈춘 채 꾹 누르면 성산이 거대한 등잔으로. 첫 이야기는 짧고 쉽게</p><span class="why">신화 듣기 28%</span></div>
+  <div class="n must"><b>느린 사람만 찾는 숨은 보상</b><p>반딧불 흙, 쉴수록 피는 꽃, 숨비새 · 테왁거북</p><span class="why">숨은 보상 28%</span></div>
+  <div class="n nice"><b>숨비소리 쉬는 신호</b><p>쉬는 곳에 닿으면 울리는 해녀의 숨소리</p></div>
  </section>
 
- <section class="br b-room" data-link><h3>🛋️ 미니룸 <small>모은 것을 꾸미는 곳</small></h3>
-  <div class="n nice"><b>아이템으로 방 꾸미기</b><p>테왁, 현무암, 돌하르방…</p></div>
-  <div class="n nice"><b>옷장 (러닝복 · 운동화 · 모자)</b><p>감귤로 사고, 아이템을 찾으면 열려요</p></div>
+ <section class="br b-oreum glass" data-link><span class="num">4</span><div class="hd"><svg data-ic="oreum"></svg><div><h3 class="brand">나만의 오름 <span class="tag">MOVE</span></h3><p>모은 흙과 씨앗으로 태어나는 결과물</p></div></div>
+  <div class="n must"><b>씨앗 고르기 → AI가 짓는 오름</b><p>바람 · 바다 · 보름달 · 나의 소원 + 쉰 횟수로 이름과 신화를 지어요</p><span class="why">초보 52%가 원함</span></div>
+  <div class="n must"><b>오름 카드로 SNS 올리기</b><p>제주어 한마디가 들어간 자랑 카드</p><span class="why">여행 뒤 SNS 58%</span></div>
+  <div class="n nice"><b>제주어 신화 엽서</b><p>육지 친구를 초대하는 엽서</p><span class="why">엽서 14%</span></div>
  </section>
 
- <section class="br b-fr" data-link><h3>💌 친구들 <small>함께하는 제주</small></h3>
-  <div class="n nice"><b>이웃 미니룸 놀러 가기</b><p>설문 4그룹을 닮은 이웃</p></div>
-  <div class="n nice"><b>할망 방명록</b><p>링크를 연 사람들이 함께 써요</p></div>
- </section>
-
- <section class="br b-trip" data-link><h3>🚶 여행 중 화면 <small>RUN을 누르면 열려요</small></h3>
-  <div class="n must"><b>멈춤의 문 + 쉬는 곳 신화 듣기</b><p>멈춘 채 꾹 눌러야 신화 제주가 열려요. 첫 이야기는 짧고 쉽게</p><span class="why">신화 듣기 28%</span></div>
-  <div class="n must"><b>느린 사람만 찾는 숨은 보상</b><p>쉴수록 피는 꽃, 신화 생명체, 아이템</p><span class="why">숨은 보상 28%</span></div>
-  <div class="n nice"><b>화면 끄기 · 목소리 안내</b><p>달리는 동안 귀로만 안내</p><span class="why">러너 73%</span></div>
- </section>
-
- <section class="br b-safe" data-link><h3>🛡️ 늘 켜져 있는 안전 <small>메뉴가 아니라 원칙</small></h3>
-  <div class="n base"><b>차도 · 밤길 확인한 길만 추천</b><p>망설임 1위 "길이 안전한지 모른다" 38%</p></div>
-  <div class="n add"><b>길 안전 확인 (비 · 미끄럼 포함)</b><p>코스마다 차도, 밤길, 비 오는 날 미끄러운 곳 표시</p><span class="who">한도윤 · 박소연</span></div>
+ <section class="br b-all glass" data-link><span class="num">5</span><div class="hd"><svg data-ic="globe"></svg><div><h3 class="brand">모두의 제주 <span class="tag">TOGETHER</span></h3><p>여행이 끝나도 자라는 세계</p></div></div>
+  <div class="n nice"><b>함께 만드는 가상 제주 지도</b><p>모든 여행객의 오름이 모여 100개면 신화의 마을</p><span class="why">러너 36%</span></div>
+  <div class="n nice"><b>떠난 뒤에도 자라는 오름 알림</b><p>누군가 내 오름에 꽃을 남기면 소식이 와요</p></div>
+  <div class="n nice"><b>이웃 미니룸 · 할망 방명록</b><p>다른 여행객의 방에 놀러 가기</p></div>
  </section>
 </div>
 
-<section class="reason">
- <h2>왜 이렇게 구성했나요?</h2>
- <p>이 앱의 중심은 기능이 아니라 <b>설문대할망 이야기</b>라서, 할망을 가운데 두고 탭이 치마폭처럼 뻗어 나가는 마인드맵으로 그렸어요. 이하은은 "어디서부터 걸을지"와 "5km라는 숫자"가 부담이라, <b>짧은 할망 걸음 코스 → 멈춤의 문 → 숨은 보상 → 나만의 오름</b>을 꼭 필요로 두었어요.</p>
- <p>미니룸·친구들은 매일 다시 들어오게 만드는 재미라 '있으면 좋음'으로, 안전은 메뉴가 아니라 모든 코스에 늘 켜진 원칙으로 따로 뒀어요.</p>
+<section class="why-box glass">
+ <h3 class="brand">왜 이렇게 구성했나요?</h3>
+ <p>이 앱은 기능 모음이 아니라 <b>"흙 한 줌이 오름이 되는 이야기"</b>예요. 그래서 탭 이름을 홈·여행지도 같은 기능 이름 대신 세계관의 순서(흙 모으기 → 멈춤의 문 → 나만의 오름 → 모두의 제주)로 바꾸고, 시계 방향으로 놓았어요. 이하은은 탭을 따라 한 바퀴만 돌면 하루 여행이 끝나요.</p>
+ <p>'꼭 필요'는 이하은이 망설이는 <b>숫자 부담</b>과 가장 원한 <b>나만의 오름</b>을 잇는 기능만 남겼어요. 미니룸과 친구들은 따로 탭을 두지 않고 할망의 집과 모두의 제주 안으로 넣었어요.</p>
+ <div class="t"><div><b>🏡 할망의 집</b><s>예전:</s> 홈 + 미니룸</div><div><b>🧺 흙 모으기</b><s>예전:</s> 여행지도의 코스</div><div><b>🌀 멈춤의 문</b><s>예전:</s> 여행 중 화면</div><div><b>⛰️ 나만의 오름</b><s>예전:</s> 내 오름</div><div><b>🌏 모두의 제주</b><s>예전:</s> 공동 지도 + 친구들</div></div>
 </section>
 
 <section id="userflow">
- <h2 class="sec">이용 흐름도 · 여행 둘째 날 아침, 비가 와요</h2>
- <p class="sub2">이하은이 숙소에서 앱을 열고 오늘 걸을 일정을 정할 때까지예요. <span class="k">화면</span> <span class="k dec">◆ 선택</span> <span class="k bad">헤맬 만한 곳</span></p>
+ <div class="sec"><small>USER FLOW</small><h2 class="brand">여행 둘째 날 아침, 비가 와요</h2></div>
+ <p class="lead">이하은이 숙소에서 앱을 열고 오늘 걸을 일정을 정할 때까지예요. <span class="k">화면</span> <span class="k dec">◆ 선택</span> <span class="k bad">헤맬 만한 곳</span></p>
  <div class="uf">
- <div class="ctx">🌧️ <b>둘째 날 오전 9:00 · 친구와 숙소</b> · 창밖은 비, 오후 3시쯤 그칠 예정 · 계획: 낮에는 카페, 저녁에 숙소 근처를 조금 걸어 보기 · 첫날에 '흙 한 줌' 이야기는 이미 봤어요</div>
+ <div class="ctx"><span class="rain">🌧️</span><p><b>둘째 날 오전 9:00 · 친구와 숙소</b><br>창밖은 비, 오후 3시쯤 그칠 예정 · 낮에는 카페, 저녁에 숙소 근처를 조금 걸어 보고 싶어요 · 첫날 '흙 한 줌' 이야기는 이미 봤어요</p></div>
  <ol class="steps">
-  <li class="st"><span class="no">1</span><div><em>🏠 홈</em><b>출석 감귤과 할망 인사</b><p>"비 오는 날엔 오름들이 구름 속에 숨는단다." 오늘의 할망 미션도 보여요.</p></div></li>
-  <li class="st dec bad"><span class="no">2</span><div><em>◆ 선택</em><b>무엇을 누를까?</b><div class="opts"><span>RUN</span><span>PAUSE</span><span>MOVE</span><span class="pick">RUN (여행 시작)</span></div><p class="warn">헤맬 수 있어요: 초보에게 RUN은 "달려야 하는 버튼"처럼 보여요. 비 오는 날 걷기만 해도 되는지, 오늘 나가도 되는지 홈에서 알 수 없어요.</p></div></li>
-  <li class="st"><span class="no">3</span><div><em>오늘의 나</em><b>기분 · 속도 · 날씨 고르기</b><p>설렘 · 천천히 걷기 · 비. 고른 것에 따라 할망 이야기와 오름 모양이 달라져요.</p></div></li>
-  <li class="st bad"><span class="no">4</span><div><em>🗺️ 코스 고르기</em><b>신화 여행 코스 카드 3장</b><p>성산 · 산방산 · 다랑쉬오름 (각 할망 걸음 3)</p><p class="warn">헤맬 수 있어요: 카드에 비 오는 날 가도 되는지, 할망 걸음 3이 실제로 몇 분인지, 숙소에서 얼마나 먼지가 없어요. 비가 오면 갈 '실내 이야기' 대안도 없어요.</p></div></li>
-  <li class="st dec"><span class="no">5</span><div><em>◆ 선택</em><b>어느 길에서 흙을 모을까?</b><div class="opts"><span class="pick">A 성산 · 광치기해변 산책로</span><span>B 산방산</span><span>C 다랑쉬 (걷기만)</span></div></div></li>
-  <li class="st bad"><span class="no">6</span><div><em>🚶 멈춤의 문 미리 보기</em><b>첫 번째 쉬는 곳에서 2초 꾹 누르기</b><p>신화 제주가 열리는 장면을 미리 봐요.</p><p class="warn">헤맬 수 있어요: 비 속에서 휴대폰을 꾹 누르고 있어야 하고, 쉬는 곳에 지붕이 있는지 몰라요. 지금 볼지, 현장에서 볼지도 정하기 어려워요.</p></div></li>
-  <li class="st dec bad"><span class="no">7</span><div><em>◆ 선택</em><b>언제 걸을까?</b><div class="opts"><span>지금 출발</span><span class="pick">비 그친 오후 4시</span></div><p class="warn">헤맬 수 있어요: "비가 그치면 알려 줘" 같은 예약이 없어서, 이하은이 시간을 기억해 다시 앱을 열어야 해요.</p></div></li>
-  <li class="st end"><span class="no">✓</span><div><em>끝 · 약 9:10</em><b>오늘 일정: 오후 4시, 성산 할망 걸음 3 코스</b><p>쉬는 곳에서 숨을 고르고, 저녁에 MOVE로 나만의 오름을 만들 예정이에요.</p></div></li>
+  <li class="st"><span class="no">1</span><div class="card glass"><em>① 🏡 할망의 집</em><b>출석 감귤과 오늘의 할망 인사</b><p>"비 오는 날엔 오름들이 구름 속에 숨는단다."</p></div></li>
+  <li class="st dec bad"><span class="no"><span>2</span></span><div class="card glass"><em>◆ 선택</em><b>무엇부터 누를까?</b><div class="opts"><span>미니룸</span><span>나만의 오름</span><span class="pick">흙 모으러 가기</span></div><p class="warn">헤맬 수 있어요: 비 오는 날 나가도 되는지, 걷기만 해도 되는지 집 화면에서 알 수 없어요. → 날씨 카드</p></div></li>
+  <li class="st"><span class="no">3</span><div class="card glass"><em>오늘의 나</em><b>기분 · 속도 · 날씨 고르기</b><p>설렘 · 천천히 걷기 · 비. 고른 것에 따라 할망 이야기와 오름 모양이 달라져요.</p></div></li>
+  <li class="st bad"><span class="no">4</span><div class="card glass"><em>② 🧺 흙 모으기</em><b>신화 코스 카드 3장</b><p>성산 · 산방산 · 다랑쉬오름 (각 할망 걸음 3)</p><p class="warn">헤맬 수 있어요: 비 오는 날 가도 되는지, 할망 걸음 3이 실제 몇 분인지, 숙소에서 얼마나 먼지가 없어요. → 코스 정보 더 보기</p></div></li>
+  <li class="st dec"><span class="no"><span>5</span></span><div class="card glass"><em>◆ 선택</em><b>어느 길에서 흙을 모을까?</b><div class="opts"><span class="pick">A 성산 · 광치기해변 산책로</span><span>B 산방산</span><span>C 다랑쉬 (걷기만)</span></div></div></li>
+  <li class="st bad"><span class="no">6</span><div class="card glass"><em>③ 🌀 멈춤의 문 미리 보기</em><b>첫 쉬는 곳에서 2초 꾹 누르기</b><p>신화 제주가 열리는 장면을 미리 봐요.</p><p class="warn">헤맬 수 있어요: 비 속에서 휴대폰을 꾹 누르고 있어야 하고, 지붕 있는 쉬는 곳인지 몰라요. → 코스 정보 더 보기</p></div></li>
+  <li class="st dec bad"><span class="no"><span>7</span></span><div class="card glass"><em>◆ 선택</em><b>언제 걸을까?</b><div class="opts"><span>지금 출발</span><span class="pick">비 그친 오후 4시</span></div><p class="warn">헤맬 수 있어요: "비가 그치면 알려 줘" 예약이 없어 시간을 기억해 다시 열어야 해요. → 날씨 카드</p></div></li>
+  <li class="st end"><span class="no">✓</span><div class="card glass"><em>끝 · 약 9:10</em><b>오늘 일정: 오후 4시, 성산 할망 걸음 3 코스</b><p>저녁에 ④ 나만의 오름에서 씨앗을 고르고, ⑤ 모두의 제주에 내 오름을 올릴 예정이에요.</p></div></li>
  </ol>
  </div>
 </section>
 
 <section id="personas">
- <h2 class="sec">다른 페르소나가 이 흐름을 따라가면?</h2>
- <p class="sub2">페르소나 1~3은 <a href="report.html#groups">할망 설문 리포트</a>의 대표 그룹에서 나왔어요. 막히는 곳마다 필요한 메뉴를 위 마인드맵에 <span class="k addk">추가 메뉴</span>로 넣었어요.</p>
+ <div class="sec"><small>PERSONAS</small><h2 class="brand">다른 페르소나가 따라가면?</h2></div>
+ <p class="lead">페르소나 1~3은 <a href="report.html#groups">할망 설문 리포트</a>의 대표 그룹이에요. 막히는 곳마다 필요한 메뉴를 위 구조도에 <span class="k addk">추가 메뉴</span>로 넣었어요.</p>
  <div class="pgrid">
-  <article class="pc em"><h3>🌏 에마 · 외국인 여행자 (가상)</h3><p class="pw">한국어를 거의 못 하고, 혼자 제주를 걸어요.</p>
-   <ul><li><b>1단계부터 막혀요.</b> 할망 인사, 제주어, 신화가 모두 한국어라 세계관을 이해할 수 없어요. → <i>언어 설정</i> (할망 목소리도 영어로)</li>
-   <li><b>2단계</b> RUN·PAUSE·MOVE는 영어라 읽히지만, 무엇을 하는 버튼인지 설명이 한국어예요. → <i>언어 설정</i></li>
-   <li><b>4단계</b> 코스가 실제 어디인지, 어떻게 가는지 알 수 없어요. → <i>코스 정보 더 보기</i></li></ul>
-   <p class="ev">할망 설문에는 외국인 응답이 없어서, 지금제주 설문의 외국어 요청(7개)을 참고해 그린 가상 인물이에요.</p></article>
-  <article class="pc"><h3>🏃 한도윤 · 제주에 달리러 오는 러너</h3><p class="pw">러닝 크루와 아침마다 해안도로를 달려요.</p>
-   <ul><li><b>2단계</b> 화면 끄기·목소리 안내를 홈에서 찾을 수 없어요. → <i>내 걸음 고르기</i> (러너를 고르면 바로 보여 주기)</li>
+  <article class="pc glass em"><div class="top"><span class="av" style="background:radial-gradient(circle at 35% 30%,#e9fffb,#9fe5da)">🌏</span><div><h3>에마 · 외국인 여행자 (가상)</h3><p class="pw">한국어를 거의 못 하고, 혼자 제주를 걸어요</p></div></div>
+   <ul><li><b>1단계부터</b> 할망 인사, 제주어, 신화가 모두 한국어예요. → <i>언어 · 글자 크기</i> (할망 목소리도 영어로)</li>
+   <li><b>4단계</b> 코스가 실제 어디인지, 어떻게 가는지 몰라요. → <i>코스 정보 더 보기</i></li></ul>
+   <p class="ev">할망 설문에는 외국인 응답이 없어, 지금제주 설문의 외국어 요청(7개)을 참고한 가상 인물이에요.</p></article>
+  <article class="pc glass"><div class="top"><span class="av" style="background:radial-gradient(circle at 35% 30%,#fff3e0,#ffc98a)">🏃</span><div><h3>한도윤 · 제주에 달리러 오는 러너</h3><p class="pw">러닝 크루와 아침마다 해안도로를 달려요</p></div></div>
+   <ul><li><b>2단계</b> 화면 끄기·목소리 안내를 할망의 집에서 찾을 수 없어요. → <i>내 걸음 고르기</i></li>
    <li><b>4단계</b> 비 오는 해안도로가 미끄러운지, 차가 많은지 몰라요. → <i>길 안전 확인</i></li></ul>
    <p class="ev">근거: 러너 64%가 길 안전 걱정, 73%가 화면 끄기·목소리 안내를 원함</p></article>
-  <article class="pc"><h3>👨‍👩‍👧 박소연 · 아이와 함께 걷는 가족</h3><p class="pw">여덟 살 딸, 남편과 짧은 오름과 산책로를 찾아요.</p>
-   <ul><li><b>4단계</b> 아이 걸음으로 갈 수 있는지, 비를 피할 쉬는 곳이 있는지 몰라요. → <i>코스 정보 더 보기</i> (아이와 가능 · 지붕 있는 쉬는 곳)</li>
-   <li><b>2단계</b> 비 오는 날 아이와 숙소에서 할 거리가 없어요. → <i>날씨 카드</i>의 실내 이야기 대안</li></ul>
+  <article class="pc glass"><div class="top"><span class="av" style="background:radial-gradient(circle at 35% 30%,#fff0f5,#ffb3c9)">👨‍👩‍👧</span><div><h3>박소연 · 아이와 함께 걷는 가족</h3><p class="pw">여덟 살 딸, 남편과 짧은 길을 찾아요</p></div></div>
+   <ul><li><b>4단계</b> 아이 걸음으로 갈 수 있는지, 비를 피할 쉬는 곳이 있는지 몰라요. → <i>코스 정보 더 보기</i></li>
+   <li><b>2단계</b> 비 오는 날 아이와 숙소에서 할 거리가 없어요. → <i>날씨 카드</i>의 실내 이야기</li></ul>
    <p class="ev">근거: 체력·길 안전 걱정 각 60%, 신화 듣기 70%·숨은 보상 60%를 원함</p></article>
-  <article class="pc"><h3>🌿 김정희 · 천천히 걷는 어른 여행자</h3><p class="pw">남편과 오름을 하나씩 천천히 올라요.</p>
-   <ul><li><b>3단계</b> 날씨를 '비'로 고를 뿐, 바람이 얼마나 센지, 오름에 올라도 되는지 알려 주지 않아요. → <i>날씨 카드</i></li>
-   <li><b>1~2단계</b> 글씨가 작고 버튼 이름이 영어라 낯설어요. → <i>글자 크기 설정</i></li></ul>
+  <article class="pc glass"><div class="top"><span class="av" style="background:radial-gradient(circle at 35% 30%,#f1fbe9,#b8e39a)">🌿</span><div><h3>김정희 · 천천히 걷는 어른 여행자</h3><p class="pw">남편과 오름을 하나씩 천천히 올라요</p></div></div>
+   <ul><li><b>3단계</b> 날씨를 '비'로 고를 뿐, 바람이 얼마나 센지, 오름에 올라도 되는지 몰라요. → <i>날씨 카드</i></li>
+   <li><b>1~2단계</b> 글씨가 작고 RUN·PAUSE 같은 영어가 낯설어요. → <i>언어 · 글자 크기</i></li></ul>
    <p class="ev">근거: 83%가 날씨를 걱정, 83%가 이야기 안내를 듣겠다고 함</p></article>
  </div>
- <div class="added"><b>새로 넣은 메뉴 6개</b> · 홈: 날씨 카드, 내 걸음 고르기, 언어·글자 크기 설정 · 여행지도: 코스 정보 더 보기 · 안전: 길 안전 확인 (비·미끄럼) · 흐름 7단계용 "비 그치면 알려 줘"는 날씨 카드에 함께 넣어요<br><small>가장 많은 페르소나를 풀어 주는 건 <b>날씨 카드</b>(이하은·김정희·박소연)와 <b>코스 정보 더 보기</b>(이하은·박소연·에마)예요.</small></div>
+ <div class="added glass"><b>새로 넣은 메뉴 6개</b> · 🏡 할망의 집: 날씨 카드, 내 걸음 고르기, 언어·글자 크기 · 🧺 흙 모으기: 코스 정보 더 보기, 길 안전 확인<br><small>가장 많은 페르소나를 풀어 주는 건 <b>날씨 카드</b>(이하은·김정희·박소연)와 <b>코스 정보 더 보기</b>(이하은·박소연·에마)예요.</small></div>
 </section>
 
 <p class="foot">근거: <a href="report.html">할망 설문 리포트</a> · <a href="../1일차/기획서.html">할망 기획서</a> (AI로 만든 가상 응답 50건 기준) · 지금제주 흐름도는 <a href="../flow.html">여기</a></p>
 </main>
 <script>
+let gid=0;
+function g(stops,type){const id='g'+(++gid);const s=stops.map((c,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${c}"/>`).join('');
+ return [id,type==='lin'?`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${s}</linearGradient>`:`<radialGradient id="${id}" cx=".35" cy=".3" r=".8">${s}</radialGradient>`]}
+const IC={
+ home(){const [r,rd]=g(['#ff9b7a','#e5553a','#b03a26'],'lin'),[w,wd]=g(['#fffaf2','#f3dfc4']),[d,dd]=g(['#b98055','#7a4a2a'],'lin');
+  return `<defs>${rd}${wd}${dd}</defs><ellipse cx="32" cy="58" rx="20" ry="3.5" fill="#000" opacity=".12"/><rect x="14" y="28" width="36" height="28" rx="6" fill="url(#${w})"/><path d="M8 31 L32 10 L56 31 Q57 35 53 35 L11 35 Q7 35 8 31Z" fill="url(#${r})"/><rect x="27" y="40" width="11" height="16" rx="4" fill="url(#${d})"/><circle cx="20" cy="43" r="4" fill="#9fd4ff"/><circle cx="19" cy="42" r="1.4" fill="#fff"/><path d="M17 24 l8 -7" stroke="#fff" stroke-width="2.4" fill="none" opacity=".5" stroke-linecap="round"/>`},
+ soil(){const [b,bd]=g(['#f3c88e','#c58a4c','#8d5a2b']),[s,sd]=g(['#e9b98a','#a86a3c','#6f4022']);
+  return `<defs>${bd}${sd}</defs><ellipse cx="32" cy="58" rx="20" ry="3.5" fill="#000" opacity=".12"/><path d="M10 30 Q32 24 54 30 L49 53 Q32 60 15 53Z" fill="url(#${b})"/><path d="M15 36 Q32 40 50 36 M14 44 Q32 49 51 44" stroke="#7a4a22" stroke-width="1.6" fill="none" opacity=".5"/><ellipse cx="32" cy="29" rx="22" ry="6" fill="#7a4a22"/><circle cx="25" cy="24" r="8" fill="url(#${s})"/><circle cx="37" cy="22" r="9" fill="url(#${s})"/><circle cx="31" cy="17" r="6" fill="url(#${s})"/><circle cx="46" cy="11" r="2.6" fill="#fff38a"/><circle cx="51" cy="17" r="1.6" fill="#fff38a"/>`},
+ door(){const [a,ad]=g(['#c9b5ff','#8b5cf6','#5b34c4']),[p,pd]=g(['#fff7c2','#ffd36b','#ff9f3c']);
+  return `<defs>${ad}${pd}</defs><ellipse cx="32" cy="58" rx="20" ry="3.5" fill="#000" opacity=".12"/><path d="M12 56 L12 30 Q12 8 32 8 Q52 8 52 30 L52 56Z" fill="url(#${a})"/><path d="M19 56 L19 31 Q19 15 32 15 Q45 15 45 31 L45 56Z" fill="url(#${p})"/><path d="M32 24 q8 0 8 8 q0 7 -7 7 q-5 0 -5 -5 q0 -3 3 -3" stroke="#c86a1a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M16 22 q4 -8 12 -9" stroke="#fff" stroke-width="2.4" fill="none" opacity=".55" stroke-linecap="round"/>`},
+ oreum(){const [m,md]=g(['#b6f08f','#4fbf5a','#2a8a40']),[s,sd]=g(['#fff0b0','#ffc73a']);
+  return `<defs>${md}${sd}</defs><ellipse cx="32" cy="57" rx="24" ry="4" fill="#000" opacity=".12"/><path d="M4 54 Q14 22 32 20 Q50 22 60 54Z" fill="url(#${m})"/><ellipse cx="32" cy="23" rx="10" ry="3.4" fill="#2a8a40"/><path d="M16 36 q6 -10 14 -12" stroke="#fff" stroke-width="2.4" fill="none" opacity=".5" stroke-linecap="round"/><path d="M32 2 l2.6 5.4 5.9.8 -4.3 4.1 1 5.8 -5.2-2.8 -5.2 2.8 1-5.8 -4.3-4.1 5.9-.8z" fill="url(#${s})" stroke="#e59a10" stroke-width="1"/>`},
+ globe(){const [o,od]=g(['#bfe6ff','#4aa8f0','#1f6fc4']),[l,ld]=g(['#bff59a','#53b94e']);
+  return `<defs>${od}${ld}</defs><ellipse cx="32" cy="58" rx="18" ry="3.5" fill="#000" opacity=".12"/><circle cx="32" cy="31" r="23" fill="url(#${o})"/><path d="M16 22 q8 -4 12 2 q4 6 -2 9 q-6 2 -6 8 q-6 -6 -4 -19Z M36 14 q10 2 14 10 q-6 2 -8 -2 q-4 -2 -6 -8Z M34 40 q8 -4 12 2 q-2 8 -10 10 q-4 -6 -2 -12Z" fill="url(#${l})"/><ellipse cx="32" cy="31" rx="29" ry="8" fill="none" stroke="#ffb020" stroke-width="2.2" stroke-dasharray="3 4" transform="rotate(-18 32 31)"/><path d="M18 18 q6 -7 14 -8" stroke="#fff" stroke-width="2.6" fill="none" opacity=".6" stroke-linecap="round"/>`}
+};
+document.querySelectorAll('svg[data-ic]').forEach(s=>{s.setAttribute('viewBox','0 0 64 64');s.innerHTML=IC[s.dataset.ic]()});
 function drawLinks(){
  const mm=document.getElementById('mm'),svg=document.getElementById('links'),core=document.getElementById('core');
  if(getComputedStyle(svg).display==='none')return;
  const R=mm.getBoundingClientRect(),c=core.getBoundingClientRect(),cx=c.left+c.width/2-R.left,cy=c.top+c.height/2-R.top;
  svg.setAttribute('viewBox',`0 0 ${R.width} ${R.height}`);
- const cols={'b-home':'#ff8a1f','b-map':'#2f8ee8','b-oreum':'#3faa45','b-room':'#f0567c','b-fr':'#8a63d9','b-safe':'#4d5b78','b-trip':'#f0a21f'};
- svg.innerHTML=[...mm.querySelectorAll('[data-link]')].map(el=>{const b=el.getBoundingClientRect(),x=b.left+b.width/2-R.left,y=b.top+b.height/2-R.top,k=[...el.classList].find(c=>cols[c]);
-  const mx=(cx+x)/2,my=(cy+y)/2;return `<path d="M${cx} ${cy}Q${mx} ${cy} ${x} ${y}" stroke="${cols[k]}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>`}).join('');
+ let defs='',paths='';
+ [...mm.querySelectorAll('[data-link]')].forEach((el,i)=>{const b=el.getBoundingClientRect(),x=b.left+b.width/2-R.left,y=b.top+b.height/2-R.top,col=getComputedStyle(el).getPropertyValue('--c').trim();
+  const d=`M${cx} ${cy}Q${(cx+x)/2} ${cy} ${x} ${y}`;
+  defs+=`<linearGradient id="lk${i}" gradientUnits="userSpaceOnUse" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"><stop offset="0" stop-color="#ffcf9e"/><stop offset="1" stop-color="${col}"/></linearGradient>`;
+  paths+=`<path d="${d}" stroke="url(#lk${i})" stroke-width="12" fill="none" stroke-linecap="round" opacity=".28"/><path d="${d}" stroke="url(#lk${i})" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-dasharray="1 10"/>`});
+ svg.innerHTML=`<defs>${defs}</defs>${paths}`;
 }
 addEventListener('load',drawLinks);addEventListener('resize',drawLinks);
 if(document.fonts)document.fonts.ready.then(drawLinks);
