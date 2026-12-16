@@ -256,6 +256,11 @@ td.n{text-align:right}
     </li>
   </ol>
 
+  <h2 class="sec">대표 그룹 4가지</h2>
+  <p class="secnote" id="seg-note"></p>
+  <div class="card" id="seg-overview"></div>
+  <div id="groups"></div>
+
   <h2 class="sec">기본 정보</h2>
   <div id="q1"></div>
   <div id="q2"></div>
@@ -284,6 +289,24 @@ td.n{text-align:right}
   <p class="foot">원본 데이터: <a href="설문결과.xlsx">할망/설문결과.xlsx</a> · 설문지: <a href="설문지.html">할망/설문지.md</a> · 설문 화면: <a href="survey.html">할망/survey.html</a> · <a href="../">작업 모음으로</a></p>
 </div>
 <div id="tip" role="tooltip"></div>
+
+<!-- 대표 그룹과 페르소나. 위에서부터 먼저 맞는 그룹에 넣어요 (rule 은 화면에 보여 줄 기준 설명) -->
+<script type="application/json" id="segments-data">
+[
+  {"id":"g1","icon":"🏃","name":"제주에 달리러 오는 러너","rule":"3번 \"일주일에 3번 이상\" 또는 2번 \"단체·러닝 모임\"",
+   "desc":"평소 자주 달리거나 러닝 모임과 함께 온 사람들이에요. 낯선 제주의 길이 안전한지를 가장 걱정해요.",
+   "persona":{"name":"한도윤 (33세, 러닝 크루 회원)","travel":"러닝 크루 친구들과 2박 3일 동안 제주에 와서 아침마다 해안도로를 달려요.","goal":"낯선 제주에서도 차 걱정 없이 바다를 보며 기분 좋게 달리고 싶어요.","pain":"해안도로는 차가 많고, 해가 지면 길이 어두워요. 달리면서 휴대폰 화면을 보기도 어려워요.","wish":"화면을 끄고 목소리로만 받는 안내, 함께 채워 가는 가상 제주 지도","quote":"화면 안 보고 귀로만 길을 알 수 있으면 제주 바다만 보며 달릴 수 있어요."}},
+  {"id":"g2","icon":"👨‍👩‍👧","name":"아이와 함께 걷는 가족","rule":"2번 \"가족 (아이 동반)\"",
+   "desc":"아이와 함께 온 30~40대 부모예요. 아이 체력과 길 안전을 걱정하지만, 이야기와 숨은 보상에는 관심이 가장 많아요.",
+   "persona":{"name":"박소연 (38세, 여덟 살 딸 엄마)","travel":"방학에 남편, 딸과 3박 4일 동안 제주에 와서 짧은 오름과 바닷가 산책로를 찾아다녀요.","goal":"아이가 지루해하지 않고 끝까지 즐겁게 걷게 하고 싶어요.","pain":"아이 걸음으로 갈 수 있는 길인지, 중간에 쉴 곳이 있는지 몰라 늘 걱정돼요.","wish":"쉬는 곳에서 듣는 신화 이야기, 천천히 걸어야 찾을 수 있는 숨은 보상","quote":"보물찾기처럼 걸으면 아이가 먼저 '더 걷자'고 할 것 같아요."}},
+  {"id":"g3","icon":"🌿","name":"천천히 걷는 어른 여행자","rule":"1번 \"50대\" 또는 \"60대 이상\"",
+   "desc":"가족과 천천히 걷는 여행을 즐기는 50대 이상이에요. 날씨를 가장 걱정하고, 제주 신화를 이미 잘 알아요.",
+   "persona":{"name":"김정희 (57세, 남편과 여행)","travel":"남편과 봄가을마다 제주에 와서 오름을 하나씩 천천히 올라 보는 게 즐거움이에요.","goal":"무리하지 않고 제주의 자연과 옛이야기를 깊이 즐기고 싶어요.","pain":"바람이 센 날에는 오름에 오르기 겁나고, 중간에 쉴 곳이 어디쯤 있는지 몰라 망설여요.","wish":"쉬는 곳에서 듣는 신화 이야기, km 대신 쉬는 곳 개수로 세는 안내","quote":"오름마다 얽힌 이야기를 들으며 쉬엄쉬엄 오르면 하나도 안 힘들 거예요."}},
+  {"id":"g4","icon":"🌱","name":"가끔 걷는 초보 여행자","rule":"위 세 그룹에 들지 않은 사람",
+   "desc":"친구·연인이나 혼자 온 20~30대로, 운동을 자주 하지 않아요. 가장 큰 그룹이고 앱 사용 의향도 가장 높아요.",
+   "persona":{"name":"이하은 (25세, 대학원생)","travel":"친구와 3박 4일 동안 제주에 와서 카페와 바다를 돌다가, 저녁에 숙소 근처를 조금 걸어 봐요.","goal":"운동이라기보다 제주를 내 발로 걸어 본 추억을 남기고 싶어요.","pain":"'5km'라는 숫자만 봐도 부담되고, 어디서부터 걸어야 할지 몰라 숙소 근처만 돌아요.","wish":"AI가 만들어 주는 나만의 오름, 천천히 걸어야 찾을 수 있는 숨은 보상","quote":"나만의 오름이 생긴다면 친구들한테 바로 자랑할 것 같아요."}}
+]
+</script>
 
 <script>
 /* 할망/설문결과.xlsx 에서 꺼낸 원본 응답 (첫 줄은 문항 제목) */
@@ -603,6 +626,70 @@ const GROUPS = [
   });
   body.appendChild(q);
   card('q10', title(10), `내용이 있는 응답 ${texts.length}개 · 비어 있는 응답 ${N - texts.length}개 제외 · 비슷한 내용끼리 묶어 많은 순서로 정렬`, body, items, texts.length);
+}
+
+/* ---------- 대표 그룹 (위에서부터 먼저 맞는 그룹에 넣음) ---------- */
+const SEGMENTS = JSON.parse(document.getElementById('segments-data').textContent);
+const SEG_RULE = {
+  g1: r => r[3] === '일주일에 3번 이상' || r[2] === '단체·러닝 모임',
+  g2: r => r[2] === '가족 (아이 동반)',
+  g3: r => ['50대','60대 이상'].includes(r[1]),
+  g4: r => true
+};
+const segOf = r => SEGMENTS.findIndex(s => SEG_RULE[s.id](r));
+function tally(rs, col, multi, exclude = []){
+  const m = new Map();
+  rs.forEach(r => (multi ? splitMulti(r[col]) : [r[col]]).filter(x => x && !exclude.includes(x)).forEach(x => m.set(x, (m.get(x) || 0) + 1)));
+  return [...m].sort((a, b) => b[1] - a[1]);
+}
+const topK = (list, base, k) => list.slice(0, k).map(([l, n]) => `${l} ${pct(n, base)}%`).join(' · ');
+const ties = (list, base) => { const top = list.filter(x => x[1] === list[0][1]); return top.map(x => x[0]).join(' · ') + ` (${top.length > 1 ? '각 ' : ''}${pct(top[0][1], base)}%)`; };
+function segFacts(rs){
+  const n = rs.length;
+  return [
+    ['동행', topK(tally(rs, 2), n, 3)],
+    ['연령', topK(tally(rs, 1), n, 2)],
+    ['평소 운동', topK(tally(rs, 3), n, 2)],
+    ['가장 큰 망설임', ties(tally(rs, 4, true, ['망설여지는 것이 없다']), n)],
+    ['가장 원하는 기능', ties(tally(rs, 8, true, ['쓰고 싶은 기능이 없다']), n)],
+    ['이야기 안내', `"들어 볼 것 같다" ${pct(rs.filter(r => r[6] === '들어 볼 것 같다').length, n)}%`],
+    ['앱 사용 의향', `"쓸 것 같다" ${pct(rs.filter(r => r[9] === '쓸 것 같다').length, n)}%`]
+  ];
+}
+{
+  const members = SEGMENTS.map((s, i) => ROWS.filter(r => segOf(r) === i));
+  // 확인: 한 사람씩 "가장 닮은 그룹"에 다시 넣어 보고, 원래 그룹과 같은지 셈 (동행·운동 습관·망설임·원하는 기능)
+  const tok = r => ['W:' + r[2], 'E:' + r[3], ...splitMulti(r[4]).filter(x => x !== '망설여지는 것이 없다').map(x => 'P:' + x), ...splitMulti(r[8]).map(x => 'F:' + x)];
+  const prof = members.map(rs => { const m = {}; rs.forEach(r => new Set(tok(r)).forEach(t => m[t] = (m[t] || 0) + 1 / rs.length)); return m; });
+  const same = ROWS.filter(r => { const t = [...new Set(tok(r))]; const sc = prof.map(p => t.reduce((a, x) => a + (p[x] || 0), 0)); return sc.indexOf(Math.max(...sc)) === segOf(r); }).length;
+  document.getElementById('seg-note').innerHTML = `평소 운동 습관, 동행, 나이로 네 그룹을 나눴어요. 동행·운동 습관·망설임·원하는 기능으로 한 사람씩 가장 닮은 그룹에 다시 넣어 보면 <b>${N}명 중 ${same}명(${pct(same, N)}%)</b>이 원래 그룹에 들어가요. 페르소나는 그룹의 특징을 한 사람으로 그려 본 <b>가상 인물</b>이에요.`;
+
+  const items = SEGMENTS.map((s, i) => ({label:`${s.icon} ${s.name}`, n:members[i].length}));
+  const ov = document.getElementById('seg-overview');
+  ov.innerHTML = `<h3>응답자 ${N}명은 이렇게 나뉘어요</h3><p class="meta">막대 하나 = 응답자 전체</p>`;
+  ov.appendChild(seg(items, N, CAT));
+  const facts = members.map(segFacts);
+  const d = document.createElement('details');
+  d.innerHTML = `<summary>표로 보기</summary><div class="hm-wrap"><table><thead><tr><th>그룹</th><th class="n">인원</th>${facts[0].map(f => `<th>${f[0]}</th>`).join('')}</tr></thead><tbody>${
+    SEGMENTS.map((s, i) => `<tr><td>${esc(s.name)}</td><td class="n">${members[i].length}명 · ${pct(members[i].length, N)}%</td>${facts[i].map(f => `<td>${esc(f[1])}</td>`).join('')}</tr>`).join('')
+  }</tbody></table></div>`;
+  ov.appendChild(d);
+
+  const box = document.getElementById('groups');
+  SEGMENTS.forEach((s, i) => {
+    const p = s.persona, n = members[i].length;
+    box.insertAdjacentHTML('beforeend', `<section class="card group" id="${s.id}">
+      <div class="gh"><i style="background:var(${CAT[i].v})"></i><h3>${s.icon} ${esc(s.name)}</h3><span class="gn">${n}명 · ${pct(n, N)}%</span></div>
+      <p class="meta">${esc(s.desc)} · 기준: ${esc(s.rule)}</p>
+      <dl class="facts">${facts[i].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      <div class="persona">
+        <div class="ph"><span class="badge">페르소나 · 가상 인물</span><b>${esc(p.name)}</b></div>
+        <p>${esc(p.travel)}</p>
+        <dl><dt>바라는 것</dt><dd>${esc(p.goal)}</dd><dt>불편한 점</dt><dd>${esc(p.pain)}</dd><dt>원하는 기능</dt><dd>${esc(p.wish)}</dd></dl>
+        <blockquote>“${esc(p.quote)}”</blockquote>
+      </div>
+    </section>`);
+  });
 }
 
 /* ---------- 요약 숫자 ---------- */
