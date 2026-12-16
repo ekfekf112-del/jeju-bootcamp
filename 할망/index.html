@@ -223,7 +223,7 @@ textarea{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:14
    오름 정보: ../oreums.json (이름·위치·높이·걷는 시간·계절·이야기·주의)
    날씨, 다른 여행자의 오름, '신화 세계' 연출은 예시와 창작이에요. */
 const HAL='<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#halmang"/></svg>';
-const GOAL=10; // 마지막 조각을 채우는 흙
+const GOAL=6; // 마지막 조각을 채우는 흙 (오름 하나를 끝까지 걸으면 채워져요)
 const MYTH={ // 멈춤의 문 너머 신화 세계 (이 앱의 상상, 창작)
  'seongsan-ilchulbong':{world:'거대한 등잔',glow:'#FFC46B',icon:'🪔',imag:'할망이 밤새 바느질하던 날, 이 봉우리 꼭대기에 등잔불을 켜 두었단다. 해가 뜰 때 붉게 빛나는 건 그 불씨가 아직 남아서야.'},
  'saebyeol-oreum':{world:'내려앉은 샛별',glow:'#FFF3A8',icon:'⭐',imag:'길 잃은 샛별 하나가 할망 치마폭에 톡 떨어져 언덕이 되었단다. 가을 억새가 은빛인 건 별가루가 묻어서지.'},
@@ -232,6 +232,8 @@ const MYTH={ // 멈춤의 문 너머 신화 세계 (이 앱의 상상, 창작)
  'halmang-start':{world:'흙을 나르는 밤',glow:'#FFC46B',icon:'🧺',imag:'그날 밤 할망은 마지막 흙 한 줌을 치마폭 주머니에 몰래 남겨 두었단다. 그게 지금 네가 모으는 흙이야.'},
  'ttarabi-oreum':{world:'땅할아버지와 손주 오름들',glow:'#FFD3A0',icon:'👴',imag:'땅할아버지가 굼부리 세 개에 손주 오름들을 앉혀 두고 옛이야기를 들려주는 자리란다.'}
 };
+// 세 번째 쉬는 곳부터 만나는 숨은 보물 (창작)
+const SECRETS=[['✨','반딧불 흙','천천히 걸은 사람 발밑에서만 반짝이는 흙이란다. 바구니에 한 줌 더 담아 두마.'],['🐦','숨비새','해녀의 숨비소리를 따라 우는 작은 새란다. 네가 쉬어 가는 걸 보고 날아왔구나.'],['🐢','테왁거북','해녀의 테왁처럼 둥근 등딱지를 가진 거북이야. 느린 걸음을 좋아한단다.'],['🪨','작은 오백장군','오백장군 바위의 막내란다. 오래 앉아 있던 너를 친구로 여기는구나.']];
 const WALKS={beginner:['🌱','처음 걸어요','짧은 길과 숨은 보물부터'],runner:['🏃','달리러 왔어요','화면 끄고 목소리 안내'],family:['👨‍👩‍👧','아이와 함께','짧은 길, 보물찾기'],slow:['🌿','천천히 이야기 따라','쉬며 듣는 깊은 이야기']};
 const SEEDS={wind:['🌬️','제주의 바람','바람품은'],sea:['🌊','바다의 기억','물결안은'],moon:['🌕','보름달의 빛','달빛내린'],wish:['💌','나의 소원','소원담은']};
 const OTHERS=[ // 모두의 제주: 다른 여행자의 오름 (예시)
@@ -244,7 +246,7 @@ const HOME_STORY={id:'halmang-start',name:'설문대할망',location:{area:'어�
 
 /* ===== 상태 (이 기기에 저장) ===== */
 const KEY='halmang-piece';
-const S=Object.assign({homeStory:false,started:false,walk:'beginner',soil:0,visited:[],rests:0,firefly:0,cur:null,step:0,seed:null,wish:'',born:null,flowers:{},big:false,lang:'ko',weather:'good'},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}})());
+const S=Object.assign({plan:null,rainAlert:false,homeStory:false,started:false,walk:'beginner',soil:0,visited:[],rests:0,firefly:0,cur:null,step:0,seed:null,wish:'',born:null,flowers:{},big:false,lang:'ko',weather:'good'},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}})());
 let SAVE_WARNED=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!SAVE_WARNED){SAVE_WARNED=true;setTimeout(()=>toast('이 브라우저에서는 이번 기록이 남지 않아요'),300)}}};
 
@@ -257,7 +259,9 @@ const halSteps=o=>Math.max(2,Math.round(o.walk.roundTripMin/30)); // 할망 걸�
 const stepIcons=n=>'<span class="steps" aria-hidden="true">'+'<i></i>'.repeat(n)+'</span>';
 const soilDots=()=>'<span class="steps" aria-label="흙 바구니">'+Array.from({length:GOAL},(_,i)=>`<i style="${i<Math.min(S.soil,GOAL)?'':'background:#EADFCF'}"></i>`).join('')+'</span>';
 const pct=()=>S.born?100:Math.min(97,Math.round(S.soil/GOAL*100));
-const safety=o=>o.notice&&/통제|조심|강한/.test(o.notice)?'care':(S.weather==='wind'&&o.height.relativeM>150?'care':'good');
+const badDay=()=>S.weather!=='good';
+const safety=o=>S.weather==='rain'?'care':o.notice&&/통제|조심|강한/.test(o.notice)?'care':(S.weather==='wind'&&o.height.relativeM>150?'care':'good');
+const TIMES={after:['🌤️','비 그친 뒤 오후 4시쯤','오늘 16:00'],evening:['🌇','오늘 저녁 숙소 근처','오늘 18:00'],morning:['🌅','내일 아침 일찍','내일 09:00']};
 const SAFE={good:'걷기 좋음',care:'조심',rest:'오늘은 쉬기'};
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>el.classList.remove('on'),2200)}
 function piece(){$('#pieceBar').style.width=pct()+'%';$('#pieceTxt').textContent=pct()+'%'}
@@ -299,7 +303,7 @@ function isle(w,h,opt={}){
 const view=$('#view'),tabbar=$('#tabbar'),dev=$('#device');
 let stack=[];
 const TABS=['home','soil','gate','mine','all'];
-const TABOF={home:'home',weather:'home',settings:'home',soil:'soil',oreum:'soil',gate:'gate',arrive:'gate',door:'gate',myth:'gate',mine:'mine',seed:'mine',birth:'mine',card:'mine',all:'all'};
+const TABOF={home:'home',weather:'home',settings:'home',soil:'soil',oreum:'soil',later:'soil',gate:'gate',arrive:'gate',door:'gate',myth:'gate',mine:'mine',seed:'mine',birth:'mine',card:'mine',all:'all'};
 const DARK=['intro','walking','door'];
 function go(name,arg,opt={}){if(opt.tab)stack=[{name,arg}];else if(opt.replace)stack[stack.length-1]={name,arg};else stack.push({name,arg});history.pushState({},'');render()}
 function back(){if(stack.length>1){stack.pop();render()}}
@@ -354,13 +358,15 @@ promise:()=>`
 
 /* 1-1 할망의 집 */
 home:()=>{
- const w=S.weather==='good'?['☀️','오늘은 걷기 좋아요','바람 3m/s · 비 없음','good']:['🌬️','바람이 세요','바람 12m/s · 능선은 조심','care'];
+ const w=S.weather==='good'?['☀️','오늘은 걷기 좋아요','바람 3m/s · 비 없음','good']:S.weather==='rain'?['🌧️','비가 와요',`오후 3시쯤 그칠 예정${S.rainAlert?' · 그치면 알림 🔔':''}`,'care']:['🌬️','바람이 세요','바람 12m/s · 능선은 조심','care'];
+ const pl=S.plan&&O(S.plan.id);
  const ms=[[S.visited.length>0,'오름 하나에서 흙 모으기'],[S.rests>0,'쉬는 곳에서 멈춤의 문 열기'],[!!S.born,'마지막 조각 채우기']];
  const p=pct(), next=OREUMS.filter(o=>!S.visited.includes(o.id)).sort((a,b)=>a.walk.roundTripMin-b.walk.roundTripMin)[0];
  return `
  <div class="nav"><h1>왔구나, 우리 손주</h1><button class="ic" data-go="settings" data-push="1" aria-label="설정" style="margin-left:auto">⚙️</button></div>
- ${say(S.born?`네 <b>${S.born.name}</b>에 오늘도 바람이 머물다 갔단다.`:p>=100?'흙이 다 모였구나! 이제 씨앗을 심으러 가자.':S.weather==='good'?'오늘은 바람이 순하구나. 오름 하나 <b>천천히</b> 다녀오렴.':'오늘은 바람이 세구나. 능선 말고 짧은 길로 가자.')}
- ${p>=100&&!S.born?`<button class="btn pri full" data-go="seed" data-push="1">씨앗 심으러 갈게요 🌱</button>`:next&&!S.born?(S.weather==='wind'?`<button class="btn pri full" data-go="gate">🏠 숙소에서 할망 이야기 들을게요</button>`:`<button class="btn pri full" data-go="oreum:${next.id}" data-push="1">오늘은 ${next.name}에서 흙 모을게요</button>`):`<button class="btn pri full" data-go="${S.born?'all':'soil'}">${S.born?'모두의 제주 보러 갈게요':'흙 모으러 갈게요'}</button>`}
+ ${say(S.born?`네 <b>${S.born.name}</b>에 오늘도 바람이 머물다 갔단다.`:p>=100?'흙이 다 모였구나! 이제 씨앗을 심으러 가자.':pl?`${TIMES[S.plan.when][1]}에 <b>${pl.name}</b> 가기로 했지? 할망이 부를게.`:S.weather==='good'?'오늘은 바람이 순하구나. 오름 하나 <b>천천히</b> 다녀오렴.':S.weather==='rain'?'비 오는 동안엔 집에서 <b>이야기</b> 듣고, 그치면 나가자꾸나.':'오늘은 바람이 세구나. 능선 말고 짧은 길로 가자.')}
+ ${pl&&!S.born&&p<100?`<div class="cd" style="gap:8px;border-color:#F3D9B5;background:#FFF9F0"><div class="top"><span>📅 오늘의 길</span><span>${S.plan.notify?'🔔 비 그치면 알림':''}</span></div><div class="row"><div class="thumb" style="width:52px;height:52px">${art(pl,52,52)}</div><div style="flex:1"><div class="name">${pl.name}</div><div class="small">${TIMES[S.plan.when][2]} · 할망 걸음 ${halSteps(pl)} · 왕복 약 ${pl.walk.roundTripMin}분</div></div></div><div class="two"><button class="btn pri sm" data-do="startWalk" data-v="${pl.id}">지금 출발할게요</button><button class="btn line sm" data-go="later:${pl.id}" data-push="1">시간 바꾸기</button></div></div>`:''}
+ ${pl&&!S.born&&p<100?'':p>=100&&!S.born?`<button class="btn pri full" data-go="seed" data-push="1">씨앗 심으러 갈게요 🌱</button>`:next&&!S.born?(badDay()?`<button class="btn pri full" data-go="gate">🏠 숙소에서 할망 이야기 들을게요</button>`:`<button class="btn pri full" data-go="oreum:${next.id}" data-push="1">오늘은 ${next.name}에서 흙 모을게요</button>`):`<button class="btn pri full" data-go="${S.born?'all':'soil'}">${S.born?'모두의 제주 보러 갈게요':'흙 모으러 갈게요'}</button>`}
  <button class="cd" data-go="mine" style="gap:8px"><div class="top"><span>🧩 제주의 마지막 한 조각</span><b style="color:#9A4A00;font-size:15px">${p}%</b></div>
   <div style="height:110px;margin:0 -4px">${isle(330,110,{filled:!!S.born,sea:true,extra:S.born?`<text x="198" y="56" font-size="20">⛰️</text>`:''})}</div>
   <div class="row" style="gap:8px">${soilDots()}<span class="small">${S.born?'빈 조각에 네 오름이 태어났어요':'쉬어 갈 때마다 바구니가 차요'}</span></div></button>
@@ -372,10 +378,13 @@ home:()=>{
 /* 1-2 오늘 걸어도 될까? */
 weather:()=>`
  <div class="nav">${backBtn}<h1>오늘 걸어도 될까?</h1></div>
- <div class="seg"><button class="${S.weather==='good'?'on':''}" data-do="weather" data-v="good">☀️ 맑은 날 (예시)</button><button class="${S.weather==='wind'?'on':''}" data-do="weather" data-v="wind">🌬️ 바람 센 날 (예시)</button></div>
- ${S.weather==='good'?say('오늘은 <b>걷기 딱 좋은 날</b>이야.')+`<div class="info"><div><span>바람</span><b>3m/s · 순함</b></div><div><span>비</span><b>없음</b></div><div><span>해 지는 시각</span><b>17:25</b></div><div><span>오늘의 길</span><b><span class="bd good">걷기 좋음</span></b></div></div>`
+ <div class="seg"><button class="${S.weather==='good'?'on':''}" data-do="weather" data-v="good">☀️ 맑음</button><button class="${S.weather==='rain'?'on':''}" data-do="weather" data-v="rain">🌧️ 비</button><button class="${S.weather==='wind'?'on':''}" data-do="weather" data-v="wind">🌬️ 센 바람</button></div>
+ ${S.weather==='rain'?say('비 오는 동안엔 집에서 <b>이야기</b> 듣고, 그치면 나가자꾸나.')+`<div class="info"><div><span>비</span><b>지금 내림 · 오후 3시쯤 그칠 예정</b></div><div><span>바람</span><b>6m/s · 보통</b></div><div><span>오름 탐방로</span><b><span class="bd care">조심 · 미끄러움</span></b></div><div><span>지붕 있는 쉬는 곳</span><b>멈춤의 문은 지붕 아래에서 열어요</b></div></div>
+ <button class="toggle" role="switch" aria-checked="${S.rainAlert}" data-do="rainAlert"><div><b>🔔 비 그치면 알려 줘</b><small>그치면 할망이 "이제 나가 보렴" 하고 불러요</small></div><span class="sw"></span></button>
+ <button class="btn night full" data-go="gate">🏠 숙소에서 할망 이야기 들을래요</button>`
+ :S.weather==='good'?say('오늘은 <b>걷기 딱 좋은 날</b>이야.')+`<div class="info"><div><span>바람</span><b>3m/s · 순함</b></div><div><span>비</span><b>없음</b></div><div><span>해 지는 시각</span><b>17:25</b></div><div><span>오늘의 길</span><b><span class="bd good">걷기 좋음</span></b></div></div>`
  :say('오늘은 바람이 거칠다. 높은 능선은 피하고, <b>짧은 길</b>이나 집에서 이야기 듣자꾸나.')+`<div class="info"><div><span>바람</span><b>12m/s · 강함</b></div><div><span>비</span><b>오후에 조금</b></div><div><span>높은 오름 능선</span><b><span class="bd care">조심</span></b></div><div><span>숙소 근처 짧은 길</span><b><span class="bd good">걷기 좋음</span></b></div></div><button class="btn night full" data-go="gate">🏠 숙소에서 할망 이야기 들을래요</button>`}
- <button class="btn pri full" data-go="soil">걸으러 갈게요</button>
+ <button class="btn ${S.weather==='good'?'pri':'line'} full" data-go="soil">${S.weather==='rain'?'걸을 길 미리 골라 둘게요':'걸으러 갈게요'}</button>
  <p class="note">날씨는 예시예요. 실제 앱에서는 기상청 정보를 써요.</p>`,
 
 /* 1-3 설정 */
@@ -416,7 +425,16 @@ oreum:(id)=>{const o=O(id);if(!o)return `<div class="nav">${backBtn}</div>`+(LOA
  <div class="story legend"><em>📜 전해지는 이야기</em><p>${o.story}</p></div>
  <div class="info">${o.seasons.map(s=>`<div><span>${s.season}</span><b>${s.reason}</b></div>`).join('')}<div><span>높이</span><b>${o.height.elevationM}m${o.height.relativeM?' (오르는 높이 '+o.height.relativeM+'m)':''}</b></div></div>
  ${o.notice?`<div class="warn"><b>⚠️ 가기 전에 확인해요</b>${o.notice}</div>`:''}
- <button class="btn pri full" data-do="startWalk" data-v="${o.id}">${S.visited.includes(o.id)?'한 번 더 흙 모으러 갈게요':'이 길로 흙 모으러 갈게요'}</button>`},
+ ${S.born?'':say(`이 길 하나를 끝까지 걸으면 <b>마지막 조각</b>이 채워진단다.`)}
+ <div class="two"><button class="btn ${badDay()?'line':'pri'}" data-do="startWalk" data-v="${o.id}">지금 출발할게요</button><button class="btn ${badDay()?'pri':'line'}" data-go="later:${o.id}" data-push="1">나중에 걸을게요</button></div>`},
+/* 2-2b 언제 걸을까? */
+later:(id)=>{const o=O(id);if(!o)return SCREENS.oops();const cur=S.plan&&S.plan.id===id?S.plan.when:(S.weather==='rain'?'after':'evening');return `
+ <div class="nav">${backBtn}<h1>언제 걸을까?</h1><span class="r">${o.name}</span></div>
+ ${say(S.weather==='rain'?'비는 오후 3시쯤 그친단다. 그 뒤에 나가면 <b>길이 마를 때쯤</b>이야.':'시간을 정해 두면 그때 할망이 부를게.')}
+ <div class="slot" style="display:grid;gap:8px">${Object.entries(TIMES).map(([k,[i,t,d]])=>`<button class="toggle" role="radio" aria-checked="${cur===k}" data-do="pickTime" data-v="${k}" style="${cur===k?'border-color:var(--tang);background:var(--tang-l)':''}"><span style="font-size:24px">${i}</span><div><b>${t}</b><small>${d} · 왕복 약 ${o.walk.roundTripMin}분</small></div></button>`).join('')}</div>
+ <button class="toggle" role="switch" aria-checked="${S.plan&&S.plan.id===id?!!S.plan.notify:S.weather==='rain'}" data-do="planNotify" id="pn"><div><b>🔔 비 그치면 알려 줘</b><small>정한 시간 전에 비가 그치면 먼저 알려요</small></div><span class="sw"></span></button>
+ <button class="btn pri full" data-do="savePlan" data-v="${id}">이 시간으로 정할게요</button>
+ <p class="note">알림은 시연이에요. 실제 앱에서는 휴대폰 알림으로 와요.</p>`},
 
 /* 2-3 걷는 중 */
 walking:()=>{const o=O(S.cur),n=halSteps(o);return `
@@ -434,14 +452,14 @@ walking:()=>{const o=O(S.cur),n=halSteps(o);return `
 gate:()=>{const vis=S.visited.map(O).filter(Boolean);return `
  <div class="nav"><h1>멈춤의 문</h1></div>
  ${S.cur?`${say('걷던 길이 있구나. 쉬는 곳에 닿으면 <b>문</b>이 열린단다.')}<button class="btn pri full" data-go="walking" data-push="1">${O(S.cur).name} 길 이어 걷기</button>`
- :say(S.weather==='wind'?'바람 센 날엔 집에서 <b>할망 이야기</b>부터 듣자꾸나.':vis.length?'들었던 이야기를 다시 들어 보렴. 멈춰야만 열리는 문이란다.':'오름의 문은 <b>쉬는 곳</b>에서 열린단다. 첫 이야기는 여기서도 들을 수 있어.')}
+ :say(badDay()?(S.weather==='rain'?'비 오는 날엔':'바람 센 날엔')+' 집에서 <b>할망 이야기</b>부터 듣자꾸나.':vis.length?'들었던 이야기를 다시 들어 보렴. 멈춰야만 열리는 문이란다.':'오름의 문은 <b>쉬는 곳</b>에서 열린단다. 첫 이야기는 여기서도 들을 수 있어.')}
  <div class="doorwrap" style="margin:4px 0"><div style="width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#5B4C80,#2B2340 70%);display:grid;place-items:center;font-size:54px;box-shadow:0 0 0 8px var(--rest-l)">🌀</div></div>
  <div class="h2">🏠 어디서나 들을 수 있는 이야기</div>
  <button class="cd" data-go="myth:${HOME_STORY.id}" data-push="1" style="flex-direction:row;gap:12px;align-items:center"><div class="thumb" style="width:64px;height:64px">${art(HOME_STORY,64,64,true)}</div><div style="flex:1"><div class="name">할망이 흙을 나르던 밤</div><div class="small">비 오는 날 숙소에서도 들을 수 있어요${S.homeStory?' · 다시 듣기':' · 흙 한 줌'}</div></div><span class="tag">${S.homeStory?'들음 ✓':'처음'}</span></button>
  <div class="h2">🔓 오름에서 열어 본 신화 세계</div>
  ${vis.length?vis.map(o=>`<button class="cd" data-go="myth:${o.id}" data-push="1" style="flex-direction:row;gap:12px;align-items:center"><div class="thumb" style="width:64px;height:64px">${art(o,64,64,true)}</div><div style="flex:1"><div class="name">${o.name}</div><div class="small">${MYTH[o.id]?.world||''} · 다시 듣기</div></div><span class="tag myth">상상</span></button>`).join('')
  :`<div class="cd empty">${HAL.replace('<svg','<svg style="width:64px;height:64px;display:block;margin:0 auto"')}오름의 쉬는 곳에서 문을 열면 여기에 모여요.<br><button class="btn line sm" style="margin-top:8px" data-go="soil">흙자리 고르러 가기</button></div>`}
- ${S.weather==='wind'?`<div class="warn"><b>🏠 바람 센 날엔</b>맨 위 '할망이 흙을 나르던 밤'은 숙소에서도 들을 수 있어요.</div>`:''}`},
+ ${badDay()?`<div class="warn"><b>🏠 ${S.weather==='rain'?'비 오는 날엔':'바람 센 날엔'}</b>맨 위 '할망이 흙을 나르던 밤'은 숙소에서도 들을 수 있어요.</div>`:''}`},
 
 /* 3-1 쉬는 곳 도착 */
 arrive:()=>{const o=O(S.cur);return `
@@ -463,7 +481,19 @@ door:()=>`
  <p class="note">손을 떼면 문이 다시 닫혀요. 꾹 누르기 어려우면 <b>두 번 톡톡</b> 눌러도 열려요.</p>`,
 
 /* 3-3 신화 듣기 */
-myth:(id)=>{const o=O(id||S.cur),m=MYTH[o.id]||{world:'신화 세계',imag:''},fresh=!id;return `
+myth:(id)=>{const o=O(id||S.cur),m=MYTH[o.id]||{world:'신화 세계',imag:''},fresh=!id;
+ if(fresh){const k=S.step,n=halSteps(o),sec=SECRETS[(S.rests+o.id.length)%SECRETS.length];
+  const part=k===0?{t:'전해지는 이야기',say:'첫 쉬는 곳에선 <b>전해지는 이야기</b>부터 들려주마.',box:`<div class="story legend"><em>📜 전해지는 이야기</em><p>${o.story}</p></div>`}
+   :k===1?{t:'할망의 상상',say:'이번엔 <b>할망의 상상</b>이란다. 진짜 전설은 아니고, 할망이 지어낸 이야기야.',box:`<div class="story imag"><em>✨ 할망의 상상 (이 앱이 지은 이야기)</em><p>${m.imag}</p></div>`}
+   :{t:'느린 사람만 찾는 비밀',say:'빨리 간 사람은 못 본 걸 <b>너는 봤구나.</b>',box:`<div class="story imag"><em>${sec[0]} 숨은 보물 · ${sec[1]} (창작)</em><p>${sec[2]}</p></div>`};
+  return `
+ <div class="art">${art(o,390,210,true)}</div>
+ <div><div class="small" style="font-weight:700">멈춤의 문 너머 · 쉬는 곳 ${k+1}/${n} · ${part.t}</div><div style="font-size:calc(23px*var(--fs));font-weight:900;letter-spacing:-.03em">${o.name}의 ${m.world}</div></div>
+ ${say(part.say)}
+ ${part.box}
+ ${k+1<n?`<p class="small" style="margin:0">다음 쉬는 곳에서는 ${k===0?'할망의 상상':'숨은 보물'}이 기다려요.</p>`:''}
+ <button class="btn pri full" data-do="takeSoil">흙 받기 🧺</button>`}
+ return `
  <div class="art">${art(o,390,210,true)}${fresh?'':`<div style="position:absolute;left:14px;top:10px">${backBtn}</div>`}</div>
  <div><div class="small" style="font-weight:700">멈춤의 문 너머</div><div style="font-size:calc(23px*var(--fs));font-weight:900;letter-spacing:-.03em">${o.name}의 ${m.world}</div></div>
  ${say('여기까지는 <b>전해지는 이야기</b>, 다음은 <b>할망의 상상</b>이란다.')}
@@ -551,21 +581,25 @@ const ACT={
  lang(v){S.lang=v;save();render()},
  reset(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()},
  reload(){LOADERR=false;load(true)},
- startWalk(id){S.cur=id;S.step=0;save();go('walking',null,{replace:true});toast('🔕 화면을 끄고 걸어요. 쉬는 곳에서 부를게요')},
+ startWalk(id){S.cur=id;S.step=0;if(S.plan&&S.plan.id===id)S.plan=null;save();go('walking',null,{replace:true});toast('🔕 화면을 끄고 걸어요. 쉬는 곳에서 부를게요')},
  stopWalk(){S.cur=null;S.step=0;save();go('home',null,{tab:true});toast('오늘은 여기까지도 잘했단다')},
  arrive(){go('arrive',null,{replace:true})},
  takeSoil(){
   const o=O(S.cur),n=halSteps(o);
-  const ff=(S.walk==='slow'||S.walk==='family'||S.step===0)?1:0;
-  S.soil+=2+ff;S.rests++;S.firefly+=ff;if(!S.visited.includes(o.id))S.visited.push(o.id);
+  const per=Math.ceil(GOAL/n), ff=(S.step>=2||((S.walk==='slow'||S.walk==='family')&&S.step===0))?1:0;
+  S.soil+=per+ff;S.rests++;S.firefly+=ff;if(!S.visited.includes(o.id))S.visited.push(o.id);
   S.step++;const finished=S.step>=n;
   if(finished){S.cur=null;S.step=0}
   save();
-  toast(`🧺 흙 ${2+ff}줌${ff?' (반딧불 흙 ✨ 포함)':''}을 받았어요`);
+  toast(`🧺 흙 ${per+ff}줌${ff?' (반딧불 흙 ✨ 포함)':''}을 받았어요`);
   if(S.soil>=GOAL&&!S.born){setTimeout(()=>{go('mine',null,{tab:true});toast('🧩 흙이 다 모였어요! 씨앗을 심어 봐요')},900)}
   else if(finished){setTimeout(()=>{go('home',null,{tab:true});toast(`${o.name} 길을 다 걸었어요. 폭삭 속았수다!`)},900)}
   else setTimeout(()=>go('walking',null,{replace:true}),900);
  },
+ rainAlert(){S.rainAlert=!S.rainAlert;save();render();toast(S.rainAlert?'🔔 비가 그치면 할망이 부를게':'알림을 껐어요')},
+ pickTime(v,el){el.parentElement.querySelectorAll('button').forEach(b=>{const on=b===el;b.setAttribute('aria-checked',on);b.style.borderColor=on?'var(--tang)':'';b.style.background=on?'var(--tang-l)':''})},
+ planNotify(v,el){el.setAttribute('aria-checked',el.getAttribute('aria-checked')!=='true')},
+ savePlan(id){const sel=document.querySelector('[data-do="pickTime"][aria-checked="true"]');const when=sel?sel.dataset.v:'after';const notify=document.getElementById('pn').getAttribute('aria-checked')==='true';S.plan={id,when,notify};if(notify)S.rainAlert=true;save();go('home',null,{tab:true});toast(`📅 ${TIMES[when][1]}에 ${O(id).name}, 할망이 부를게`)},
  homeSoil(){S.homeStory=true;S.soil+=1;save();toast('🧺 흙 한 줌을 받았어요. 날이 개면 오름에서 더 모아요');back()},
  seed(v){S.seed=v;save();render()},
  plant(){
