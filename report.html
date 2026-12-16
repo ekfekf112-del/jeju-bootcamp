@@ -112,6 +112,19 @@ td.n{text-align:right}
 .qgroup ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--text-primary)}
 .qgroup li em{font-style:normal;color:var(--text-secondary);font-size:12.5px}
 
+/* 핵심 인사이트 */
+.insights{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:ins}
+.insights li{counter-increment:ins;position:relative;background:var(--surface-1);border:1px solid var(--border);border-radius:16px;padding:16px 16px 14px 60px}
+.insights li::before{content:counter(ins);position:absolute;left:16px;top:15px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#1a0d00;font-weight:700;display:grid;place-items:center;font-size:15px}
+.insights h3{font-size:16.5px;line-height:1.4;margin:3px 0 8px}
+.insights p{margin:0;font-size:14px;line-height:1.55}
+.insights p+p{margin-top:6px}
+.insights p span{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+.insights .ev{color:var(--text-secondary)}
+.insights .ev span{background:var(--track);color:var(--text-primary)}
+.insights .act span{background:var(--bar);color:var(--surface-1)}
+@media (max-width:480px){.insights li{padding-left:16px;padding-top:54px}.insights li::before{top:14px}}
+
 /* 유형별 비교: 칸 색이 진할수록 많이 고름 */
 .secnote{font-size:14px;color:var(--text-secondary);margin:-2px 0 12px}
 .secnote b{color:var(--text-primary)}
@@ -167,6 +180,36 @@ td.n{text-align:right}
   </div>
 
   <div class="kpis" id="kpis"></div>
+
+  <h2 class="sec">핵심 인사이트 5가지</h2>
+  <p class="secnote">아래 결과에서 뽑은 다섯 가지예요. 가상 응답에서 나온 결과라서, 실제 응답을 받으면 다시 확인해야 해요.</p>
+  <ol class="insights">
+    <li>
+      <h3>날씨에 맞춘 코스가 가장 먼저 만들 기능이에요</h3>
+      <p class="ev"><span>근거</span>"날씨에 맞춘 코스 추천" 44%로 1위 (2위 22%의 두 배) · 날씨 불편이나 날씨 코스를 고른 사람 58% · 단체를 뺀 모든 유형에서 36~75%</p>
+      <p class="act"><span>앱 반영</span>첫 화면에 오늘 날씨·바람에 맞춘 코스를 기본으로 보여 주고, 비나 강풍이 오면 실내 코스로 바로 바꿔 줘요.</p>
+    </li>
+    <li>
+      <h3>불편의 뿌리는 "지금 상황"을 모르는 것이에요</h3>
+      <p class="ev"><span>근거</span>불편을 겪은 44명 중 68%가 대기·주차·날씨·혼잡 중 하나 이상을 골랐고 59%가 일정을 바꿈 · 정보 아쉬움 1위 "지금 상황을 바로 알 수 없었다" 20%</p>
+      <p class="act"><span>앱 반영</span>식당 대기·관광지 혼잡·주차장 빈자리를 실시간으로 보여 주고, 가려는 곳의 상황이 바뀌면 알림을 보내요.</p>
+    </li>
+    <li>
+      <h3>여행 정보가 여러 곳에 흩어져 있어요</h3>
+      <p class="ev"><span>근거</span>정보를 찾은 44명이 평균 2.05곳에서 찾음 (70%가 2곳 이상) · "여러 앱·사이트를 오가야 했다" 20%, "광고가 너무 많았다" 18%, "정보가 오래됐다" 16%</p>
+      <p class="act"><span>앱 반영</span>지도·운영 시간·후기를 한 화면에 모으고, 광고 없이 정보마다 마지막으로 확인한 날짜를 함께 보여 줘요.</p>
+    </li>
+    <li>
+      <h3>여행 유형과 이동 수단에 따라 필요한 정보가 달라요</h3>
+      <p class="ev"><span>근거</span>렌터카 이용자 48%가 주차 불편 (차 없는 여행자 14%) · 혼자 여행자 50%가 버스 도착 시간 불편 · 친구·연인 50%가 혼잡도 알림을 원함</p>
+      <p class="act"><span>앱 반영</span>처음에 누구와, 무엇으로 이동하는지 고르게 하고, 그에 맞춰 홈 화면을 주차 중심이나 버스 중심으로 바꿔요.</p>
+    </li>
+    <li>
+      <h3>아이 동반 가족은 아직 앱을 쓸 이유를 못 찾았어요</h3>
+      <p class="ev"><span>근거</span>앱 사용 의향 전체 60%인데 아이 동반 가족은 30% · 화장실 불편 30%(유형 중 가장 높음) · 주차장 빈자리를 원함 60% · 자유 의견에 화장실·수유실 4개</p>
+      <p class="act"><span>앱 반영</span>"가족 모드"로 주차장 빈자리, 화장실·수유실 지도, 아이와 갈 실내 코스를 한데 묶어 보여 줘요.</p>
+    </li>
+  </ol>
 
   <h2 class="sec">기본 정보</h2>
   <div id="q1"></div>
