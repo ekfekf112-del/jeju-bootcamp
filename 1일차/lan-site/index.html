@@ -104,6 +104,25 @@ body[data-stage=story] .hud .stats,body[data-stage=mode] .minis,body[data-stage=
 .story .card h2{font-size:32px}
 .dots{display:flex;gap:6px;justify-content:center}.dots i{width:8px;height:8px;border-radius:50%;background:#56615d}.dots i.on{background:var(--gold);width:22px;border-radius:6px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.playSel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.playSel button{border:2px solid #3a4441;border-radius:20px;padding:14px;background:#1c2224;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:120px}
+.playSel button b{font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:22px}
+.playSel button small{color:#b9c5bf;font-size:12.5px;line-height:1.5}
+.playSel button[aria-pressed=true]{border-color:var(--gold);background:#2a2618}
+#freeB{display:none}
+body.runmode #fwd,body.runmode #auto,body.runmode #miss,body.runmode .note{display:none}
+#runBtns,#plantB{display:none}
+body.runmode[data-stage=play] #runBtns{display:contents}
+body.explore.free[data-stage=play] #plantB{display:inline-block}
+#pocket{position:fixed;inset:0;z-index:30;background:#05070a;color:#e8efe9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;cursor:pointer}
+#pocket.on{display:flex}
+#pocket .pk-soil{font-family:'Do Hyeon',sans-serif;font-size:64px;color:#ffd36b;line-height:1}
+#pocket .pk-next{font-size:20px;font-weight:700}
+#pocket .pk-say{max-width:420px;color:#b9c5bf;font-size:15px;line-height:1.6}
+#pocket small{color:#7d8a85;font-size:13px}
+#pocket .pk-bar{width:min(70vw,320px);height:10px;border-radius:10px;background:#1c2224;overflow:hidden}
+#pocket .pk-bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#f0c060,#ffd36b);transition:width .6s}
+@media(max-width:520px){.playSel{grid-template-columns:1fr}.playSel button{min-height:0}}
 .mode{border:1.5px solid #3a4441;border-radius:20px;padding:14px;background:#1c2224;text-align:left;min-height:150px;display:flex;flex-direction:column;gap:4px}
 .mode:hover,.mode:focus-visible,.mode[aria-pressed=true]{border-color:var(--gold);background:#2a2618}
 .mode .mi{font-size:34px;line-height:1}
@@ -179,15 +198,25 @@ body.free[data-stage=play] .note{display:none}
  <button class="big" type="button" id="fwd">꾹 눌러 앞으로</button>
  <button class="tog" type="button" id="auto" aria-pressed="false">자동으로 가기</button>
  <button class="big" type="button" id="jumpB">⤴ 점프</button>
+ <button class="tog" type="button" id="plantB">🌷 꽃 심기 (F)</button>
+ <span id="runBtns"><button class="tog" type="button" id="stopB" aria-pressed="false">⏸ 잠깐 멈춤</button><button class="tog" type="button" id="pocketB">📱 화면 끄고 달리기</button><button class="tog" type="button" id="voiceB" aria-pressed="true">🔊 할망 목소리</button></span>
 </div>
-<p class="note">발표용 게임 시안이에요. 실제 앱에서는 달리는 동안 화면을 조작하지 않고, 정해진 안전한 길만 따라가요. 사건과 수집은 모두 자동으로 일어나요.</p>
+<div id="pocket" role="button" tabindex="0" aria-label="화면 끄기 모드: 누르면 화면이 켜져요">
+ <small>📱 화면 끄기 모드 · 주머니에 넣고 달려요</small>
+ <div class="pk-soil" id="pkSoil">흙 0줌</div>
+ <div class="pk-next" id="pkNext">쉬는 곳 1까지</div>
+ <div class="pk-bar"><b id="pkBar"></b></div>
+ <p class="pk-say" id="pkSay">할망이 목소리로 알려 줄게.</p>
+ <small>3D 그림을 멈춰 배터리를 아껴요 · 화면을 톡 누르면 다시 켜져요</small>
+</div>
+<p class="note">발표용 게임 시안이에요. 달리기 모드에서는 화면을 조작하지 않고, 정해진 안전한 길만 따라가요. 손으로 움직이는 건 섬 탐험 모드(쉬는 날)에서만 해요.</p>
 <p class="toast" id="toast" role="status" hidden></p>
 <div id="joy" role="application" aria-label="자유 이동 조이스틱: 끌어서 움직여요"><small>끌어서 움직이기</small><i id="knob"></i></div>
 <div id="gameui">
  <div id="compass" aria-live="off"><i id="cArrow">↑</i><span><span id="cText">다음 쉬는 곳</span><small id="cSub">가까워요</small></span></div>
  <div id="stam" aria-hidden="true">숨<div><b id="stamB"></b></div></div>
- <div id="minimap" aria-hidden="true"><canvas id="mmap" width="288" height="192"></canvas><small id="orbT">흩어진 흙 0</small></div>
- <div id="hint">W·A·S·D 이동 · Shift 달리기 · Space 점프(두 번 = 공중제비) · 마우스로 끌면 시점 회전 · 휠 확대</div>
+ <div id="minimap" aria-hidden="true"><canvas id="mmap" width="288" height="192"></canvas><small id="orbT">꽃씨 0</small></div>
+ <div id="hint">W·A·S·D 이동 · Shift 빨리 · Space 점프(두 번 = 공중제비) · F 꽃 심기 · 화면 끌면 시점 회전</div>
 </div>
 <div id="pop" aria-hidden="true"></div>
 <div class="chap" id="chap" aria-hidden="true"><small id="chapK"></small><b id="chapT"></b><span id="chapS"></span></div>
@@ -195,7 +224,7 @@ body.free[data-stage=play] .note{display:none}
 <div class="panel" id="pIntro"><div class="card">
  <h2>설문대할망이 남긴 마지막 흙 한 줌</h2>
  <p>할망은 치마폭에 흙을 날라 한라산과 오름을 만들었다고 전해져요. 이 게임은 그 신화에서 출발한 상상이에요. 만약 할망이 <b>마지막 흙 한 줌</b>을 여행객에게 남겨 두었다면?</p>
- <p class="muted">조작: W·A·S·D(방향키)로 어느 쪽이든 자유롭게 움직이고, Shift는 달리기, Space는 점프(두 번 누르면 공중제비)예요. 마우스나 손가락으로 화면을 끌면 시점이 돌아가요. 휴대폰은 왼쪽 아래 동그라미를 끌어요. 섬 곳곳의 흙 덩이를 이어서 모으면 콤보가 돼요.</p>
+ <p class="muted">🏃 <b>달리기 모드</b>: 실제로 뛸 때 쓰는 모드예요. 버튼 한 번이면 캐릭터가 저절로 달리고, 할망이 목소리로 안내해요. 화면을 끄고 주머니에 넣어도 돼요.<br>🕹️ <b>섬 탐험 모드</b>: 쉬는 날 손으로 섬을 돌아다녀요. W·A·S·D로 움직이고, Space는 점프, 화면을 끌면 시점이 돌아가요. 꽃씨를 모아 F키로 심어요.</p>
  <button class="btn" type="button" id="start">📜 이야기로 시작하기</button>
  <button class="btn line" type="button" id="quick">바로 여행 방식 고르기</button>
  <button class="btn line" type="button" id="demoI" aria-pressed="false">⚡ 발표용 시연 모드: 꺼짐</button>
@@ -212,8 +241,13 @@ body.free[data-stage=play] .note{display:none}
 
 <div class="panel" id="pMode" hidden><div class="card" style="width:min(94vw,600px)">
  <p class="muted">제0장 · 너는 어떤 설문대할망이 될까?</p>
- <h2>여행 방식을 골라 주세요</h2>
- <p class="muted">어떤 방식이든 흙은 모여요. 방식마다 이야기, 미션, 길 위에 남는 신화 그림 색이 달라져요.</p>
+ <h2>어떻게 즐길까요?</h2>
+ <div class="playSel" id="playSel" role="group" aria-label="즐기는 방법">
+  <button type="button" data-p="run" aria-pressed="true"><b>🏃 달리기 모드</b><small>실제로 뛸 때. 버튼 한 번이면 캐릭터가 내 속도대로 저절로 달려요. 화면을 안 봐도 할망이 목소리로 안내하고, <b style="font:inherit;color:var(--gold)">뛴 만큼만 흙이 모여요.</b></small></button>
+  <button type="button" data-p="explore"><b>🕹️ 섬 탐험 모드</b><small>쉬는 날·집에서. 손으로 섬을 자유롭게 돌아다니며 꽃씨를 찾아 심어요. 흙은 달리기 모드에서 모은 만큼 가져와요.</small></button>
+ </div>
+ <h2 style="font-size:22px;margin-top:4px">여행 방식을 골라 주세요</h2>
+ <p class="muted">방식마다 이야기, 미션, 길 위에 남는 신화 그림 색이 달라져요.</p>
  <div class="modes" id="modes"></div>
  <div id="dreamBox" hidden><p class="muted" style="margin-bottom:6px">오늘 동네에서 걸은 걸음 수를 골라 주세요 (시연용)</p><div class="steps3" id="dreamSteps"><button type="button" data-n="3000" aria-pressed="false">3,000걸음</button><button type="button" data-n="6000" aria-pressed="true">6,000걸음</button><button type="button" data-n="10000" aria-pressed="false">10,000걸음</button></div></div>
  <button class="btn" type="button" id="modeGo" disabled>이 방식으로 코스 고르기</button>
@@ -297,7 +331,7 @@ else{
 const T=THREE;
 const canvas=$('c');
 const renderer=new T.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+renderer.setPixelRatio(Math.min(innerWidth<700?1.5:2,window.devicePixelRatio||1));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();
 const DAY=new T.Color('#bfe6f5'),NIGHT=new T.Color('#0b1030'),SEAD=new T.Color('#5cc8db'),SEAN=new T.Color('#18365e');
@@ -305,7 +339,7 @@ scene.background=DAY.clone();
 scene.fog=new T.Fog(DAY.clone(),60,170);
 const camera=new T.PerspectiveCamera(55,1,.1,500);
 const hemi=new T.HemisphereLight('#fff6ee','#8fbf7f',.95);scene.add(hemi);
-const sun=new T.DirectionalLight('#fff1e0',.9);sun.position.set(-40,60,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;
+const sun=new T.DirectionalLight('#fff1e0',.9);sun.position.set(-40,60,30);sun.castShadow=true;sun.shadow.mapSize.set(innerWidth<700?1024:2048,innerWidth<700?1024:2048);sun.shadow.bias=-.0005;
 Object.assign(sun.shadow.camera,{left:-70,right:70,top:50,bottom:-50,far:200});scene.add(sun);
 
 /* ---- terrain ---- */
@@ -596,17 +630,22 @@ let soils=[],flies=[],markers=[],evs=[],creOrder=[0,1,2];
 let t=0.012,speed=0,moving=false,auto=false,fast=false,pace='walk',stage='intro',pauseIdx=0,myth=0,mythTarget=0,phase=0,camMode='orbit',camT=0,newOreum=null,sampleRef=null,restT=0,birthId=0,selSeed=null;
 const spawned=[],others=[],anims=[];
 let PZ=null,pzHome=new T.Vector3(),pzHole=new T.Vector3(),pzDrop=0,pzK=0,view=0,free=true,fp=new T.Vector3(),heading=0,fspd=0,jy=0,vy=0,CP=[],nightT=0,nightV=0,season=0;const K={},joy={x:0,y:0};
+let PLAY='run',runPaused=false,pocketOn=false,voiceOn=true,pkT=0,perfAcc=0,perfN=0,perfLow=false;
+/* 달려서 모은 흙·꽃씨·심은 꽃은 다음에도 남아요 */
+const bag=(()=>{try{return Object.assign({soil:0,seeds:0,flowers:[]},JSON.parse(localStorage.getItem('halmang3d-bag')||'{}'))}catch(e){return{soil:0,seeds:0,flowers:[]}}})();
+const saveBag=()=>{try{localStorage.setItem('halmang3d-bag',JSON.stringify(bag))}catch(e){}};
+function speak(m){if(!voiceOn||PLAY!=='run'||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m.replace(/[^\p{L}\p{N}\s.,!?~·]/gu,''));u.lang='ko-KR';u.rate=1.02;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
 let camYaw=0,camPitch=.42,camDist=9.5,lastDrag=-9,stam=1,airJ=0,combo=0,comboT=0,lean=0,squash=0,airT=0,flipT=-1,idleT=0,dustT=0,orbs=[],orbGot=0,mmT=0,hintT=0;
 let MODE=MODES.walk,modePicked=false,dreamN=6000,storyI=0,storyShot=0,trail=null,trailMat=null,drawn=false,fliesGot=0,fullBreaths=0,seedSent=false,missDone={},missT=0,missHtml='',drawC=new T.Vector3(),drawR=30,consG=null,giantVis=0;
 const P=tt=>{const p=curve.getPointAt(Math.min(1,Math.max(0,tt)));p.y=H(p.x,p.z)+.22;return p};
-const say=(m,ms)=>{$('sayt').textContent=m;$('say').hidden=false;clearTimeout(say.t);if(ms)say.t=setTimeout(()=>{$('say').hidden=true},ms)};
+const say=(m,ms)=>{$('sayt').textContent=m;$('say').hidden=false;speak(m);if($('pkSay'))$('pkSay').textContent=m;clearTimeout(say.t);if(ms)say.t=setTimeout(()=>{$('say').hidden=true},ms)};
 const toast=m=>{const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},3200)};
 const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 let ac=null;function sumbi(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const tt=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(1500,tt);o.frequency.exponentialRampToValueAtTime(2700,tt+.35);o.frequency.exponentialRampToValueAtTime(1700,tt+1.3);g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.16,tt+.12);g.gain.exponentialRampToValueAtTime(.0001,tt+1.4);o.connect(g);g.connect(ac.destination);o.start(tt);o.stop(tt+1.5)}catch(e){}}
 function chime(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const tt=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(880,tt);o.frequency.setValueAtTime(1320,tt+.07);g.gain.setValueAtTime(.08,tt);g.gain.exponentialRampToValueAtTime(.0001,tt+.3);o.connect(g);g.connect(ac.destination);o.start(tt);o.stop(tt+.32)}catch(e){}}
 function thump(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const tt=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(120,tt);o.frequency.exponentialRampToValueAtTime(40,tt+.3);g.gain.setValueAtTime(.2,tt);g.gain.exponentialRampToValueAtTime(.0001,tt+.35);o.connect(g);g.connect(ac.destination);o.start(tt);o.stop(tt+.4)}catch(e){}}
 const items=()=>S.gold+S.shard+S.letters+S.generals+S.flowers;
-function setSoil(n){S.soil=n;$('soil').textContent=n}
+function setSoil(n){const d=n-S.soil;S.soil=n;$('soil').textContent=n;if(PLAY==='run'&&d>0&&stage==='play'){bag.soil+=d;saveBag()}}
 function setInv(){$('inv').textContent=items()}
 function setSteps(){document.querySelectorAll('#steps i').forEach((e,i)=>e.classList.toggle('on',i<pauseIdx))}
 function setStage(s){stage=s;document.body.dataset.stage=s}
@@ -708,7 +747,7 @@ function buildCourse(id){
  }
  CP=curve.getSpacedPoints(300);
  /* 섬 곳곳에 흩어진 흙 덩이: 길 밖까지 자유롭게 찾아다녀요. 몇 개는 높이 떠 있어서 점프해야 닿아요 */
- orbs=[];orbGot=0;{const oM=new T.MeshStandardMaterial({color:'#c98a4a',emissive:'#ff9a2e',emissiveIntensity:.5,roughness:.7}),rM=new T.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:.7});
+ orbs=[];orbGot=0;{const oM=new T.MeshStandardMaterial({color:'#ffb3c7',emissive:'#ff7fa8',emissiveIntensity:.45,roughness:.6}),rM=new T.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:.7});
   let tries=0;while(orbs.length<30&&tries<900){tries++;const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*.9;const x=Math.cos(a)*60*r,z=Math.sin(a)*38*r;
    if(!inIsle(x,z,.8)||orbs.some(o=>(o.x-x)**2+(o.z-z)**2<30))continue;let nearP=1e9;for(let i=0;i<CP.length;i+=6)nearP=Math.min(nearP,(CP[i].x-x)**2+(CP[i].z-z)**2);if(nearP<9||nearP>420)continue;
    const hi=orbs.length%4===3?2.4:0;const g=new T.Group();const m=new T.Mesh(new T.SphereGeometry(.42,20,16),oM);g.add(m);for(let j=0;j<3;j++){const b=new T.Mesh(new T.SphereGeometry(.22,14,10),oM);const a2=j/3*Math.PI*2;b.position.set(Math.cos(a2)*.3,.15,Math.sin(a2)*.3);g.add(b)}const ring=new T.Mesh(new T.TorusGeometry(.62,.05,6,24),rM);ring.rotation.x=Math.PI/2;g.add(ring);
@@ -730,11 +769,22 @@ function startCourse(id){
  if(S.demo){auto=true;$('auto').setAttribute('aria-pressed','true')}else{$('auto').setAttribute('aria-pressed','false')}
  setPhaseLabel('RUN');
  let pc=MODE.pace;if(pc==='run'&&C.walk){pc='walk';toast('다랑쉬오름은 걷기 전용이라 걸어서 가요')}pace=pc;setPaceUI();
- if(S.demo||(MODE.auto&&!free)){auto=true;$('auto').setAttribute('aria-pressed','true')}
+ if(S.demo){auto=true;$('auto').setAttribute('aria-pressed','true')}
  if(MODE.id==='dream'){DAY.set('#d6c8f5');NIGHT.set('#1a0f3a');SEAN.set('#2a1a66');setSoil(Math.round(dreamN/1000))}
  const line=MODE.id==='dream'?`육지에서 걸은 ${dreamN.toLocaleString()}걸음이 바다를 건너 꿈길이 되었어. 흙 ${Math.round(dreamN/1000)}줌을 미리 품고 왔구나. 오늘 밤 꿈속 ${C.name}을 걸어 보렴.`:MODE.line;
  say(`${C.world}로 들어왔어. ${line} 길은 안전한 산책로만 따라가고, 사건은 저절로 일어난단다.`,7500);
- chapter('제1장','흙을 줍는 사람',`${MODE.icon} ${MODE.name} · ${C.name} · ${C.sub}`);missDone={1:S.soil>=12};updMiss();if(free)freeInit();
+ try{Object.assign(bag,JSON.parse(localStorage.getItem('halmang3d-bag')||'{}'))}catch(e){}
+ runPaused=false;$('stopB').setAttribute('aria-pressed','false');$('stopB').textContent='⏸ 잠깐 멈춤';
+ document.body.classList.toggle('runmode',PLAY==='run');document.body.classList.toggle('explore',PLAY==='explore');
+ if(PLAY==='run'){setFree(false,true);auto=true;$('auto').setAttribute('aria-pressed','true');
+  say(`${C.world}로 달려가자. 버튼은 이제 안 눌러도 돼. 네가 뛰는 만큼 나도 달리고, 흙도 뛴 만큼만 모인단다. 화면을 끄고 주머니에 넣어도 괜찮아.`,8000)}
+ else{setFree(true,true);auto=false;$('auto').setAttribute('aria-pressed','false');
+  /* 탐험 모드: 길 위 흙은 없어요. 흙은 달리기 모드에서 모은 만큼 가져와요 */
+  for(const s2 of soils){s2.got=true;s2.m.visible=false}for(const f2 of flies){f2.got=true;f2.m.visible=false}
+  S.soil=bag.soil;$('soil').textContent=bag.soil;
+  say(`쉬는 날이구나. 달려서 모은 흙 ${bag.soil}줌을 가지고 왔어. 섬을 천천히 돌아다니며 반짝이는 꽃씨를 찾아 심어 보렴.`,8000)}
+ updOrbT();
+ chapter('제1장',PLAY==='run'?'흙을 줍는 사람':'쉬는 날의 섬',`${PLAY==='run'?'🏃 달리기 모드':'🕹️ 섬 탐험 모드'} · ${C.name} · ${C.sub}`);missDone={1:S.soil>=12};updMiss();if(free)freeInit();
 }
 let pzSaid=0;function pzTalk(){const v=pzProgress();const ms=[[.25,'하늘에 뜬 빈 조각에 흙이 4분의 1쯤 찼어. 네 발걸음이 제주를 채우고 있단다.'],[.5,'조각이 절반이나 찼구나! 저 멀리 텅 빈 땅이 너를 기다리고 있어.'],[.75,'거의 다 왔어. 조금만 더 달리면 마지막 조각이 제주에 맞춰질 거야.']];
  for(let i=pzSaid;i<ms.length;i++){if(v>=ms[i][0]){pzSaid=i+1;if(stage==='play'){say('🧩 '+ms[i][1],4200)}break}}}
@@ -751,6 +801,17 @@ function showModes(){hideAll();setStage('mode');camMode='orbit';mythTarget=0;$('
 $('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;MODE=MODES[b.dataset.m];modePicked=true;$('modeGo').disabled=false;document.querySelectorAll('#modes .mode').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('dreamBox').hidden=MODE.id!=='dream';chime()});
 $('dreamSteps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dreamN=Number(b.dataset.n);document.querySelectorAll('#dreamSteps button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
 $('modeGo').addEventListener('click',showCourses);
+$('playSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;PLAY=b.dataset.p;document.querySelectorAll('#playSel button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));chime()});
+function setPocket(v){pocketOn=v&&PLAY==='run'&&stage==='play';$('pocket').classList.toggle('on',pocketOn);if(pocketOn){updPocket();speak('화면을 껐어. 이제 앞만 보고 달리렴. 쉬는 곳에 가까워지면 알려 줄게.')}}
+function updPocket(){$('pkSoil').textContent=`흙 ${S.soil}줌`;const nm=markers[pauseIdx];if(nm){const prev=pauseIdx?markers[pauseIdx-1].t:0,k=Math.max(0,Math.min(1,(t-prev)/(nm.t-prev)));$('pkNext').textContent=`쉬는 곳 ${pauseIdx+1}까지 · ${k>.85?'거의 다 왔어요':k>.5?'절반 넘게 왔어요':'천천히 가는 중'}${runPaused?' · 멈춤':''}`;$('pkBar').style.width=(k*100)+'%'}}
+$('pocket').addEventListener('click',()=>setPocket(false));$('pocket').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setPocket(false)}});
+$('pocketB').addEventListener('click',()=>setPocket(true));
+$('voiceB').addEventListener('click',()=>{voiceOn=!voiceOn;$('voiceB').setAttribute('aria-pressed',String(voiceOn));$('voiceB').textContent=voiceOn?'🔊 할망 목소리':'🔈 목소리 꺼짐';if(!voiceOn&&'speechSynthesis' in window)speechSynthesis.cancel();toast(voiceOn?'할망이 목소리로 안내해요':'목소리를 껐어요. 진동으로만 알려요')});
+$('stopB').addEventListener('click',()=>{runPaused=!runPaused;$('stopB').setAttribute('aria-pressed',String(runPaused));$('stopB').textContent=runPaused?'▶ 다시 달리기':'⏸ 잠깐 멈춤';if(runPaused){auto=false;say('신호등이구나. 잠깐 쉬어도 괜찮아. 흙은 도망가지 않는단다.',4000)}else say('다시 가 보자. 네 속도면 충분해.',3000)});
+function plantFlower(){if(!(free&&PLAY==='explore'&&stage==='play'))return;if(bag.seeds<1){toast('꽃씨가 없어요. 섬 곳곳의 반짝이는 분홍 덩이를 찾아보세요');return}
+ bag.seeds--;const f=[Math.round(fp.x*10)/10,Math.round(fp.z*10)/10,bag.flowers.length%FLOWM.length];bag.flowers.push(f);if(bag.flowers.length>80)bag.flowers.shift();saveBag();addFlower(f,true);chime();pop('🌷 꽃을 심었어요');updOrbT()}
+$('plantB').addEventListener('click',()=>{plantFlower();if(document.activeElement)document.activeElement.blur()});
+addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!e.repeat)plantFlower()});
 $('modeBack').addEventListener('click',()=>{hideAll();setStage('intro');$('pIntro').hidden=false});
 $('quick').addEventListener('click',showModes);
 const MISS={
@@ -789,7 +850,7 @@ $('walk').addEventListener('click',()=>setPace('walk'));$('run').addEventListene
  b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)st(e)});b.addEventListener('keyup',cn)})();
 
 function arrive(i){
- setStage('pause');press(false);auto=false;fast=false;$('auto').setAttribute('aria-pressed','false');sumbi();buzz(40);restT=0;
+ setStage('pause');press(false);auto=false;fast=false;$('auto').setAttribute('aria-pressed','false');sumbi();buzz(PLAY==='run'?[220,120,220]:40);restT=0;setPocket(false);if(PLAY==='run')speak(`쉬는 곳 ${i+1}에 도착했어. 잠깐 숨을 고르고 문을 열어 보렴.`);
  const z=C.pauses[i];
  $('pauseK').textContent=`쉬는 곳 ${i+1} / 3 · 할망 ${i+1}걸음 · PAUSE`;
  $('pauseH').textContent=z.h;$('pauseP').textContent=z.p+(MODE.id==='rest'?' 오늘은 쉼표 여행이니 할망 이야기를 하나 더 들려줄게.':'');$('pauseReal').textContent=z.real+(MODE.id==='rest'?'\n\n'+DEEP[i%3]:'');$('pauseReal').style.whiteSpace='pre-line';
@@ -805,7 +866,7 @@ function openMyth(){
  if(rested){bloomAt(m.p);S.flowers++;if(MODE.id==='rest'){bloomAt({x:m.p.x+2,y:m.p.y,z:m.p.z-2});S.flowers++}setInv()}
  const cr=CRE[ci],z=C.pauses[pauseIdx];
  say(`${C.myth} 새 친구가 나타났어: ${cr[0]}. ${cr[1]} ✨ 이 앱의 상상: ${z.fake}${rested?' 🌸 충분히 쉬어서 신화 꽃이 피었어요!':' (조금 더 쉬었다 열면 신화 꽃이 피어요)'}`);
- setSoil(S.soil+2);pauseIdx++;setSteps();setPhaseLabel(pauseIdx>=3?'MOVE':'RUN');
+ if(PLAY==='run')setSoil(S.soil+2);pauseIdx++;setSteps();setPhaseLabel(pauseIdx>=3?'MOVE':'RUN');
  setTimeout(()=>{
   if(stage!=='myth')return;
   if(pauseIdx>=3){showMove()}
@@ -1060,8 +1121,8 @@ function freeStep(dt){
  if(jy>0){vy-=24*dt;jy+=vy*dt;airT+=dt;if(jy<=0){jy=0;vy=0;airJ=0;if(airT>.25){squash=1;puff(9,2.2,1.6);thump()}airT=0}}fp.y=H(fp.x,fp.z)+.22+jy;speed=Math.abs(fspd);
  if(fspd>6.5&&jy<=0){dustT+=dt;if(dustT>.07){dustT=0;puff(1,.6,1.2)}}
  if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}
- for(const o of orbs){if(o.got)continue;if((o.x-fp.x)**2+(o.z-fp.z)**2<2.6&&Math.abs(fp.y+1-o.y)<1.5){o.got=true;orbGot++;combo=comboT>0?combo+1:1;comboT=2.4;const g=combo>=5?2:1;setSoil(S.soil+g);chime();buzz(15);
-   pop(`+${g} 흙${combo>1?' · 콤보 '+combo:''}${o.hi?' ✨':''}`);if(combo===5)toast('🔥 콤보 5! 이제 흙 덩이 하나에 2줌씩 모여요');if(orbGot===orbs.length)toast('🏆 흩어진 흙을 모두 모았어요! 할망이 기뻐하겠다')}}
+ for(const o of orbs){if(o.got)continue;if((o.x-fp.x)**2+(o.z-fp.z)**2<2.6&&Math.abs(fp.y+1-o.y)<1.5){o.got=true;orbGot++;combo=comboT>0?combo+1:1;comboT=2.4;const g=combo>=5?2:1;bag.seeds+=g;saveBag();chime();buzz(15);updOrbT();
+   pop(`+${g} 꽃씨 🌱${combo>1?' · 콤보 '+combo:''}`);if(combo===5)toast('🔥 콤보 5! 이제 하나에 꽃씨 2개씩 모여요');if(orbGot===orbs.length)toast('🏆 꽃씨를 모두 찾았어요! F키(🌷)로 섬에 심어 보세요')}}
  hintT+=dt;if(hintT>9)$('hint').style.opacity=0;
  let best=1e9,bu=t;for(let i=0;i<CP.length;i++){const q=CP[i],d=(q.x-fp.x)**2+(q.z-fp.z)**2;if(d<best){best=d;bu=i/(CP.length-1)}}
  const nx2=markers[pauseIdx],cap=nx2?nx2.t:.95;if(best<12&&bu>t&&bu<=cap+.03)t=Math.min(bu,cap)}
@@ -1072,14 +1133,20 @@ function drawMini(){const c=$('mmap'),x=c.getContext('2d'),W=c.width,Hh=c.height
  for(const o of orbs){if(o.got)continue;x.fillStyle=o.hi?'#fff3b0':'#ff9a2e';x.beginPath();x.arc(mx(o.x),mz(o.z),3.2,0,7);x.fill()}
  markers.forEach((m,i)=>{x.fillStyle=i<pauseIdx?'#5d9b5a':'#f0c060';x.strokeStyle='#2a2116';x.lineWidth=2;x.beginPath();x.arc(mx(m.p.x),mz(m.p.z),i===pauseIdx?8:6,0,7);x.fill();x.stroke()});
  const px=mx(runner.position.x),pz=mz(runner.position.z);x.save();x.translate(px,pz);x.rotate(-heading+Math.PI);x.fillStyle='#fff';x.strokeStyle='#1c1c1c';x.lineWidth=2;x.beginPath();x.moveTo(0,-9);x.lineTo(7,7);x.lineTo(0,3);x.lineTo(-7,7);x.closePath();x.fill();x.stroke();x.restore();
- $('orbT').textContent=`흩어진 흙 ${orbGot} / ${orbs.length}${combo>1?' · 콤보 '+combo:''}`}
+ updOrbT()}
+function updOrbT(){$('orbT').textContent=`꽃씨 ${bag.seeds} · 심은 꽃 ${bag.flowers.length}${combo>1?' · 콤보 '+combo:''}`}
+/* 심은 꽃: 섬에 남아요 */
+function addFlower([x,z,ci],grow){const g=new T.Group();const bu=new T.Mesh(FLOWG,new T.MeshStandardMaterial({color:'#7cc66b',roughness:.9}));bu.scale.set(.5,.3,.45);bu.position.y=.12;g.add(bu);
+ for(let j=0;j<5;j++){const f=new T.Mesh(FLOWG,FLOWM[(ci+j)%FLOWM.length]);const a=j/5*Math.PI*2;f.position.set(Math.cos(a)*.3,.38+Math.random()*.1,Math.sin(a)*.3);f.scale.setScalar(.16);g.add(f)}
+ g.position.set(x,H(x,z),z);if(grow){g.scale.setScalar(.01);spawned.push({o:g,grow:0})}scene.add(g)}
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 const camPos=new T.Vector3(),look=new T.Vector3();
 function loop(){
  const dt=Math.min(.05,clock.getDelta()),time=clock.elapsedTime;
- const go=stage==='play'&&(moving||auto);
- const target=go?(fast?70:S.demo?24:(pace==='run'?9:4.2)):0;speed+=(target-speed)*Math.min(1,dt*5);
+ if(PLAY==='run'&&stage==='play'&&!runPaused&&!free)auto=true;
+ const go=stage==='play'&&(moving||auto)&&!runPaused;
+ const target=go?(fast?70:S.demo?24:(pace==='run'?9:4.2)*(PLAY==='run'?1+.12*Math.sin(time*.35):1)):0;speed+=(target-speed)*Math.min(1,dt*5);
  const uf=free&&!auto&&!fast;
  if(stage==='play'){if(uf)freeStep(dt);else{t=Math.min(.95,t+speed*dt/L);if(free){fp.copy(P(t));const tg=curve.getTangentAt(Math.min(.999,t));heading=Math.atan2(tg.x,tg.z);jy=0}}
   const next=markers[pauseIdx];if(next&&t>=next.t){t=next.t;speed=0;arrive(pauseIdx)}
@@ -1161,12 +1228,15 @@ function loop(){
  else if(camMode==='isle'){const k=Math.min(1,camT/3),a=camT*.05;camPos.set(Math.cos(a)*(40+60*k)*.6,20+70*k,30+50*k);look.set(0,0,0)}
  camera.position.lerp(camPos,Math.min(1,dt*(camMode==='follow'&&free?7:2.4)));
  if(!loop.lk)loop.lk=look.clone();loop.lk.lerp(look,Math.min(1,dt*3));camera.lookAt(loop.lk);
- renderer.render(scene,camera);
+ if(pocketOn){pkT+=dt;if(pkT>.5){pkT=0;updPocket()}}
+ /* 화면 끄기 모드에서는 3D 그리기를 멈춰 배터리를 아껴요. 느린 기기는 그림을 가볍게 바꿔요 */
+ if(!pocketOn){renderer.render(scene,camera);perfAcc+=dt;perfN++;if(perfN>=150){if(!perfLow&&perfAcc/perfN>.034){perfLow=true;renderer.setPixelRatio(1);sun.castShadow=false;resize();toast('기기가 조금 느려서 그림을 가볍게 바꿨어요')}perfAcc=0;perfN=0}}
  requestAnimationFrame(loop);
 }
 buildCourse('A');$('sub').textContent='코스를 골라 주세요';
 const p0=P(t);camera.position.set(p0.x-10,p0.y+8,p0.z+10);
 $('loading').remove();
+bag.flowers.forEach(f=>addFlower(f,false));
 /* 각진 면을 매끈하게: 몽글몽글한 느낌 (현무암 돌담은 그대로 거칠게) */
 scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.flatShading&&o.material!==stoneMat){o.material.flatShading=false;o.material.needsUpdate=true}});
 requestAnimationFrame(loop);
