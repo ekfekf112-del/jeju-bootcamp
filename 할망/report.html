@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f4a6d">
+<title>제주에서 달리고 걷는 여행 설문 리포트 · 할망의 미완성 제주</title>
+<style>
+.viz-root{
+  color-scheme:light;
+  --page:#f3f4f8;
+  --surface-1:#ffffff;
+  --text-primary:#191919;
+  --text-secondary:#666666;
+  --grid:#e7e7e7;
+  --axis:#c2c2c2;
+  --border:rgba(11,11,11,.10);
+  --track:#eceff6;
+  --bar:#2f4a6d;            /* 해 질 녘 밤바다 (한 가지 색 막대) */
+  --accent:#d99a16;         /* 다랑쉬오름 보름달 (강조 표시) */
+  --accent-ink:#8a5a00;
+  --series-1:#257de0; --series-2:#f47230; --series-3:#00b894;
+  --series-4:#f2a600; --series-5:#ee7fac; --series-6:#008a17;
+  --div-pos:#257de0; --div-mid:#bdbdbd; --div-neg:#ec4647; --div-neg-light:#f7a8a8; --div-none:#8a8a8a;
+  --warn-bg:#fff4e5; --warn-ink:#8a4b00;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    color-scheme:dark;
+    --page:#0b0b0b; --surface-1:#191919; --text-primary:#efefef; --text-secondary:#9c9c9c;
+    --grid:#303030; --axis:#474747; --border:rgba(255,255,255,.10); --track:#262626;
+    --bar:#8fa8d6; --accent:#e6b03c; --accent-ink:#f0c766;
+    --series-1:#338ced; --series-2:#e76624; --series-3:#00a888;
+    --series-4:#d28e05; --series-5:#e24d8b; --series-6:#0aac23;
+    --div-pos:#338ced; --div-mid:#5a5a5a; --div-neg:#eb6263; --div-neg-light:#9b4a4a; --div-none:#7a7a7a;
+    --warn-bg:#2b2116; --warn-ink:#ffc078;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body.viz-root{
+  background:var(--page);color:var(--text-primary);
+  font:15px/1.6 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;
+  padding:calc(env(safe-area-inset-top) + 28px) 16px 60px;
+}
+.wrap{max-width:860px;margin:0 auto}
+.top .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--bar);background:var(--surface-1);padding:5px 10px;border-radius:99px;border:1px solid var(--border)}
+h1{font-size:30px;line-height:1.25;margin:12px 0 6px}
+.sub{color:var(--text-secondary);margin:0 0 16px}
+.notice{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:20px}
+.notice b{font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:26px}
+@media (min-width:720px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:14px}
+.kpi .k{font-size:13px;color:var(--text-secondary)}
+.kpi .v{font-size:30px;font-weight:700;line-height:1.2;margin:4px 0 2px}
+.kpi .s{font-size:13px;color:var(--text-secondary)}
+h2.sec{font-size:13px;letter-spacing:.04em;color:var(--text-secondary);margin:30px 0 10px;font-weight:700}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:16px;padding:18px 18px 14px;margin-bottom:14px}
+.card h3{font-size:17px;line-height:1.4;margin:0 0 2px}
+.card .meta{font-size:13px;color:var(--text-secondary);margin:0 0 14px}
+.analysis{margin:14px 0 4px;padding:12px 14px;border-left:3px solid var(--accent);background:var(--track);border-radius:0 10px 10px 0;font-size:14.5px}
+.analysis p{margin:0}
+.analysis p+p{margin-top:4px}
+details{margin-top:10px;font-size:13px;color:var(--text-secondary)}
+details summary{cursor:pointer;width:max-content}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid);color:var(--text-primary)}
+th{color:var(--text-secondary);font-weight:600}
+td.n{text-align:right}
+
+/* 가로 막대 (순위) */
+.hbars{display:flex;flex-direction:column;gap:8px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:4px 10px;align-items:center;cursor:default}
+.hrow .lab{grid-column:1/-1;font-size:14px;display:flex;gap:6px;align-items:center}
+.hrow .rank{font-size:11px;font-weight:700;color:var(--accent-ink);border:1px solid var(--accent);border-radius:6px;padding:0 5px}
+.hrow .track{height:14px;position:relative}
+.hrow .bar{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px;transition:filter .15s}
+.hrow .val{font-size:13px;color:var(--text-secondary);text-align:right;font-variant-numeric:tabular-nums}
+.hrow:hover .bar,.hrow:focus .bar{filter:brightness(1.15)}
+@media (min-width:640px){
+  .hrow{grid-template-columns:230px minmax(0,1fr) 92px}
+  .hrow .lab{grid-column:auto}
+}
+.baseline{border-left:1px solid var(--axis)}
+
+/* 세로 막대 (나이대처럼 순서가 있는 항목) */
+.cols{display:flex;align-items:flex-end;gap:10px;height:200px;padding-top:22px;border-bottom:1px solid var(--axis);position:relative}
+.cols .grid{position:absolute;left:0;right:0;border-top:1px solid var(--grid)}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;z-index:1;cursor:default}
+.col .bar{width:min(56px,70%);background:var(--bar);border-radius:4px 4px 0 0;min-height:2px;transition:filter .15s}
+.col .top{font-size:13px;color:var(--text-secondary);margin-bottom:4px;font-variant-numeric:tabular-nums}
+.col:hover .bar{filter:brightness(1.15)}
+.collabs{display:flex;gap:10px;margin-top:6px}
+.collabs span{flex:1;text-align:center;font-size:13px;color:var(--text-secondary)}
+
+/* 비율 막대 (전체를 나눠 보는 그래프) */
+.seg{display:flex;gap:2px;height:44px;border-radius:6px;overflow:hidden;background:var(--surface-1)}
+.seg .blk{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;min-width:3px;cursor:default;transition:filter .15s}
+.seg .blk.dark-ink{color:#0b0b0b}
+.seg .blk:hover{filter:brightness(1.1)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13.5px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.legend em{font-style:normal;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+
+/* 주관식 묶음 */
+.quotes{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.qgroup{border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.qgroup .qh{display:flex;justify-content:space-between;font-weight:700;font-size:14.5px}
+.qgroup .qh em{font-style:normal;color:var(--text-secondary);font-weight:400;font-size:13px}
+.qgroup ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--text-primary)}
+.qgroup li em{font-style:normal;color:var(--text-secondary);font-size:12.5px}
+
+/* 핵심 인사이트 */
+.insights{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:ins}
+.insights li{counter-increment:ins;position:relative;background:var(--surface-1);border:1px solid var(--border);border-radius:16px;padding:16px 16px 14px 60px}
+.insights li::before{content:counter(ins);position:absolute;left:16px;top:15px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#2a1d00;font-weight:700;display:grid;place-items:center;font-size:15px}
+.insights h3{font-size:16.5px;line-height:1.4;margin:3px 0 8px}
+.insights p{margin:0;font-size:14px;line-height:1.55}
+.insights p+p{margin-top:6px}
+.insights p span{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+.insights .ev{color:var(--text-secondary)}
+.insights .ev span{background:var(--track);color:var(--text-primary)}
+.insights .act span{background:var(--bar);color:var(--surface-1)}
+@media (max-width:480px){.insights li{padding-left:16px;padding-top:54px}.insights li::before{top:14px}}
+
+/* 유형별 비교: 칸 색이 진할수록 많이 고름 */
+.secnote{font-size:14px;color:var(--text-secondary);margin:-2px 0 12px}
+.secnote b{color:var(--text-primary)}
+.hm-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.hm{display:grid;gap:2px;min-width:520px;font-variant-numeric:tabular-nums}
+.hm .ch{font-size:12px;color:var(--text-secondary);text-align:center;line-height:1.3;padding:0 2px 6px;align-self:end}
+.hm .ch b{display:block;color:var(--text-primary);font-weight:600;font-size:12.5px}
+.hm .rh{font-size:13px;display:flex;align-items:center;padding-right:8px;line-height:1.35;position:sticky;left:0;background:var(--surface-1);z-index:1}
+.hm-hint{display:none;font-size:12px;color:var(--text-secondary);margin:0 0 6px}
+@media (max-width:620px){.hm-hint{display:block}}
+.hm .cell{height:38px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;cursor:default}
+.hm .cell.s0{background:var(--track);color:var(--text-secondary);font-weight:400}
+.hm .cell.s1{background:var(--hm-1);color:var(--hm-ink-light)}
+.hm .cell.s2{background:var(--hm-2);color:var(--hm-ink-light)}
+.hm .cell.s3{background:var(--hm-3);color:var(--hm-ink-mid)}
+.hm .cell.s4{background:var(--hm-4);color:var(--hm-ink-dark)}
+.hm .cell.s5{background:var(--hm-5);color:var(--hm-ink-dark)}
+.hm .cell:hover,.hm .cell:focus{outline:2px solid var(--text-primary);outline-offset:-2px}
+.hm-legend{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;color:var(--text-secondary);flex-wrap:wrap}
+.hm-legend i{width:26px;height:12px;border-radius:3px;display:inline-block}
+.segrows{display:flex;flex-direction:column;gap:10px}
+.segrow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center}
+.segrow .rl{font-size:13.5px;line-height:1.3}
+.segrow .rl em{display:block;font-style:normal;font-size:12px;color:var(--text-secondary)}
+.segrow .seg{height:30px}
+.viz-root{
+  --hm-1:#e4e8f4; --hm-2:#bcc6de; --hm-3:#8597bf; --hm-4:#4d6594; --hm-5:#2f4a6d;
+  --hm-ink-light:#1d3150; --hm-ink-mid:#111f36; --hm-ink-dark:#ffffff;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    --hm-1:#1e2636; --hm-2:#26365a; --hm-3:#344b7c; --hm-4:#5470a6; --hm-5:#8fa8d6;
+    --hm-ink-light:#e4e8f4; --hm-ink-mid:#ffffff; --hm-ink-dark:#0d1626;
+  }
+}
+
+/* 대표 그룹 */
+.group .gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.group .gh i{width:12px;height:12px;border-radius:3px;flex:none}
+.group .gh h3{margin:0;flex:1}
+.group .gn{font-weight:700;font-variant-numeric:tabular-nums}
+.group .meta{margin-top:4px}
+.facts{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;margin:0;font-size:14px}
+.facts dt{color:var(--text-secondary)}
+.facts dd{margin:0}
+.persona{margin-top:14px;background:var(--track);border-radius:12px;padding:12px 14px;font-size:14px}
+.persona .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.persona .badge{font-size:11.5px;font-weight:700;background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:1px 7px;color:var(--text-secondary)}
+.persona p{margin:0 0 8px}
+.persona dl{display:grid;grid-template-columns:80px minmax(0,1fr);gap:4px 10px;margin:0}
+.persona dt{color:var(--text-secondary)}
+.persona dd{margin:0}
+.persona blockquote{margin:10px 0 0;padding-left:10px;border-left:3px solid var(--accent);font-weight:600}
+
+/* 맨 위 버튼 */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.toolbar button,.toolbar a{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;padding:9px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);text-decoration:none;cursor:pointer}
+.toolbar button:hover,.toolbar a:hover{border-color:var(--bar)}
+.toolbar .primary{background:var(--bar);color:var(--surface-1);border-color:var(--bar)}
+
+/* 인쇄 (PDF로 저장): A4, 그래프·카드가 페이지 중간에서 잘리지 않게 */
+@page{size:A4;margin:14mm 12mm}
+@media print{
+  body.viz-root{background:#fff;padding:0;font-size:12.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{max-width:none}
+  .no-print,#tip,details{display:none !important}
+  .card,.kpi,.insights li,.notice,.qgroup,.segrow,.hm-wrap,.seg,.persona,.facts{break-inside:avoid;page-break-inside:avoid}
+  h2.sec,.card h3{break-after:avoid;page-break-after:avoid}
+  .card,.insights li,.kpi{border-color:#cfcfcf}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .hrow{grid-template-columns:200px minmax(0,1fr) 84px}
+  .hrow .lab{grid-column:auto}
+  .hm{min-width:0}
+  .hm-hint{display:none !important}
+  .hm .rh{position:static}
+}
+
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--text-primary);color:var(--surface-1);font-size:13px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .1s;max-width:260px}
+.foot{margin-top:28px;font-size:13px;color:var(--text-secondary)}
+.foot a{color:var(--bar)}
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <div class="top">
+    <span class="tag">🌕 할망의 미완성 제주 · 앱 기획</span>
+    <h1>제주에서 달리고 걷는 여행 설문 리포트</h1>
+    <p class="sub" id="sub"></p>
+    <div class="toolbar no-print">
+      <button type="button" class="primary" id="btn-pdf">📄 PDF로 저장</button>
+      <a href="설문결과.xlsx" download="할망설문_응답.xlsx">📊 응답 원본(Excel) 받기</a>
+    </div>
+  </div>
+
+  <div class="notice" role="note">
+    <span aria-hidden="true">⚠️</span>
+    <div><b>연습용 가상 응답으로 만든 리포트예요.</b> 이 응답 50개는 리포트를 미리 만들어 보려고 AI로 만든 가상 데이터라서 실제 여행자의 의견이 아니에요. 실제 응답을 받으면 숫자와 결론을 다시 확인해야 해요.</div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <h2 class="sec">핵심 인사이트 5가지</h2>
+  <p class="secnote">아래 결과에서 뽑은 다섯 가지예요. 1일차 기획서의 기능과 이어지도록 "앱 반영"을 붙였어요.</p>
+  <ol class="insights" id="insights">
+    <li>
+      <h3>가장 큰 망설임은 "길이 안전한지 모른다"예요</h3>
+      <p class="ev"><span>근거</span>"길이 안전한지 모른다" 38%로 1위 · 안전이나 날씨를 고른 사람 52% · 일주일에 3번 이상 하는 사람은 56%가 안전을 걱정</p>
+      <p class="act"><span>앱 반영</span>코스마다 차도·밤길을 확인했는지 먼저 보여 주고, '화면을 끄라고 하는 앱'과 날씨에 따라 실내 이야기로 바꾸는 'AI 할망'을 기본으로 켜 둬요.</p>
+    </li>
+    <li>
+      <h3>운동을 자주 안 하는 사람일수록 "시작"이 어려워요</h3>
+      <p class="ev"><span>근거</span>거의 하지 않는 사람 43%가 숫자 부담 (주 3번 이상은 0%) · 한 달에 몇 번 하는 사람 43%가 "어디서 할지 모름" · 자유 의견 28개 중 10개가 "어디를 얼마나 걸을지"</p>
+      <p class="act"><span>앱 반영</span>첫 코스는 km 대신 '할망 걸음'(쉬는 곳 개수)으로 보여 주고, 숙소 근처에서 쉬는 곳 두세 개로 끝나는 짧은 코스를 먼저 추천해요.</p>
+    </li>
+    <li>
+      <h3>제주 이야기는 통하지만, 처음 듣는 사람에게는 문턱이 있어요</h3>
+      <p class="ev"><span>근거</span>이야기 안내 의향 54% · 신화를 여러 개 아는 사람 100%, 한두 개 아는 사람 55%, 처음 듣는 사람 35% · 신화 듣기나 AI 오름을 고른 사람 54%</p>
+      <p class="act"><span>앱 반영</span>'멈춤의 문'에서 듣는 첫 이야기는 짧고 쉽게 만들고, 신화를 몰라도 그림만 보고 따라올 수 있게 해요.</p>
+    </li>
+    <li>
+      <h3>평소 습관에 따라 원하는 기능이 확 갈려요</h3>
+      <p class="ev"><span>근거</span>일주일에 3번 이상 하는 사람 78%가 화면 끄기·목소리 안내 (전체 16%) · 한 달에 몇 번 하는 사람 64%가 숨은 보상 (전체 28%) · 거의 하지 않는 사람 29%는 원하는 기능이 없음</p>
+      <p class="act"><span>앱 반영</span>처음에 평소 습관을 고르게 하고, 러너에게는 화면 끄기와 목소리 안내를, 가끔 걷는 사람에게는 '반딧불 흙' 같은 숨은 보상을 먼저 보여 줘요.</p>
+    </li>
+    <li>
+      <h3>여행 뒤에 자랑하는 사람은 많지만, 앱을 계속 쓰는 사람은 적어요</h3>
+      <p class="ev"><span>근거</span>SNS에 올림 58%, 친구에게 추천 34% (둘 중 하나 76%) · 여행지 앱·커뮤니티를 계속 이용 6% · 제주어 엽서를 원함 14%, 가상 제주 지도 12%</p>
+      <p class="act"><span>앱 반영</span>엽서를 따로 만들게 하기보다, 태어난 나만의 오름을 SNS에 바로 올릴 수 있는 카드로 만들고 그 카드에 제주어 한마디를 넣어요.</p>
+    </li>
+  </ol>
+
+  <h2 class="sec">기본 정보</h2>
+  <div id="q1"></div>
+  <div id="q2"></div>
+  <div id="q3"></div>
+
+  <h2 class="sec">달리기·걷기를 망설이게 하는 것과 제주 이야기</h2>
+  <div id="q4"></div>
+  <div id="q5"></div>
+  <div id="q6"></div>
+
+  <h2 class="sec">여행 뒤의 행동과 앱 기능</h2>
+  <div id="q7"></div>
+  <div id="q8"></div>
+  <div id="q9"></div>
+
+  <h2 class="sec">달리기·걷기 습관별 비교</h2>
+  <p class="secnote">3번 "평소 달리기나 걷기 운동을 얼마나 자주 하나요?"의 답으로 응답자를 네 무리로 나눴어요. 칸의 숫자는 <b>그 무리 안에서</b> 고른 사람의 비율이에요. 한 무리가 9~14명이라 한두 명만 달라도 비율이 크게 바뀌어요.</p>
+  <div id="x4"></div>
+  <div id="x8"></div>
+  <div id="x6"></div>
+  <div id="x9"></div>
+
+  <h2 class="sec">자유 의견</h2>
+  <div id="q10"></div>
+
+  <p class="foot">원본 데이터: <a href="설문결과.xlsx">할망/설문결과.xlsx</a> · 설문지: <a href="설문지.html">할망/설문지.md</a> · 설문 화면: <a href="survey.html">할망/survey.html</a> · <a href="../">작업 모음으로</a></p>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+/* 할망/설문결과.xlsx 에서 꺼낸 원본 응답 (첫 줄은 문항 제목) */
+const RAW = [["타임스탬프","1. 나이대를 골라 주세요.","2. 이번(또는 가장 최근) 제주 여행은 누구와 함께했나요?","3. 평소 달리기나 걷기 운동을 얼마나 자주 하나요?","4. 여행 중 달리기나 걷기(산책·올레길·오름)를 망설이게 하는 것을 모두 골라 주세요.","5. 제주 오름이나 바다에 얽힌 이야기(예: 설문대할망 신화)를 알고 있나요?","6. 여행 중 들른 장소에 얽힌 이야기를 들려주는 안내가 있다면 들어 볼 생각이 있나요?","7. 여행에서 돌아온 뒤, 그 여행지와 관련해 해 본 것을 모두 골라 주세요.","8. 제주 달리기·걷기 앱에 다음 기능이 있다면 쓰고 싶은 것을 골라 주세요. (최대 2개)","9. 다음에 제주를 여행한다면, 8번에서 고른 기능이 있는 앱을 쓸 생각이 있나요?","10. 제주에서 달리거나 걸으면서 \"이런 게 있었으면\" 싶었던 순간이 있었다면 자유롭게 적어 주세요. (선택)"],["46372.584976851853","30대","가족 (아이 동반)","거의 하지 않는다","여행 일정에 시간이 없다","들어 본 적 없다","잘 모르겠다","특별히 한 것이 없다","쓰고 싶은 기능이 없다","8번에서 \"없다\"를 골랐다","[가상 응답]"],["46372.586550925931","30대","단체·러닝 모임","일주일에 3번 이상","길이 안전한지 모른다 (차도, 어두운 길), 어디서 하면 좋을지 모른다, 날씨가 걱정된다 (바람, 비)","들어 본 적 없다","들어 볼 것 같다","친구에게 여행지를 추천했다","달리는 동안 화면을 끄고 목소리로만 안내, 다른 여행객과 함께 채워 가는 가상 제주 지도","쓰지 않을 것 같다","[가상 응답] 달리면서 화면을 보기 어려워 목소리 안내가 필요했어요."],["46372.587638888894","20대","혼자","일주일에 3번 이상","길이 안전한지 모른다 (차도, 어두운 길), 어디서 하면 좋을지 모른다","한두 개 들어 봤다","잘 모르겠다","사진·영상을 SNS에 올렸다","달리는 동안 화면을 끄고 목소리로만 안내","잘 모르겠다","[가상 응답]"],["46372.589502314819","30대","친구·연인","거의 하지 않는다","어디서 하면 좋을지 모른다, 길이 안전한지 모른다 (차도, 어두운 길), 거리·속도 같은 숫자가 부담스럽다, 날씨가 걱정된다 (바람, 비)","들어 본 적 없다","들어 볼 것 같다","친구에게 여행지를 추천했다","천천히 걸어야 찾을 수 있는 숨은 보상","쓸 것 같다","[가상 응답] 나만의 오름이 생긴다면 친구한테 자랑하고 싶을 것 같아요."],["46372.590972222228","50대","가족 (아이 없음)","일주일에 1~2번","길이 안전한지 모른다 (차도, 어두운 길), 날씨가 걱정된다 (바람, 비)","한두 개 들어 봤다","들어 볼 것 같다","친구에게 여행지를 추천했다","거리(km) 대신 쉬는 곳 개수로 세어 주는 안내, 육지 친구에게 보내는 제주어 엽서","쓸 것 같다","[가상 응답] 바람이 센 날에도 걸을 수 있는 길을 알려 주세요."],["46372.592303240745","30대","단체·러닝 모임","일주일에 1~2번","길이 안전한지 모른다 (차도, 어두운 길)","한두 개 들어 봤다","잘 모르겠다","친구에게 여행지를 추천했다, 사진·영상을 SNS에 올렸다","달리는 동안 화면을 끄고 목소리로만 안내","잘 모르겠다","[가상 응답] 해가 지면 길이 어두워서 달릴 수 있는 시간을 알려 주면 좋겠어요."],["46372.593807870369","60대 이상","가족 (아이 없음)","한 달에 몇 번","날씨가 걱정된다 (바람, 비)","여러 개 알고 있다","들어 볼 것 같다","특별히 한 것이 없다","거리(km) 대신 쉬는 곳 개수로 세어 주는 안내, 쉬는 곳에서 그 장소의 신화·이야기 듣기","쓸 것 같다","[가상 응답] 오름 중간에 쉬어 갈 곳이 어디쯤 있는지 미리 알고 싶어요."],["46372.59480324074","20대","혼자","일주일에 3번 이상","어디서 하면 좋을지 모른다","들어 본 적 없다","잘 모르겠다","사진·영상을 SNS에 올렸다, 다시 갈 계획을 세웠다","달리는 동안 화면을 끄고 목소리로만 안내","쓸 것 같다","[가상 응답] 달리면서 화면을 보기 어려워 목소리 안내가 필요했어요."],["46372.595636574079","50대","가족 (아이 없음)","거의 하지 않는다","여행 일정에 시간이 없다","들어 본 적 없다","잘 모르겠다","특별히 한 것이 없다","쓰고 싶은 기능이 없다","8번에서 \"없다\"를 골랐다","[가상 응답] 여행 중에는 운동보다 맛집과 카페가 더 중요해요."],["46372.5975","30대","친구·연인","거의 하지 않는다","혼자 하면 지루하다, 길이 안전한지 모른다 (차도, 어두운 길), 거리·속도 같은 숫자가 부담스럽다","들어 본 적 없다","듣지 않을 것 같다","사진·영상을 SNS에 올렸다, 친구에게 여행지를 추천했다","거리(km) 대신 쉬는 곳 개수로 세어 주는 안내, 여행 기록으로 AI가 나만의 오름과 그 이름·이야기를 만들어 주기","잘 모르겠다","[가상 응답] 혼자 걸으니 금방 지루했어요. 걷는 동안 들을 이야기가 있었으면 해요."],["46372.5991550926","60대 이상","친구·연인","일주일에 3번 이상","체력이 걱정된다","여러 개 알고 있다","들어 볼 것 같다","사진·영상을 SNS에 올렸다","육지 친구에게 보내는 제주어 엽서, 쉬는 곳에서 그 장소의 신화·이야기 듣기","쓰지 않을 것 같다","[가상 응답]"],["46372.600520833337","20대","친구·연인","한 달에 몇 번","어디서 하면 좋을지 모른다, 혼자 하면 지루하다, 거리·속도 같은 숫자가 부담스럽다","들어 본 적 없다","잘 모르겠다","사진·영상을 SNS에 올렸다","천천히 걸어야 찾을 수 있는 숨은 보상, 다른 여행객과 함께 채워 가는 가상 제주 지도","쓸 것 같다","[가상 응답]"],["46372.601539351854","40대","혼자","거의 하지 않는다","망설여지는 것이 없다","한두 개 들어 봤다","듣지 않을 것 같다","사진·영상을 SNS에 올렸다","쓰고 싶은 기능이 없다","8번에서 \"없다\"를 골랐다","[가상 응답]"],["46372.602581018524","20대","혼자","거의 하지 않는다","거리·속도 같은 숫자가 부담스럽다, 혼자 하면 지루하다","한두 개 들어 봤다","듣지 않을 것 같다","사진·영상을 SNS에 올렸다","여행 기록으로 AI가 나만의 오름과 그 이름·이야기를 만들어 주기","쓸 것 같다","[가상 응답] 5km라는 말만 들어도 부담돼서 짧게 걷고 쉬는 코스가 있으면 좋겠어요."],["46372.604050925926","40대","단체·러닝 모임","일주일에 3번 이상","길이 안전한지 모른다 (차도, 어두운 길)","들어 본 적 없다","듣지 않을 것 같다","다시 갈 계획을 세웠다","달리는 동안 화면을 끄고 목소리로만 안내","쓸 것 같다","[가상 응답] 해안도로는 차가 많아서 안전한 러닝 코스를 따로 알고 싶었어요."],["46372.60533564815","50대","가족 (아이 없음)","일주일에 1~2번","길이 안전한지 모른다 (차도, 어두운 길), 날씨가 걱정된다 (바람, 비)","여러 개 알고 있다","들어 볼 것 같다","기념품·엽서를 주변에 선물했다, 사진·영상을 SNS에 올렸다","쉬는 곳에서 그 장소의 신화·이야기 듣기","잘 모르겠다","[가상 응답]"],["46372.606238425928","30대","친구·연인","일주일에 1~2번","체력이 걱정된다","한두 개 들어 봤다","잘 모르겠다","친구에게 여행지를 추천했다, 사진·영상을 SNS에 올렸다","천천히 걸어야 찾을 수 있는 숨은 보상","쓸 것 같다","[가상 응답] 오름에 이름이 왜 붙었는지 궁금했어요."],["46372.607986111114","20대","친구·연인","거의 하지 않는다","망설여지는 것이 없다","들어 본 적 없다","듣지 않을 것 같다","특별히 한 것이 없다","육지 친구에게 보내는 제주어 엽서","쓰지 않을 것 같다","[가상 응답]"],["46372.609270833338","30대","가족 (아이 동반)","일주일에 1~2번","여행 일정에 시간이 없다, 체력이 걱정된다, 길이 안전한지 모른다 (차도, 어두운 길)","한두 개 들어 봤다","들어 볼 것 같다","다시 갈 계획을 세웠다, 사진·영상을 SNS에 올렸다","쉬는 곳에서 그 장소의 신화·이야기 듣기, 천천히 걸어야 찾을 수 있는 숨은 보상","잘 모르겠다","[가상 응답]"],["46372.610902777778","30대","혼자","일주일에 1~2번","거리·속도 같은 숫자가 부담스럽다","들어 본 적 없다","잘 모르겠다","친구에게 여행지를 추천했다, 여행지 관련 앱·커뮤니티를 계속 이용했다","다른 여행객과 함께 채워 가는 가상 제주 지도","쓸 것 같다","[가상 응답]"],["46372.611851851856","40대","가족 (아이 동반)","한 달에 몇 번","체력이 걱정된다, 길이 안전한지 모른다 (차도, 어두운 길)","한두 개 들어 봤다","들어 볼 것 같다","사진·영상을 SNS에 올렸다, 다시 갈 계획을 세웠다, 기념품·엽서를 주변에 선물했다","쉬는 곳에서 그 장소의 신화·이야기 듣기, 천천히 걸어야 찾을 수 있는 숨은 보상","잘 모르겠다","[가상 응답]"],["46372.612604166672","20대","혼자","한 달에 몇 번","어디서 하면 좋을지 모른다, 혼자 하면 지루하다, 거리·속도 같은 숫자가 부담스럽다","들어 본 적 없다","들어 볼 것 같다","친구에게 여행지를 추천했다","천천히 걸어야 찾을 수 있는 숨은 보상, 거리(km) 대신 쉬는 곳 개수로 세어 주는 안내","쓰지 않을 것 같다","[가상 응답] 나만의 오름이 생긴다면 친구한테 자랑하고 싶을 것 같아요."],["46372.613692129635","20대","친구·연인","일주일에 1~2번","체력이 걱정된다, 혼자 하면 지루하다","한두 개 들어 봤다","잘 모르겠다","사진·영상을 SNS에 올렸다","여행 기록으로 AI가 나만의 오름과 그 이름·이야기를 만들어 주기","잘 모르겠다","[가상 응답] 어디부터 걸어야 할지 몰라 숙소 근처만 돌았어요."],["46372.614756944444","50대","부모님 모시고","한 달에 몇 번","체력이 걱정된다, 날씨가 걱정된다 (바람, 비)","여러 개 알고 있다","들어 볼 것 같다","사진·영상을 SNS에 올렸다","쉬는 곳에서 그 장소의 신화·이야기 듣기","잘 모르겠다","[가상 응답]"],["46372.616689814815","40대","가족 (아이 동반)","한 달에 몇 번","길이 안전한지 모른다 (차도, 어두운 길)","여러 개 알고 있다","들어 볼 것 같다","친구에게 여행지를 추천했다, 사진·영상을 SNS에 올렸다, 다시 갈 계획을 세웠다","천천히 걸어야 찾을 수 있는 숨은 보상, 쉬는 곳에서 그 장소의 신화·이야기 듣기","쓸 것 같다","[가상 응답] 아이 걸음으로 갈 수 있는 짧은 오름이 어디인지 알고 싶었어요."],["46372.617534722223","20대","단체·러닝 모임","일주일에 3번 이상","길이 안전한지 모른다 (차도, 어두운 길)","들어 본 적 없다","듣지 않을 것 같다","여행지 관련 앱·커뮤니티를 계속 이용했다, 친구에게 여행지를 추천했다, 다시 갈 계획을 세웠다","달리는 동안 화면을 끄고 목소리로만 안내, 여행 기록으로 AI가 나만의 오름과 그 이름·이야기를 만들어 주기","쓸 것 같다","[가상 응답]"],["46372.619004629632","20대","혼자","일주일에 1~2번","길이 안전한지 모른다 (차도, 어두운 길), 날씨가 걱정된다 (바람, 비), 거리·속도 같은 숫자가 부담스럽다","들어 본 적 없다","잘 모르겠다","사진·영상을 SNS에 올렸다","여행 기록으로 AI가 나만의 오름과 그 이름·이야기를 만들어 주기","쓸 것 같다","[가상 응답]"],["46372.620451388888","40대","가족 (아이 동반)","한 달에 몇 번","체력이 걱정된다","한두 개 들어 봤다","잘 모르겠다","기념품·엽서를 주변에 선물했다, 사진·영상을 SNS에 올렸다","쉬는 곳에서 그 장소의 신화·이야기 듣기","쓰지 않을 것 같다","[가상 응답] 아이가 지루해하지 않게 걸으면서 찾는 보물 같은 게 있으면 좋겠어요."],["46372.621458333335","20대","친구·연인","거의 하지 않는다","거리·속도 같은 숫자가 부담스럽다","한두 개 들어 봤다","들어 볼 것 같다","친구에게 여행지를 추천했다, 사진·영상을 SNS에 올렸다","육지 친구에게 보내는 제주어 엽서, 여행 기록으로 AI가 나만의 오름과 그 이름·이야기를 만들어 주기","쓸 것 같다","[가상 응답] 나만의 오름이 생긴다면 친구한테 자랑하고 싶을 것 같아요."],["46372.62268518519","20대","혼자","한 달에 몇 번","혼자 하면 지루하다","들어 본 적 없다","잘 모르겠다","다시 갈 계획을 세웠다","여행 기록으로 AI가 나만의 오름과 그 이름·이야기를 만들어 주기, 천천히 걸어야 찾을 수 있는 숨은 보상","쓸 것 같다","[가상 응답]"],["46372.62368055556","30대","친구·연인","거의 하지 않는다","망설여지는 것이 없다","한두 개 들어 봤다","듣지 않을 것 같다","특별히 한 것이 없다","쓰고 싶은 기능이 없다","8번에서 \"없다\"를 골랐다","[가상 응답]"],["46372.6253125","30대","가족 (아이 동반)","거의 하지 않는다","길이 안전한지 모른다 (차도, 어두운 길)","한두 개 들어 봤다","들어 볼 것 같다","다시 갈 계획을 세웠다, 기념품·엽서를 주변에 선물했다","천천히 걸어야 찾을 수 있는 숨은 보상","잘 모르겠다","[가상 응답]"],["46372.626134259262","60대 이상","친구·연인","일주일에 3번 이상","길이 안전한지 모른다 (차도, 어두운 길), 날씨가 걱정된다 (바람, 비)","한두 개 들어 봤다","잘 모르겠다","친구에게 여행지를 추천했다","쉬는 곳에서 그 장소의 신화·이야기 듣기","잘 모르겠다","[가상 응답]"],["46372.627060185187","30대","가족 (아이 동반)","한 달에 몇 번","어디서 하면 좋을지 모른다, 날씨가 걱정된다 (바람, 비), 길이 안전한지 모른다 (차도, 어두운 길)","들어 본 적 없다","들어 볼 것 같다","사진·영상을 SNS에 올렸다","천천히 걸어야 찾을 수 있는 숨은 보상","쓸 것 같다","[가상 응답] 아이가 지루해하지 않게 걸으면서 찾는 보물 같은 게 있으면 좋겠어요."],["46372.62809027778","30대","친구·연인","거의 하지 않는다","어디서 하면 좋을지 모른다, 거리·속도 같은 숫자가 부담스럽다","한두 개 들어 봤다","들어 볼 것 같다","기념품·엽서를 주변에 선물했다, 사진·영상을 SNS에 올렸다","여행 기록으로 AI가 나만의 오름과 그 이름·이야기를 만들어 주기","쓸 것 같다","[가상 응답] 오름에 이름이 왜 붙었는지 궁금했어요."],["46372.630069444444","30대","친구·연인","일주일에 3번 이상","여행 일정에 시간이 없다","한두 개 들어 봤다","들어 볼 것 같다","다시 갈 계획을 세웠다","달리는 동안 화면을 끄고 목소리로만 안내, 다른 여행객과 함께 채워 가는 가상 제주 지도","잘 모르겠다","[가상 응답] 달리면서 화면을 보기 어려워 목소리 안내가 필요했어요."],["46372.630868055559","30대","가족 (아이 동반)","거의 하지 않는다","체력이 걱정된다","여러 개 알고 있다","들어 볼 것 같다","다시 갈 계획을 세웠다, 사진·영상을 SNS에 올렸다","쉬는 곳에서 그 장소의 신화·이야기 듣기","쓸 것 같다","[가상 응답]"],["46372.631944444445","40대","가족 (아이 동반)","일주일에 1~2번","여행 일정에 시간이 없다, 체력이 걱정된다","한두 개 들어 봤다","들어 볼 것 같다","다시 갈 계획을 세웠다, 친구에게 여행지를 추천했다","육지 친구에게 보내는 제주어 엽서, 쉬는 곳에서 그 장소의 신화·이야기 듣기","쓸 것 같다","[가상 응답] 아이 걸음으로 갈 수 있는 짧은 오름이 어디인지 알고 싶었어요."],["46372.633587962962","40대","혼자","거의 하지 않는다","거리·속도 같은 숫자가 부담스럽다","들어 본 적 없다","잘 모르겠다","사진·영상을 SNS에 올렸다","여행 기록으로 AI가 나만의 오름과 그 이름·이야기를 만들어 주기","잘 모르겠다","[가상 응답] 어디부터 걸어야 할지 몰라 숙소 근처만 돌았어요."],["46372.63521990741","40대","직장 동료와","한 달에 몇 번","거리·속도 같은 숫자가 부담스럽다","들어 본 적 없다","들어 볼 것 같다","사진·영상을 SNS에 올렸다","여행 기록으로 AI가 나만의 오름과 그 이름·이야기를 만들어 주기, 천천히 걸어야 찾을 수 있는 숨은 보상","쓸 것 같다","[가상 응답] 5km라는 말만 들어도 부담돼서 짧게 걷고 쉬는 코스가 있으면 좋겠어요."],["46372.636377314819","20대","친구·연인","한 달에 몇 번","날씨가 걱정된다 (바람, 비)","한두 개 들어 봤다","들어 볼 것 같다","친구에게 여행지를 추천했다, 사진·영상을 SNS에 올렸다","거리(km) 대신 쉬는 곳 개수로 세어 주는 안내","쓸 것 같다","[가상 응답]"],["46372.638356481482","30대","혼자","한 달에 몇 번","어디서 하면 좋을지 모른다, 날씨가 걱정된다 (바람, 비)","여러 개 알고 있다","들어 볼 것 같다","사진·영상을 SNS에 올렸다","여행 기록으로 AI가 나만의 오름과 그 이름·이야기를 만들어 주기, 천천히 걸어야 찾을 수 있는 숨은 보상","쓰지 않을 것 같다","[가상 응답] 5km라는 말만 들어도 부담돼서 짧게 걷고 쉬는 코스가 있으면 좋겠어요."],["46372.6403125","30대","단체·러닝 모임","일주일에 1~2번","길이 안전한지 모른다 (차도, 어두운 길)","한두 개 들어 봤다","잘 모르겠다","여행지 관련 앱·커뮤니티를 계속 이용했다","다른 여행객과 함께 채워 가는 가상 제주 지도","쓸 것 같다","[가상 응답] 바람이 세게 부는 날 대신 달릴 곳을 추천받고 싶어요."],["46372.64203703704","40대","혼자","일주일에 3번 이상","날씨가 걱정된다 (바람, 비)","여러 개 알고 있다","들어 볼 것 같다","사진·영상을 SNS에 올렸다","다른 여행객과 함께 채워 가는 가상 제주 지도, 달리는 동안 화면을 끄고 목소리로만 안내","쓸 것 같다","[가상 응답] 해가 지면 길이 어두워서 달릴 수 있는 시간을 알려 주면 좋겠어요."],["46372.64371527778","20대","혼자","한 달에 몇 번","혼자 하면 지루하다, 어디서 하면 좋을지 모른다","들어 본 적 없다","들어 볼 것 같다","사진·영상을 SNS에 올렸다, 다시 갈 계획을 세웠다","거리(km) 대신 쉬는 곳 개수로 세어 주는 안내, 여행 기록으로 AI가 나만의 오름과 그 이름·이야기를 만들어 주기","잘 모르겠다","[가상 응답]"],["46372.645567129635","10대","친구·연인","일주일에 1~2번","날씨가 걱정된다 (바람, 비)","들어 본 적 없다","들어 볼 것 같다","친구에게 여행지를 추천했다","육지 친구에게 보내는 제주어 엽서, 여행 기록으로 AI가 나만의 오름과 그 이름·이야기를 만들어 주기","쓸 것 같다","[가상 응답] 5km라는 말만 들어도 부담돼서 짧게 걷고 쉬는 코스가 있으면 좋겠어요."],["46372.646365740744","50대","가족 (아이 없음)","일주일에 1~2번","날씨가 걱정된다 (바람, 비), 체력이 걱정된다","한두 개 들어 봤다","들어 볼 것 같다","특별히 한 것이 없다","쉬는 곳에서 그 장소의 신화·이야기 듣기, 육지 친구에게 보내는 제주어 엽서","쓸 것 같다","[가상 응답] 바람이 센 날에도 걸을 수 있는 길을 알려 주세요."],["46372.647465277783","40대","가족 (아이 동반)","거의 하지 않는다","여행 일정에 시간이 없다, 체력이 걱정된다, 길이 안전한지 모른다 (차도, 어두운 길)","들어 본 적 없다","잘 모르겠다","기념품·엽서를 주변에 선물했다","천천히 걸어야 찾을 수 있는 숨은 보상, 쉬는 곳에서 그 장소의 신화·이야기 듣기","쓸 것 같다","[가상 응답]"],["46372.64947916667","30대","친구·연인","한 달에 몇 번","어디서 하면 좋을지 모른다, 혼자 하면 지루하다, 거리·속도 같은 숫자가 부담스럽다, 길이 안전한지 모른다 (차도, 어두운 길), 체력이 걱정된다","한두 개 들어 봤다","들어 볼 것 같다","사진·영상을 SNS에 올렸다, 친구에게 여행지를 추천했다","거리(km) 대신 쉬는 곳 개수로 세어 주는 안내, 천천히 걸어야 찾을 수 있는 숨은 보상","쓸 것 같다","[가상 응답] 어디부터 걸어야 할지 몰라 숙소 근처만 돌았어요."],["46372.6512037037","40대","가족 (아이 없음)","일주일에 1~2번","체력이 걱정된다","한두 개 들어 봤다","들어 볼 것 같다","기념품·엽서를 주변에 선물했다, 사진·영상을 SNS에 올렸다, 친구에게 여행지를 추천했다","쉬는 곳에서 그 장소의 신화·이야기 듣기, 거리(km) 대신 쉬는 곳 개수로 세어 주는 안내","쓸 것 같다","[가상 응답]"]];
+
+/* ---------- 분석 글 (가상 응답 50개 기준) ---------- */
+const ANALYSIS = {
+  q1:['30대(34%), 20대(26%), 40대(22%)가 합쳐서 82%예요.',
+      '50대 이상은 16%, 10대는 2%뿐이라서, 이 나이대 의견은 따로 더 들어 봐야 해요.'],
+  q2:['친구·연인(30%)과 혼자(24%)가 가장 많고, 아이와 함께 온 가족도 20%예요.',
+      '단체·러닝 모임은 10%로 적어요. 달리기를 목적으로 온 사람보다 여행 중에 걷거나 달려 보는 사람이 훨씬 많아요.'],
+  q3:['평소 운동을 "거의 하지 않는다"와 "한 달에 몇 번"이 각각 28%로, 둘을 합치면 56%예요. "일주일에 3번 이상"은 18%예요.',
+      '앱이 처음 만날 사람은 러너보다 "가끔 걷는 여행자"예요. 숫자보다 쉬운 말로 안내해야 해요.'],
+  q4:['"길이 안전한지 모른다"가 38%로 가장 많고, 날씨(28%)와 체력(26%)이 뒤를 이어요. 안전이나 날씨를 고른 사람은 52%예요.',
+      '숫자 부담·어디서 할지 모름·혼자 지루함처럼 "시작이 어려운" 이유를 하나 이상 고른 사람도 40%예요. "망설여지는 것이 없다"는 6%뿐이에요.'],
+  q5:['"한두 개 들어 봤다"가 44%, "들어 본 적 없다"가 40%예요. 여러 개 알고 있는 사람은 16%예요.',
+      '열 명 중 네 명은 설문대할망 이야기를 처음 듣는 셈이라, 신화를 잘 모르는 사람도 따라올 수 있게 쉽게 풀어야 해요.'],
+  q6:['54%가 이야기 안내를 "들어 볼 것 같다"고 했고, "듣지 않을 것 같다"는 14%예요.',
+      '신화를 여러 개 아는 8명은 모두 듣겠다고 했지만, 한두 개 아는 사람은 55%, 처음 듣는 사람은 35%예요. 이미 아는 사람일수록 더 듣고 싶어 해요.'],
+  q7:['사진·영상을 SNS에 올린 사람이 58%, 친구에게 추천한 사람이 34%예요. 둘 중 하나라도 한 사람은 76%예요.',
+      '여행지 관련 앱·커뮤니티를 계속 쓴 사람은 6%뿐이에요. 여행이 끝나도 계속 쓰게 하려면 "자랑할 거리"를 남겨 주는 게 좋아요.'],
+  q8:['"숨은 보상"과 "신화·이야기 듣기"가 각각 28%, "AI가 만드는 나만의 오름"이 26%로, 세 기능이 비슷하게 앞서요.',
+      '신화 듣기나 AI 오름처럼 이야기를 담은 기능을 하나 이상 고른 사람은 54%예요. 화면 끄기와 쉬는 곳 개수 안내는 각각 16%예요.'],
+  q9:['54%가 "쓸 것 같다"고 했고, "쓰지 않을 것 같다"는 12%, 8번에서 "없다"를 고른 사람은 8%예요.',
+      '"잘 모르겠다"가 26%로 적지 않아서, 앱 시안을 직접 보여 주고 다시 물어보면 좋아요.'],
+  x4:['운동을 거의 하지 않는 사람은 43%가 "숫자가 부담스럽다"를 골랐지만, 일주일에 3번 이상 하는 사람은 아무도 고르지 않았어요.',
+      '한 달에 몇 번 하는 사람은 "어디서 할지 모른다"(43%)와 "혼자 지루하다"(36%), 자주 하는 사람은 "길이 안전한지"(주 1~2번 46%, 주 3번 이상 56%)를 가장 많이 걱정해요. 덜 할수록 시작이, 자주 할수록 길이 걱정이에요.'],
+  x8:['일주일에 3번 이상 하는 사람은 78%가 "화면을 끄고 목소리로 안내"를 골랐어요. 전체(16%)보다 훨씬 높아요.',
+      '한 달에 몇 번 하는 사람은 64%가 "숨은 보상"을 골랐고, 거의 하지 않는 사람은 "AI 오름"(36%)이 가장 많지만 29%는 쓰고 싶은 기능이 없었어요. 습관에 따라 원하는 기능이 뚜렷하게 달라요.'],
+  x6:['한 달에 몇 번 하는 사람은 79%가 이야기 안내를 들어 보겠다고 해서 가장 높아요.',
+      '거의 하지 않는 사람은 36%만 듣겠다고 했고 36%는 듣지 않겠다고 했어요. 일주일에 3번 이상 하는 사람도 44%로 낮아서, 달리는 데 집중하는 사람에게는 이야기를 짧게 줄여야 해요.'],
+  x9:['일주일에 1~2번 하는 사람(69%)과 한 달에 몇 번 하는 사람(57%)의 사용 의향이 높아요.',
+      '거의 하지 않는 사람은 43%이고 29%는 원하는 기능이 없었어요. 일주일에 3번 이상 하는 사람도 44%로, 이미 쓰는 러닝 앱이 있을 수 있어요. 한 무리가 9~14명이라 참고만 해 주세요.'],
+  q10:['자유 의견 28개를 비슷한 내용끼리 묶으면 "어디를 얼마나 걸을지 (짧은 코스·쉬는 곳)"가 10개로 가장 많아요.',
+       '안전한 길·날씨(6개), 걷는 재미·보상(5개)이 뒤를 이어요. 객관식에서 나온 "안전"과 "시작의 어려움"을 다시 한번 보여 줘요.']
+};
+
+/* ---------- 데이터 정리 ---------- */
+const HEAD = RAW[0];
+const ROWS = RAW.slice(1).filter(r => !/^\[테스트/.test(r[10] || ''));
+const N = ROWS.length;
+const OTHER_Q2 = ['혼자','친구·연인','가족 (아이 동반)','가족 (아이 없음)','단체·러닝 모임'];
+
+/* 여러 개 고른 답 나누기: 괄호 안의 쉼표(예: "(차도, 어두운 길)")는 나누지 않음 */
+const splitMulti = v => v ? v.split(/,\s(?![^()]*\))/).map(x => x.trim()).filter(Boolean) : [];
+function count(col, {multi=false, order=null, fold=null} = {}){
+  const m = new Map(); let answered = 0;
+  ROWS.forEach(r => {
+    const v = (r[col] || '').trim(); if (!v) return;
+    answered++;
+    (multi ? splitMulti(v) : [v]).forEach(x => {
+      const k = fold ? fold(x) : x;
+      m.set(k, (m.get(k) || 0) + 1);
+    });
+  });
+  let items = [...m].map(([label, n]) => ({label, n}));
+  if (order) items.sort((a, b) => order.indexOf(a.label) - order.indexOf(b.label));
+  else items.sort((a, b) => (a.label === '기타') - (b.label === '기타') || b.n - a.n);
+  return {items, answered};
+}
+const pct = (n, d) => Math.round(n / d * 100);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- 툴팁 ---------- */
+const tip = document.getElementById('tip');
+function bindTip(el, text){
+  el.tabIndex = 0;
+  el.setAttribute('aria-label', text);
+  const show = e => { tip.textContent = text; tip.style.opacity = 1; move(e); };
+  const move = e => {
+    const r = e.clientX !== undefined && e.type !== 'focus' ? {x:e.clientX, y:e.clientY} : (() => { const b = el.getBoundingClientRect(); return {x:b.left + b.width / 2, y:b.top}; })();
+    const w = tip.offsetWidth;
+    tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, r.x - w / 2)) + 'px';
+    tip.style.top = (r.y - tip.offsetHeight - 12) + 'px';
+  };
+  el.addEventListener('mouseenter', show); el.addEventListener('mousemove', move);
+  el.addEventListener('focus', show);
+  ['mouseleave','blur'].forEach(t => el.addEventListener(t, () => tip.style.opacity = 0));
+}
+const analysisEl = id => { const an = document.createElement('div'); an.className = 'analysis'; an.innerHTML = (ANALYSIS[id] || []).map(t => `<p>${esc(t)}</p>`).join(''); return an; };
+
+/* ---------- 카드 틀 ---------- */
+function card(id, title, meta, body, tableItems, base){
+  const box = document.getElementById(id);
+  box.className = 'card';
+  box.innerHTML = `<h3>${esc(title)}</h3><p class="meta">${esc(meta)}</p>`;
+  box.appendChild(body);
+  box.appendChild(analysisEl(id));
+  const d = document.createElement('details');
+  d.innerHTML = `<summary>표로 보기</summary><table><thead><tr><th>답변</th><th class="n">응답 수</th><th class="n">비율</th></tr></thead><tbody>${
+    tableItems.map(i => `<tr><td>${esc(i.label)}</td><td class="n">${i.n}</td><td class="n">${pct(i.n, base)}%</td></tr>`).join('')
+  }</tbody></table>`;
+  box.appendChild(d);
+}
+
+/* 가로 막대: 많이 나온 순서 */
+function hbars(items, base, unit = '명'){
+  const el = document.createElement('div'); el.className = 'hbars';
+  const max = Math.max(...items.map(i => i.n));
+  items.forEach((i, k) => {
+    const row = document.createElement('div'); row.className = 'hrow';
+    row.innerHTML = `<div class="lab">${i.n === max ? '<span class="rank">1위</span>' : ''}${esc(i.label)}</div>
+      <div class="track baseline"><div class="bar" style="width:${i.n / max * 100}%"></div></div>
+      <div class="val">${i.n}${unit} · ${pct(i.n, base)}%</div>`;
+    bindTip(row, `${i.label}: ${i.n}${unit} (${pct(i.n, base)}%)`);
+    el.appendChild(row);
+  });
+  return el;
+}
+
+/* 세로 막대: 순서가 있는 항목 */
+function cols(items, base){
+  const wrap = document.createElement('div');
+  const el = document.createElement('div'); el.className = 'cols';
+  const max = Math.max(...items.map(i => i.n));
+  [0.5, 1].forEach(f => { const g = document.createElement('div'); g.className = 'grid'; g.style.bottom = `calc(${f} * (100% - 22px))`; el.appendChild(g); });
+  items.forEach(i => {
+    const c = document.createElement('div'); c.className = 'col';
+    c.innerHTML = `<div class="top">${pct(i.n, base)}%</div><div class="bar" style="height:calc(${i.n / max} * (100% - 44px))"></div>`;
+    bindTip(c, `${i.label}: ${i.n}명 (${pct(i.n, base)}%)`);
+    el.appendChild(c);
+  });
+  const labs = document.createElement('div'); labs.className = 'collabs';
+  labs.innerHTML = items.map(i => `<span>${esc(i.label)}</span>`).join('');
+  wrap.append(el, labs);
+  return wrap;
+}
+
+/* 비율 막대: 전체가 어떻게 나뉘는지 */
+function seg(items, base, colors){
+  const wrap = document.createElement('div');
+  const el = document.createElement('div'); el.className = 'seg';
+  const lg = document.createElement('div'); lg.className = 'legend';
+  items.forEach((i, k) => {
+    const c = colors[k];
+    const b = document.createElement('div'); b.className = 'blk' + (c.dark ? ' dark-ink' : '');
+    b.style.flex = `${i.n} 0 0`; b.style.background = `var(${c.v})`;
+    const p = pct(i.n, base);
+    b.textContent = p >= 9 ? p + '%' : '';
+    bindTip(b, `${i.label}: ${i.n}명 (${p}%)`);
+    el.appendChild(b);
+    lg.insertAdjacentHTML('beforeend', `<span><i style="background:var(${c.v})"></i>${esc(i.label)} <em>${i.n}명 · ${p}%</em></span>`);
+  });
+  wrap.append(el, lg);
+  return wrap;
+}
+const CAT = [{v:'--series-1'},{v:'--series-2'},{v:'--series-3'},{v:'--series-4', dark:true},{v:'--series-5'},{v:'--series-6'}];
+const SEQ4 = [{v:'--hm-2', dark:true},{v:'--hm-3', dark:true},{v:'--hm-4'},{v:'--hm-5'}];   // 순서가 있는 답 (적음 → 많음)
+const LIKERT = [{v:'--div-pos'},{v:'--div-mid', dark:true},{v:'--div-neg'},{v:'--div-none'}];
+const title = col => HEAD[col].replace(/^\d+\.\s*/, '').replace(/\s*\((모두 고르기|최대 2개|선택)\)\s*$/, '');
+
+/* ---------- 문항별 그리기 ---------- */
+const AGE = ['10대','20대','30대','40대','50대','60대 이상'];
+const FREQ = ['거의 하지 않는다','한 달에 몇 번','일주일에 1~2번','일주일에 3번 이상'];
+const MYTH = ['들어 본 적 없다','한두 개 들어 봤다','여러 개 알고 있다'];
+const STORY = ['들어 볼 것 같다','잘 모르겠다','듣지 않을 것 같다'];
+const USE = ['쓸 것 같다','잘 모르겠다','쓰지 않을 것 같다','8번에서 "없다"를 골랐다'];
+const MULTI = '여러 개 고르기 · 비율은 응답자 수 기준';
+let r;
+
+r = count(1, {order:AGE});
+card('q1', title(1), `응답 ${r.answered}명 · 하나 고르기`, cols(r.items, r.answered), r.items, r.answered);
+
+r = count(2, {fold: x => OTHER_Q2.includes(x) ? x : '기타'});
+{
+  const others = ROWS.map(x => x[2]).filter(x => x && !OTHER_Q2.includes(x));
+  card('q2', title(2), `응답 ${r.answered}명 · 하나 고르기 · 기타: ${[...new Set(others)].join(', ')}`, seg(r.items, r.answered, CAT), r.items, r.answered);
+}
+
+r = count(3, {order:FREQ});
+card('q3', title(3), `응답 ${r.answered}명 · 하나 고르기 · 막대 색이 진할수록 자주 함`, seg(r.items, r.answered, SEQ4), r.items, r.answered);
+
+r = count(4, {multi:true});
+card('q4', title(4), `응답 ${r.answered}명 · ${MULTI}`, hbars(r.items, r.answered), r.items, r.answered);
+
+r = count(5, {order:MYTH});
+card('q5', title(5), `응답 ${r.answered}명 · 하나 고르기 · 막대 색이 진할수록 많이 앎`, seg(r.items, r.answered, SEQ4.slice(1)), r.items, r.answered);
+
+r = count(6, {order:STORY});
+card('q6', title(6), `응답 ${r.answered}명 · 하나 고르기`, seg(r.items, r.answered, LIKERT), r.items, r.answered);
+
+r = count(7, {multi:true});
+card('q7', title(7), `응답 ${r.answered}명 · ${MULTI}`, hbars(r.items, r.answered), r.items, r.answered);
+
+r = count(8, {multi:true});
+card('q8', title(8), `응답 ${r.answered}명 · 최대 2개 고르기 · 비율은 응답자 수 기준`, hbars(r.items, r.answered), r.items, r.answered);
+
+r = count(9, {order:USE});
+card('q9', title(9), `응답 ${r.answered}명 · 하나 고르기`, seg(r.items, r.answered, LIKERT), r.items, r.answered);
+
+/* ---------- 달리기·걷기 습관별 비교 ---------- */
+const TYPES = FREQ;
+const typeOf = row => row[3];
+const TYPE_N = Object.fromEntries(TYPES.map(t => [t, ROWS.filter(x => typeOf(x) === t).length]));
+const SHORT = {'거의 하지 않는다':'거의 안 함','한 달에 몇 번':'한 달에 몇 번','일주일에 1~2번':'주 1~2번','일주일에 3번 이상':'주 3번 이상'};
+const tname = t => SHORT[t] || t;
+
+function crossTab(col, multi){
+  const m = {}; TYPES.forEach(t => m[t] = new Map());
+  ROWS.forEach(r => {
+    const v = (r[col] || '').trim(); if (!v || !m[typeOf(r)]) return;
+    (multi ? splitMulti(v) : [v]).forEach(x => m[typeOf(r)].set(x, (m[typeOf(r)].get(x) || 0) + 1));
+  });
+  return m;
+}
+const step = p => p === 0 ? 0 : p < 20 ? 1 : p < 40 ? 2 : p < 60 ? 3 : p < 80 ? 4 : 5;
+
+function xcard(id, title, meta, body, table){
+  const box = document.getElementById(id);
+  box.className = 'card';
+  box.innerHTML = `<h3>${esc(title)}</h3><p class="meta">${esc(meta)}</p>`;
+  box.appendChild(body);
+  box.appendChild(analysisEl(id));
+  const d = document.createElement('details');
+  d.innerHTML = `<summary>표로 보기</summary><div class="hm-wrap">${table}</div>`;
+  box.appendChild(d);
+}
+function crossTable(items, ct){
+  return `<table><thead><tr><th>답변</th>${TYPES.map(t => `<th class="n">${esc(tname(t))}<br>(${TYPE_N[t]}명)</th>`).join('')}</tr></thead><tbody>${
+    items.map(i => `<tr><td>${esc(i)}</td>${TYPES.map(t => { const n = ct[t].get(i) || 0; return `<td class="n">${n}명 · ${pct(n, TYPE_N[t])}%</td>`; }).join('')}</tr>`).join('')
+  }</tbody></table>`;
+}
+
+/* 칸 색 그래프: 줄 = 답변, 칸 = 습관 무리 */
+function heatmap(items, ct){
+  const wrap = document.createElement('div');
+  wrap.insertAdjacentHTML('beforeend', '<p class="hm-hint">← 옆으로 밀면 다른 무리도 보여요 →</p>');
+  const sc = document.createElement('div'); sc.className = 'hm-wrap';
+  const g = document.createElement('div'); g.className = 'hm';
+  g.style.gridTemplateColumns = `minmax(170px,2fr) repeat(${TYPES.length}, minmax(60px,1fr))`;
+  g.insertAdjacentHTML('beforeend', '<div></div>' + TYPES.map(t => `<div class="ch"><b>${esc(tname(t))}</b>${TYPE_N[t]}명</div>`).join(''));
+  items.forEach(i => {
+    g.insertAdjacentHTML('beforeend', `<div class="rh">${esc(i)}</div>`);
+    TYPES.forEach(t => {
+      const n = ct[t].get(i) || 0, p = pct(n, TYPE_N[t]);
+      const c = document.createElement('div');
+      c.className = 'cell s' + step(p);
+      c.textContent = p + '%';
+      bindTip(c, `${tname(t)} ${TYPE_N[t]}명 중 ${n}명이 "${i}" (${p}%)`);
+      g.appendChild(c);
+    });
+  });
+  sc.appendChild(g); wrap.appendChild(sc);
+  wrap.insertAdjacentHTML('beforeend', `<div class="hm-legend">적게 고름 <i style="background:var(--track)"></i><i style="background:var(--hm-1)"></i><i style="background:var(--hm-2)"></i><i style="background:var(--hm-3)"></i><i style="background:var(--hm-4)"></i><i style="background:var(--hm-5)"></i> 많이 고름 <span>(0% · 20% · 40% · 60% · 80% 구간)</span></div>`);
+  return wrap;
+}
+
+/* 무리마다 한 줄씩 비율 막대 */
+function segRows(order, ct, colors){
+  const wrap = document.createElement('div'); wrap.className = 'segrows';
+  TYPES.forEach(t => {
+    const row = document.createElement('div'); row.className = 'segrow';
+    row.innerHTML = `<div class="rl">${esc(tname(t))}<em>${TYPE_N[t]}명</em></div>`;
+    const s = document.createElement('div'); s.className = 'seg';
+    order.forEach((o, k) => {
+      const n = ct[t].get(o) || 0; if (!n) return;
+      const p = pct(n, TYPE_N[t]);
+      const b = document.createElement('div'); b.className = 'blk' + (colors[k].dark ? ' dark-ink' : '');
+      b.style.flex = `${n} 0 0`; b.style.background = `var(${colors[k].v})`;
+      b.textContent = p >= 20 ? p + '%' : '';
+      bindTip(b, `${tname(t)} ${TYPE_N[t]}명 중 "${o}" ${n}명 (${p}%)`);
+      s.appendChild(b);
+    });
+    row.appendChild(s); wrap.appendChild(row);
+  });
+  const lg = document.createElement('div'); lg.className = 'legend';
+  lg.innerHTML = order.map((o, k) => `<span><i style="background:var(${colors[k].v})"></i>${esc(o)}</span>`).join('');
+  wrap.appendChild(lg);
+  return wrap;
+}
+
+{
+  const ct = crossTab(4, true);
+  const items = count(4, {multi:true}).items.map(i => i.label).filter(l => l !== '망설여지는 것이 없다' && l !== '기타');
+  xcard('x4', '습관별로 망설이게 하는 것', '4번 응답 · 여러 개 고르기 · 칸 = 그 무리에서 고른 비율', heatmap(items, ct), crossTable(items, ct));
+}
+{
+  const ct = crossTab(8, true);
+  const items = count(8, {multi:true}).items.map(i => i.label).filter(l => l !== '쓰고 싶은 기능이 없다' && l !== '기타');
+  xcard('x8', '습관별로 쓰고 싶은 기능', '8번 응답 · 최대 2개 고르기 · 칸 = 그 무리에서 고른 비율', heatmap(items, ct), crossTable(items, ct));
+}
+{
+  const ct = crossTab(6, false);
+  xcard('x6', '습관별 이야기 안내 의향', '6번 응답 · 하나 고르기 · 막대 하나 = 그 무리 전체', segRows(STORY, ct, LIKERT), crossTable(STORY, ct));
+}
+{
+  const ct = crossTab(9, false);
+  xcard('x9', '습관별 앱 사용 의향', '9번 응답 · 하나 고르기 · 막대 하나 = 그 무리 전체', segRows(USE, ct, LIKERT), crossTable(USE, ct));
+}
+
+/* 주관식: 비슷한 내용끼리 묶기 (위에서부터 먼저 맞는 묶음에 넣음) */
+const GROUPS = [
+  {name:'목소리 안내', re:/목소리|화면을 보기/},
+  {name:'안전한 길·날씨에 맞는 길', re:/안전|차가 많|바람|어두워/},
+  {name:'걸으며 듣는 제주 이야기·신화', re:/이야기|설문대|이름이 왜/},
+  {name:'어디를 얼마나 걸을지 (짧은 코스·쉬는 곳)', re:/쉬어|짧게|짧은|5km|어디부터/},
+  {name:'걷는 재미·보상 (보물, 나만의 오름)', re:/보물|나만의 오름|자랑/},
+  {name:'운동보다 다른 여행', re:/맛집|카페/}
+];
+{
+  const texts = ROWS.map(x => (x[10] || '').replace(/^\[가상 응답\]\s*/, '').trim()).filter(Boolean);
+  const bucket = new Map();
+  texts.forEach(t => {
+    const g = (GROUPS.find(g => g.re.test(t)) || {name:'기타'}).name;
+    if (!bucket.has(g)) bucket.set(g, new Map());
+    const m = bucket.get(g); m.set(t, (m.get(t) || 0) + 1);
+  });
+  const items = [...bucket].map(([label, m]) => ({label, n:[...m.values()].reduce((a, b) => a + b, 0), m}))
+    .sort((a, b) => b.n - a.n || (a.label === '기타') - (b.label === '기타'));
+  const body = document.createElement('div');
+  body.appendChild(hbars(items, texts.length, '개'));
+  const q = document.createElement('div'); q.className = 'quotes';
+  items.forEach(i => {
+    q.insertAdjacentHTML('beforeend', `<div class="qgroup"><div class="qh">${esc(i.label)} <em>${i.n}개</em></div><ul>${
+      [...i.m].sort((a, b) => b[1] - a[1]).map(([t, n]) => `<li>${esc(t)}${n > 1 ? ` <em>×${n}</em>` : ''}</li>`).join('')
+    }</ul></div>`);
+  });
+  body.appendChild(q);
+  card('q10', title(10), `내용이 있는 응답 ${texts.length}개 · 비어 있는 응답 ${N - texts.length}개 제외 · 비슷한 내용끼리 묶어 많은 순서로 정렬`, body, items, texts.length);
+}
+
+/* ---------- 요약 숫자 ---------- */
+{
+  const c6 = count(6), c8 = count(8, {multi:true}), c9 = count(9), c4 = count(4, {multi:true});
+  const story = (c6.items.find(i => i.label === '들어 볼 것 같다') || {n:0}).n;
+  const top4 = c4.items[0], top8 = c8.items[0];
+  const use = (c9.items.find(i => i.label === '쓸 것 같다') || {n:0}).n;
+  const k = [
+    ['응답 수', `${N}명`, 'AI로 만든 가상 응답'],
+    ['가장 큰 망설임', `${pct(top4.n, c4.answered)}%`, top4.label],
+    ['이야기 안내를 들어 볼 의향', `${pct(story, c6.answered)}%`, '"들어 볼 것 같다"'],
+    ['앱 사용 의향', `${pct(use, c9.answered)}%`, '"쓸 것 같다"']
+  ];
+  document.getElementById('kpis').innerHTML = k.map(([a, b, c]) => `<div class="kpi"><div class="k">${a}</div><div class="v">${b}</div><div class="s">${esc(c)}</div></div>`).join('');
+}
+
+/* PDF로 저장: 인쇄 화면을 열고, 인쇄할 때는 밝은 화면으로 */
+{
+  const root = document.documentElement; let prev = null;
+  addEventListener('beforeprint', () => { prev = root.getAttribute('data-theme'); root.setAttribute('data-theme', 'light'); });
+  addEventListener('afterprint', () => { prev === null ? root.removeAttribute('data-theme') : root.setAttribute('data-theme', prev); });
+  document.getElementById('btn-pdf').addEventListener('click', () => window.print());
+}
+
+/* 응답 기간 (엑셀 날짜 숫자 → 날짜) */
+{
+  const ts = ROWS.map(x => parseFloat(x[0])).filter(x => !isNaN(x)).sort((a, b) => a - b);
+  const toDate = s => new Date(Date.UTC(1899, 11, 30) + s * 86400000);
+  const f = d => `${d.getUTCFullYear()}.${d.getUTCMonth() + 1}.${d.getUTCDate()}`;
+  const a = toDate(ts[0]), b = toDate(ts[ts.length - 1]);
+  document.getElementById('sub').textContent = `가상 응답 ${N}개 · 응답일 ${f(a) === f(b) ? f(a) : f(a) + ' ~ ' + f(b)} · 문항 10개`;
+}
+</script>
+</body>
+</html>
