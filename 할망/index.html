@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF6E8">
+<title>할망의 미완성 제주 · 마지막 한 조각</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+ --tang:#FF9A2E;--tang-d:#E57E10;--tang-l:#FFEBD2;
+ --night:#3A3148;--night-2:#776D84;--night-3:#B3ABBD;--night-d:#241D30;
+ --leaf:#4FB35A;--leaf-l:#E3F5E5;--warn:#C98A00;--warn-l:#FFF3D1;--rest:#7A5CC9;--rest-l:#EEE8FF;
+ --cream:#FFF6E8;--line:#EFE3D2;--paper:#FBF3E6;
+ --fs:1;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#E8DFEF;color:var(--night);font:calc(15px*var(--fs))/1.55 'Pretendard',system-ui,'Malgun Gothic',sans-serif;display:flex;justify-content:center;align-items:center}
+button{font:inherit;color:inherit}
+.device{width:390px;height:min(844px,100vh - 32px);background:var(--cream);border-radius:44px;box-shadow:0 0 0 11px #241D30,0 40px 70px -30px rgba(36,29,48,.7);overflow:hidden;position:relative;display:flex;flex-direction:column}
+@media (max-width:500px){body{display:block;background:var(--cream)}.device{width:100%;height:100vh;height:100dvh;border-radius:0;box-shadow:none}}
+.sbar{display:flex;justify-content:space-between;padding:12px 26px 4px;font-size:12px;font-weight:800;flex:none}
+@media (max-width:500px){.sbar{display:none}}
+.device.dark{background:var(--night-d);color:#fff}.device.dark .sbar{color:#fff}
+#gauge{flex:none;display:none;align-items:center;gap:8px;padding:4px 18px 6px;font-size:12px;font-weight:800}
+#gauge.on{display:flex}
+#gauge .bar{flex:1;height:8px;border-radius:5px;background:#EADFCF;overflow:hidden}
+#gauge .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--tang),#FFC46B);border-radius:5px;transition:width .8s}
+.device.dark #gauge .bar{background:#3C3350}
+#view{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative}
+#view::-webkit-scrollbar{display:none}
+.screen{padding:6px 18px 22px;display:flex;flex-direction:column;gap:12px;min-height:100%;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tabbar{display:none;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:7px 2px calc(9px + env(safe-area-inset-bottom));flex:none}
+.tabbar.on{display:flex}
+.tabbar button{border:0;background:none;display:grid;justify-items:center;gap:0;font-size:10.5px;font-weight:700;color:var(--night-3);cursor:pointer;padding:2px 4px;min-width:62px}
+.tabbar button i{font-style:normal;font-size:21px;filter:grayscale(1);opacity:.5}
+.tabbar button.on{color:var(--tang-d)}.tabbar button.on i{filter:none;opacity:1}
+
+.nav{display:flex;align-items:center;gap:10px;min-height:40px}
+.nav h1{margin:0;font-size:calc(20px*var(--fs));letter-spacing:-.03em;line-height:1.3}
+.nav .r{margin-left:auto;font-size:12px;color:var(--night-2);font-weight:600}
+.ic{width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:16px;cursor:pointer;flex:none;color:var(--night)}
+.btn{border:0;border-radius:18px;min-height:54px;padding:0 18px;cursor:pointer;font-weight:800;font-size:calc(16px*var(--fs));display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--tang);color:#fff;box-shadow:0 10px 18px -10px rgba(229,126,16,.9)}
+.btn.night{background:var(--night);color:#fff}
+.btn.line{background:#fff;border:1.5px solid var(--line);color:var(--night)}
+.btn.ghost{background:none;color:var(--night-2);min-height:44px;font-weight:700}
+.btn.sm{min-height:40px;font-size:13.5px;border-radius:12px;padding:0 12px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+button:focus-visible{outline:3px solid var(--rest);outline-offset:2px}
+.cd{background:#fff;border:1px solid var(--line);border-radius:20px;padding:13px 14px;display:flex;flex-direction:column;gap:4px;text-align:left;width:100%}
+button.cd{cursor:pointer}
+.cd .top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:var(--night-2);font-weight:700}
+.cd .name{font-weight:800;font-size:calc(16.5px*var(--fs))}
+.small{font-size:12px;color:var(--night-2)}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bd{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.bd::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.bd.good{color:#2E8A3A;background:var(--leaf-l)}.bd.care{color:var(--warn);background:var(--warn-l)}.bd.rest{color:var(--rest);background:var(--rest-l)}
+.say{display:flex;gap:10px;align-items:flex-end}
+.say svg{flex:none;width:56px;height:56px}
+.say p{margin:0;background:#fff;border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 13px;font-size:calc(14.5px*var(--fs));line-height:1.5;position:relative}
+.say p b{color:var(--tang-d)}
+.device.dark .say p{background:#3A3148;border-color:#4A4060;color:#fff}
+.steps{display:inline-flex;gap:3px;vertical-align:middle}
+.steps i{font-style:normal}
+.h2{font-size:13px;font-weight:800;color:var(--night-2);margin:4px 0 -4px}
+.note{font-size:11.5px;color:var(--night-3);text-align:center;margin:0}
+.tag{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;background:var(--tang-l);color:var(--tang-d);white-space:nowrap}
+.tag.myth{background:var(--rest-l);color:var(--rest)}
+.thumb{border-radius:14px;overflow:hidden;flex:none}
+.thumb svg,.hero svg,.art svg{width:100%;height:100%;display:block}
+.hero{height:200px;margin:-6px -18px 0;position:relative;flex:none}
+.hero .bar{position:absolute;left:14px;right:14px;top:10px;display:flex;justify-content:space-between}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.facts div{background:var(--paper);border-radius:14px;padding:10px 6px;text-align:center}
+.facts b{display:block;font-size:calc(19px*var(--fs));font-weight:900;letter-spacing:-.02em}
+.facts small{font-size:11px;color:var(--night-2);font-weight:700;line-height:1.3;display:block}
+.story{border-radius:18px;padding:12px 14px;font-size:calc(14px*var(--fs))}
+.story em{font-style:normal;font-size:12px;font-weight:800}
+.story p{margin:3px 0 0}
+.story.legend{background:#fff;border:1px solid var(--line)}.story.legend em{color:var(--night-2)}
+.story.imag{background:var(--rest-l);border:1px solid #DCD1FA}.story.imag em{color:var(--rest)}
+.warn{background:var(--warn-l);border:1px solid #F1DD9E;border-radius:16px;padding:11px 14px;font-size:calc(13.5px*var(--fs))}
+.warn b{display:block;font-size:12px;color:var(--warn)}
+.info{background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 14px;font-size:calc(13.5px*var(--fs))}
+.info div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #F3EADC}
+.info div:last-child{border-bottom:0}
+.info span{color:var(--night-2);flex:none}.info b{font-weight:700;text-align:right}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pick button{border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:14px 8px;font-weight:800;cursor:pointer;display:grid;gap:3px;justify-items:center;text-align:center}
+.pick button i{font-style:normal;font-size:28px}
+.pick button small{font-weight:600;color:var(--night-2);font-size:11.5px;line-height:1.35}
+.pick button.on{border-color:var(--tang);background:var(--tang-l)}
+.promise{display:grid;gap:8px}
+.promise div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-weight:700}
+.promise div i{font-style:normal;font-size:24px}
+.mission{display:flex;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px dashed #EFE3D2}
+.mission:last-child{border-bottom:0}
+.mission i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--paper);flex:none}
+.mission.done{color:var(--night-3);text-decoration:line-through}
+.mission.done i{background:var(--leaf);color:#fff}
+.wx{border-radius:20px;padding:13px 15px;background:linear-gradient(135deg,#BFE3F7,#E6F2FB);display:flex;gap:12px;align-items:center}
+.wx .n{font-size:30px}
+.wx b{display:block}
+
+/* 첫 화면 */
+.intro{justify-content:center;text-align:center;align-items:center;gap:10px;background:radial-gradient(90% 55% at 50% 30%,#4A3E63 0%,#241D30 75%);color:#fff;margin:-6px 0 0;padding-top:20px}
+.intro h1{margin:0;font-size:28px;letter-spacing:-.03em;line-height:1.3}
+.intro p{margin:0;color:#D9D0E8}
+.isle{width:300px;height:230px}
+.glow{animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.55}50%{opacity:1}}
+.float{animation:fl 3.4s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* 걷는 중 */
+.walking{background:radial-gradient(80% 50% at 50% 40%,#30284A,#16111F);color:#fff;justify-content:space-between;text-align:center;margin-top:-6px}
+.walking .big{font-size:22px;font-weight:800;line-height:1.4}
+.dust{position:relative;height:220px}
+.dust i{position:absolute;width:6px;height:6px;border-radius:50%;background:#FFC46B;box-shadow:0 0 10px #FFC46B;animation:dust 3s ease-in-out infinite}
+@keyframes dust{0%{transform:translateY(20px);opacity:0}50%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
+.stepline{display:flex;justify-content:center;gap:16px;font-size:13px;color:#CFC6E0}
+.stepline span{display:grid;justify-items:center;gap:4px}
+.stepline b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#3A3148;font-size:16px}
+.stepline .done b{background:var(--tang)}
+.stepline .now b{background:#fff;color:var(--night);box-shadow:0 0 0 4px rgba(255,255,255,.2)}
+
+/* 멈춤의 문 */
+.doorwrap{display:grid;place-items:center;margin:10px 0}
+.door{width:230px;height:230px;border-radius:50%;border:0;background:radial-gradient(circle at 50% 45%,#5B4C80,#2B2340 70%);position:relative;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 8px rgba(122,92,201,.15),0 20px 40px -14px rgba(0,0,0,.6);color:#fff}
+.door svg.ring{position:absolute;inset:-8px;width:246px;height:246px;transform:rotate(-90deg)}
+.door svg.ring circle{fill:none;stroke-width:8;stroke-linecap:round}
+.door .in{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:4px;font-weight:800;font-size:16px}
+.door .in i{font-style:normal;font-size:46px}
+.door.hold{box-shadow:0 0 0 14px rgba(255,196,107,.25),0 0 60px rgba(255,196,107,.5)}
+.door.open{animation:openD .8s ease forwards}
+@keyframes openD{to{transform:scale(1.6);opacity:0}}
+.art{height:210px;margin:-6px -18px 0;flex:none;position:relative}
+
+/* 씨앗·오름 */
+.seed{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.seed button{border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:16px 8px;font-weight:800;cursor:pointer;display:grid;gap:4px;justify-items:center}
+.seed button i{font-style:normal;font-size:32px}
+.seed button.on{border-color:var(--rest);background:var(--rest-l)}
+textarea{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;resize:none;background:#fff}
+.birth{height:300px;margin:0 -18px;position:relative;flex:none}
+.birth svg{width:100%;height:100%}
+.pz{transition:transform 1.4s cubic-bezier(.5,-0.3,.4,1.4)}
+.rise{transform-origin:50% 100%;animation:rise 1.4s 1.5s ease-out both}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.cardO{background:linear-gradient(160deg,#FFF9F0,#FFEBD2);border:1px solid #F3D9B5;border-radius:24px;padding:14px;display:grid;gap:8px;box-shadow:0 16px 30px -20px rgba(229,126,16,.7)}
+.cardO .pic{height:170px;border-radius:16px;overflow:hidden}
+.cardO h2{margin:0;font-size:24px;letter-spacing:-.03em}
+.cardO .meta{display:flex;gap:6px;flex-wrap:wrap}
+.cardO .meta span{background:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.map{height:280px;border-radius:22px;overflow:hidden;border:1px solid var(--line);flex:none;background:#BFE3F7}
+.map svg{width:100%;height:100%;display:block}
+.toggle{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;width:100%;text-align:left}
+.toggle .sw{margin-left:auto;width:46px;height:28px;border-radius:14px;background:#DDD4C7;position:relative;flex:none;transition:.2s}
+.toggle .sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle[aria-checked=true] .sw{background:var(--leaf)}
+.toggle[aria-checked=true] .sw::after{left:21px}
+.toggle b{display:block}.toggle small{color:var(--night-2);font-size:12px}
+.seg{display:flex;background:#EDE3D5;border-radius:14px;padding:4px}
+.seg button{flex:1;border:0;background:none;font-size:13.5px;font-weight:800;padding:8px 0;border-radius:10px;color:var(--night-2);cursor:pointer}
+.seg button.on{background:#fff;color:var(--night);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:var(--night);color:#fff;padding:11px 16px;border-radius:14px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:30;width:max-content;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.empty{text-align:center;color:var(--night-2);padding:18px 10px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <radialGradient id="hf" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFE7D2"/><stop offset="1" stop-color="#F0C29C"/></radialGradient>
+  <linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A4A78"/><stop offset="1" stop-color="#3A3148"/></linearGradient>
+  <!-- 설문대할망: 흰머리 쪽, 감귤 저고리, 흙이 담긴 밤하늘색 치마폭 -->
+  <symbol id="halmang" viewBox="0 0 120 120">
+   <ellipse cx="60" cy="114" rx="34" ry="5" fill="#000" opacity=".1"/>
+   <path d="M20 114 Q22 80 60 76 Q98 80 100 114Z" fill="url(#hs)"/>
+   <path d="M28 104 Q60 92 92 104 Q90 112 60 112 Q30 112 28 104Z" fill="#2B2340"/>
+   <circle cx="44" cy="103" r="2.4" fill="#C98A5A"/><circle cx="58" cy="106" r="2" fill="#C98A5A"/><circle cx="71" cy="102" r="2.6" fill="#C98A5A"/><circle cx="80" cy="107" r="1.8" fill="#FFC46B"/>
+   <path d="M38 80 Q60 72 82 80 L78 92 Q60 86 42 92Z" fill="#FF9A2E"/>
+   <path d="M60 80 L54 94 M60 80 L66 94" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+   <circle cx="60" cy="52" r="26" fill="url(#hf)"/>
+   <path d="M34 50 Q34 22 60 22 Q86 22 86 50 Q80 34 60 34 Q40 34 34 50Z" fill="#E9E4EE"/>
+   <circle cx="60" cy="18" r="10" fill="#E9E4EE"/><path d="M48 18 H72" stroke="#FF9A2E" stroke-width="3" stroke-linecap="round"/>
+   <ellipse cx="44" cy="60" rx="6" ry="4" fill="#FF9A8A" opacity=".5"/><ellipse cx="76" cy="60" rx="6" ry="4" fill="#FF9A8A" opacity=".5"/>
+   <path d="M46 52 q5 -5 10 0" stroke="#3A3148" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M64 52 q5 -5 10 0" stroke="#3A3148" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <path d="M44 46 q3 -2 6 0 M70 46 q3 -2 6 0" stroke="#C9A58A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+   <path d="M52 64 q8 7 16 0" stroke="#3A3148" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="piece" viewBox="0 0 40 40">
+   <path d="M6 10 H15 Q14 4 20 4 Q26 4 25 10 H34 V19 Q40 18 40 24 Q40 30 34 29 V36 H6 V29 Q0 30 0 24 Q0 18 6 19Z"/>
+  </symbol>
+ </defs>
+</svg>
+
+<div class="device" id="device">
+ <div class="sbar" aria-hidden="true"><span id="clock">9:41</span><span>●●● 🔋</span></div>
+ <div id="gauge" aria-label="마지막 한 조각 게이지"><span>🧩</span><span class="bar"><i id="pieceBar"></i></span><span id="pieceTxt">0%</span></div>
+ <main id="view" aria-live="polite"></main>
+ <nav class="tabbar" id="tabbar" aria-label="아래 탭">
+  <button data-tab="home"><i>🏡</i>할망의 집</button>
+  <button data-tab="soil"><i>🧺</i>흙 모으기</button>
+  <button data-tab="gate"><i>🌀</i>멈춤의 문</button>
+  <button data-tab="mine"><i>⛰️</i>나만의 오름</button>
+  <button data-tab="all"><i>🌏</i>모두의 제주</button>
+ </nav>
+ <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+/* ===== 데이터 =====
+   오름 정보: ../oreums.json (이름·위치·높이·걷는 시간·계절·이야기·주의)
+   날씨, 다른 여행자의 오름, '신화 세계' 연출은 예시와 창작이에요. */
+const HAL='<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#halmang"/></svg>';
+const GOAL=10; // 마지막 조각을 채우는 흙
+const MYTH={ // 멈춤의 문 너머 신화 세계 (이 앱의 상상, 창작)
+ 'seongsan-ilchulbong':{world:'거대한 등잔',glow:'#FFC46B',icon:'🪔',imag:'할망이 밤새 바느질하던 날, 이 봉우리 꼭대기에 등잔불을 켜 두었단다. 해가 뜰 때 붉게 빛나는 건 그 불씨가 아직 남아서야.'},
+ 'saebyeol-oreum':{world:'내려앉은 샛별',glow:'#FFF3A8',icon:'⭐',imag:'길 잃은 샛별 하나가 할망 치마폭에 톡 떨어져 언덕이 되었단다. 가을 억새가 은빛인 건 별가루가 묻어서지.'},
+ 'darangshi-oreum':{world:'땅에 내려앉은 보름달',glow:'#FFFBE6',icon:'🌕',imag:'할망이 보름달을 손바닥으로 꾹 눌러 보았더니, 둥근 굼부리(분화구)가 생겼단다.'},
+ 'yongnuni-oreum':{world:'누워 잠든 용',glow:'#9FE3C9',icon:'🐉',imag:'바다에서 올라온 용이 할망 무릎을 베고 잠들었단다. 깨지 않게 탐방로로만 살금살금 걸어 주렴.'},
+ 'ttarabi-oreum':{world:'땅할아버지와 손주 오름들',glow:'#FFD3A0',icon:'👴',imag:'땅할아버지가 굼부리 세 개에 손주 오름들을 앉혀 두고 옛이야기를 들려주는 자리란다.'}
+};
+const WALKS={beginner:['🌱','처음 걸어요','짧은 길과 숨은 보물부터'],runner:['🏃','달리러 왔어요','화면 끄고 목소리 안내'],family:['👨‍👩‍👧','아이와 함께','짧은 길, 보물찾기'],slow:['🌿','천천히 이야기 따라','쉬며 듣는 깊은 이야기']};
+const SEEDS={wind:['🌬️','제주의 바람','바람품은'],sea:['🌊','바다의 기억','물결안은'],moon:['🌕','보름달의 빛','달빛내린'],wish:['💌','나의 소원','소원담은']};
+const OTHERS=[ // 모두의 제주: 다른 여행자의 오름 (예시)
+ {name:'첫빛오름',x:268,y:104,f:3},{name:'쉼표오름',x:120,y:178,f:5},{name:'숨비오름',x:214,y:192,f:2},{name:'숨결오름',x:84,y:120,f:7},{name:'반딧불오름',x:300,y:160,f:1},{name:'느린걸음오름',x:168,y:92,f:4}
+];
+let OREUMS=[], DISC='', LOADERR=false;
+
+/* ===== 상태 (이 기기에 저장) ===== */
+const KEY='halmang-piece';
+const S=Object.assign({started:false,walk:'beginner',soil:0,visited:[],rests:0,firefly:0,cur:null,step:0,seed:null,wish:'',born:null,flowers:{},big:false,lang:'ko',weather:'good'},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}})());
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+
+/* ===== 도우미 ===== */
+const $=s=>document.querySelector(s);
+const O=id=>OREUMS.find(o=>o.id===id);
+const say=(t,dark)=>`<div class="say">${HAL}<p>${t}</p></div>`;
+const backBtn='<button class="ic" data-do="back" aria-label="뒤로">←</button>';
+const halSteps=o=>Math.max(2,Math.round(o.walk.roundTripMin/30)); // 할망 걸음 = 쉬는 곳 수
+const stepIcons=n=>'<span class="steps">'+'👣'.repeat(n).match(/👣/g).map(x=>'<i>'+x+'</i>').join('')+'</span>';
+const pct=()=>S.born?100:Math.min(97,Math.round(S.soil/GOAL*100));
+const safety=o=>o.notice&&/통제|조심|강한/.test(o.notice)?'care':(S.weather==='wind'&&o.height.relativeM>150?'care':'good');
+const SAFE={good:'걷기 좋음',care:'조심',rest:'오늘은 쉬기'};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>el.classList.remove('on'),2200)}
+function piece(){$('#pieceBar').style.width=pct()+'%';$('#pieceTxt').textContent=pct()+'%'}
+/* 오름 그림: 데이터의 높이로 능선을 그려요. night=true면 신화 세계 */
+function art(o,w,h,night){
+ const rel=o.height.relativeM||o.height.elevationM,k=Math.min(1,rel/230),top=h*(.6-.36*k);
+ const autumn=o.seasons.some(s=>s.season==='가을'),sea=o.id==='seongsan-ilchulbong',m=MYTH[o.id]||{glow:'#FFC46B'};
+ const sky=night?['#2B2340','#5A4A78']:['#A9DBF5','#FFF1DE'], g=night?['#4A3E63','#2B2340']:(autumn?['#D2B97E','#A88F55']:['#8DCB70','#5E9A4A']);
+ const id=o.id+(night?'n':'d')+w;
+ return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+  <linearGradient id="s${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+  <linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset="1" stop-color="${g[1]}"/></linearGradient>
+  <radialGradient id="r${id}"><stop offset="0" stop-color="${m.glow}"/><stop offset="1" stop-color="${m.glow}" stop-opacity="0"/></radialGradient></defs>
+  <rect width="${w}" height="${h}" fill="url(#s${id})"/>
+  ${night?Array.from({length:22},(_,i)=>`<circle cx="${(i*67)%w}" cy="${(i*29)%(h*.5)}" r="${i%3?1:1.6}" fill="#fff" opacity="${.4+(i%4)*.15}"/>`).join(''):`<circle cx="${w*.8}" cy="${h*.22}" r="${h*.09}" fill="#FFD27A"/>`}
+  <path d="M0 ${h*.78} Q${w*.2} ${h*.62} ${w*.36} ${h*.74} T${w} ${h*.7} V${h} H0Z" fill="${night?'#3A3148':'#B7CFA0'}" opacity=".8"/>
+  ${sea?`<rect y="${h*.82}" width="${w}" height="${h*.18}" fill="${night?'#2F3F6A':'#6BBBE8'}"/>`:''}
+  ${night?`<circle cx="${w*.5}" cy="${top-6}" r="${h*.32}" fill="url(#r${id})" class="glow"/>`:''}
+  <path d="M${w*.1} ${h*.88} C${w*.3} ${h*.88} ${w*.32} ${top} ${w*.5} ${top} C${w*.68} ${top} ${w*.7} ${h*.88} ${w*.9} ${h*.88}Z" fill="url(#g${id})"/>
+  <ellipse cx="${w*.5}" cy="${top+3}" rx="${w*.08}" ry="3" fill="#000" opacity=".15"/>
+  ${autumn&&!night?Array.from({length:14},(_,i)=>`<path d="M${w*(.2+i*.045)} ${h*.88} q2 -${8+i%3*3} 5 -${12+i%4*2}" stroke="#F6EBCB" stroke-width="1.6" fill="none"/>`).join(''):''}
+  ${night?`<text x="${w*.5}" y="${top-h*.06}" text-anchor="middle" font-size="${h*.2}" class="float">${m.icon}</text>`:''}
+  ${sea?'':`<rect y="${h*.88}" width="${w}" height="${h*.12}" fill="${night?'#2B2340':'#7FA866'}"/>`}
+ </svg>`;
+}
+/* 섬 지도: 빈 조각과 오름들 */
+function isle(w,h,opt={}){
+ const hole=opt.filled?'':`<g class="glow"><use href="#piece" x="${w*.56}" y="${h*.36}" width="${w*.13}" height="${w*.13}" fill="none" stroke="#FFC46B" stroke-width="2.4" stroke-dasharray="4 3"/></g>`;
+ return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">
+  ${opt.sea?`<rect width="${w}" height="${h}" fill="#9FD3F0"/>`:''}
+  <path d="M${w*.08} ${h*.55} Q${w*.1} ${h*.32} ${w*.36} ${h*.27} Q${w*.6} ${h*.2} ${w*.84} ${h*.32} Q${w*.96} ${h*.45} ${w*.86} ${h*.64} Q${w*.66} ${h*.8} ${w*.4} ${h*.76} Q${w*.12} ${h*.74} ${w*.08} ${h*.55}Z" fill="${opt.sea?'#9CCB7E':'#5E9A4A'}" stroke="${opt.sea?'#fff':'#7FB868'}" stroke-width="3"/>
+  <path d="M${w*.38} ${h*.52} Q${w*.47} ${h*.3} ${w*.56} ${h*.52}Z" fill="${opt.sea?'#6E9E5A':'#4A7E3E'}"/>
+  ${hole}${opt.extra||''}
+ </svg>`;
+}
+
+/* ===== 화면 이동 ===== */
+const view=$('#view'),tabbar=$('#tabbar'),dev=$('#device');
+let stack=[];
+const TABS=['home','soil','gate','mine','all'];
+const TABOF={home:'home',weather:'home',settings:'home',soil:'soil',oreum:'soil',gate:'gate',arrive:'gate',door:'gate',myth:'gate',mine:'mine',seed:'mine',birth:'mine',card:'mine',all:'all'};
+const DARK=['intro','walking','door'];
+function go(name,arg,opt={}){if(opt.tab)stack=[{name,arg}];else if(opt.replace)stack[stack.length-1]={name,arg};else stack.push({name,arg});history.pushState({},'');render()}
+function back(){if(stack.length>1){stack.pop();render()}}
+window.addEventListener('popstate',()=>{if(stack.length>1){stack.pop();render()}});
+function render(){
+ const cur=stack[stack.length-1];
+ view.innerHTML='<section class="screen '+(cur.name==='intro'?'intro':cur.name==='walking'?'walking':'')+'">'+SCREENS[cur.name](cur.arg)+'</section>';
+ view.scrollTop=0;
+ const tab=TABOF[cur.name];
+ tabbar.classList.toggle('on',!!tab&&cur.name!=='door');
+ tabbar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ dev.classList.toggle('dark',DARK.includes(cur.name));
+ $('#gauge').classList.toggle('on',S.started&&cur.name!=='intro');
+ piece();
+ if(AFTER[cur.name])AFTER[cur.name](cur.arg);
+}
+tabbar.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab,null,{tab:true})});
+view.addEventListener('click',e=>{
+ const el=e.target.closest('[data-go],[data-do]');if(!el)return;
+ if(el.dataset.go){const [n,a]=el.dataset.go.split(':');go(n,a,{tab:TABS.includes(n)&&!el.dataset.push,replace:el.dataset.push==='0'})}
+ else ACT[el.dataset.do](el.dataset.v,el);
+});
+
+/* ===== 화면들 ===== */
+const SCREENS={
+/* 0-1 할망의 부름 */
+intro:()=>`
+ <div class="isle">${isle(300,230,{extra:`<use href="#halmang" x="12" y="96" width="110" height="110"/>`})}</div>
+ <h1>제주는 아직<br>완성되지 않았어요</h1>
+ ${say('<b>혼저 옵서</b>(어서 오렴)! 기다리고 있었단다. 제주에 한 조각이 아직 비어 있거든.')}
+ <p>할망이 남긴 마지막 흙 한 줌으로<br>빈 조각을 채워 줄래요?</p>
+ <button class="btn pri full" data-go="walkpick">할망을 만나러 갈게요</button>
+ <p class="note" style="color:#9C92AE">전해지는 설문대할망 신화에 이 앱의 상상을 더한 이야기예요.</p>`,
+
+/* 0-2 내 걸음 고르기 */
+walkpick:()=>`
+ <div class="nav">${stack.length>1?backBtn:''}<span class="r">1 / 2</span></div>
+ ${say('빠르지 않아도 된단다. <b>네 걸음</b>이면 충분해.')}
+ <h2 style="margin:4px 0 0;font-size:23px;letter-spacing:-.03em">너는 어떤 걸음으로 왔니?</h2>
+ <div class="pick">${Object.entries(WALKS).map(([k,[i,t,d]])=>`<button class="${S.walk===k?'on':''}" data-do="walk" data-v="${k}"><i>${i}</i>${t}<small>${d}</small></button>`).join('')}</div>
+ <span class="sp"></span>
+ <button class="btn pri full" data-go="promise">이 걸음으로 갈게요</button>`,
+
+/* 0-3 안전 약속 */
+promise:()=>`
+ <div class="nav">${backBtn}<span class="r">2 / 2</span></div>
+ ${say('걸을 땐 길을 보렴. 할 말이 있으면 <b>목소리로</b> 부를게.')}
+ <h2 style="margin:4px 0 0;font-size:23px;letter-spacing:-.03em">할망이랑 약속 하나</h2>
+ <div class="promise"><div><i>🔕</i>걸을 땐 화면을 꺼요</div><div><i>🚗</i>차도·밤길 없는 길만 걸어요</div><div><i>🌧️</i>날씨가 나쁘면 쉬어요</div><div><i>🪨</i>오름은 탐방로로만 걸어요</div></div>
+ <span class="sp"></span>
+ <button class="btn pri full" data-do="start">약속할게요</button>`,
+
+/* 1-1 할망의 집 */
+home:()=>{
+ const w=S.weather==='good'?['☀️','오늘은 걷기 좋아요','바람 3m/s · 비 없음','good']:['🌬️','바람이 세요','바람 12m/s · 능선은 조심','care'];
+ const ms=[[S.visited.length>0,'오름 하나에서 흙 모으기'],[S.rests>0,'쉬는 곳에서 멈춤의 문 열기'],[!!S.born,'마지막 조각 채우기']];
+ const p=pct(), next=OREUMS.filter(o=>!S.visited.includes(o.id)).sort((a,b)=>a.walk.roundTripMin-b.walk.roundTripMin)[0];
+ return `
+ <div class="nav"><h1>왔구나, 우리 손주</h1><button class="ic" data-go="settings" data-push="1" aria-label="설정" style="margin-left:auto">⚙️</button></div>
+ ${say(S.born?`네 <b>${S.born.name}</b>에 오늘도 바람이 머물다 갔단다.`:p>=100?'흙이 다 모였구나! 이제 씨앗을 심으러 가자.':S.weather==='good'?'오늘은 바람이 순하구나. 오름 하나 <b>천천히</b> 다녀오렴.':'오늘은 바람이 세구나. 능선 말고 짧은 길로 가자.')}
+ <button class="cd" data-go="mine" style="gap:8px"><div class="top"><span>🧩 제주의 마지막 한 조각</span><b style="color:var(--tang-d);font-size:15px">${p}%</b></div>
+  <div style="height:110px;margin:0 -4px">${isle(330,110,{filled:!!S.born,sea:true,extra:S.born?`<text x="198" y="56" font-size="20">⛰️</text>`:''})}</div>
+  <div class="small">${S.born?'빈 조각에 네 오름이 태어났어요':`흙 ${S.soil} / ${GOAL}줌 · 쉬고 걸을수록 채워져요`}</div></button>
+ <button class="wx" data-go="weather" data-push="1" style="border:0;cursor:pointer;text-align:left;width:100%"><span class="n">${w[0]}</span><span style="flex:1"><b>오늘 걸어도 될까? · ${w[1]}</b><span class="small">${w[2]} · 예시</span></span><span class="bd ${w[3]}">${SAFE[w[3]]}</span></button>
+ <div class="cd"><div class="top"><span>📜 오늘의 할망 미션</span><span>${ms.filter(m=>m[0]).length}/3</span></div>${ms.map(([d,t])=>`<div class="mission ${d?'done':''}"><i>${d?'✓':''}</i>${t}</div>`).join('')}</div>
+ ${next&&!S.born?`<button class="btn pri full" data-go="oreum:${next.id}" data-push="1">흙 모으러 갈게요 · ${next.name}</button>`:`<button class="btn pri full" data-go="${S.born?'all':'soil'}">${S.born?'모두의 제주 보러 갈게요':'흙 모으러 갈게요'}</button>`}
+ <p class="note">내 걸음: ${WALKS[S.walk][0]} ${WALKS[S.walk][1]}</p>
+ ${LOADERR?'<p class="note" style="color:#C0392B">오름 데이터(oreums.json)를 못 불러왔어요. 웹 주소로 열어 주세요.</p>':''}`},
+
+/* 1-2 오늘 걸어도 될까? */
+weather:()=>`
+ <div class="nav">${backBtn}<h1>오늘 걸어도 될까?</h1></div>
+ <div class="seg"><button class="${S.weather==='good'?'on':''}" data-do="weather" data-v="good">☀️ 맑은 날 (예시)</button><button class="${S.weather==='wind'?'on':''}" data-do="weather" data-v="wind">🌬️ 바람 센 날 (예시)</button></div>
+ ${S.weather==='good'?say('오늘은 <b>걷기 딱 좋은 날</b>이야.')+`<div class="info"><div><span>바람</span><b>3m/s · 순함</b></div><div><span>비</span><b>없음</b></div><div><span>해 지는 시각</span><b>17:25</b></div><div><span>오늘의 길</span><b><span class="bd good">걷기 좋음</span></b></div></div>`
+ :say('오늘은 바람이 거칠다. 높은 능선은 피하고, <b>짧은 길</b>이나 집에서 이야기 듣자꾸나.')+`<div class="info"><div><span>바람</span><b>12m/s · 강함</b></div><div><span>비</span><b>오후에 조금</b></div><div><span>높은 오름 능선</span><b><span class="bd care">조심</span></b></div><div><span>숙소 근처 짧은 길</span><b><span class="bd good">걷기 좋음</span></b></div></div><button class="btn night full" data-go="gate">🏠 숙소에서 할망 이야기 들을래요</button>`}
+ <button class="btn pri full" data-go="soil">걸으러 갈게요</button>
+ <p class="note">날씨는 예시예요. 실제 앱에서는 기상청 정보를 써요.</p>`,
+
+/* 1-3 설정 */
+settings:()=>`
+ <div class="nav">${backBtn}<h1>할망이 맞춰 줄게</h1></div>
+ ${say('글씨가 작으면 말하렴. <b>크게</b> 써 주마.')}
+ <div class="h2">내 걸음</div>
+ <div class="pick">${Object.entries(WALKS).map(([k,[i,t]])=>`<button class="${S.walk===k?'on':''}" data-do="walk" data-v="${k}"><i>${i}</i>${t}</button>`).join('')}</div>
+ <div class="h2">보기 편하게</div>
+ <button class="toggle" role="switch" aria-checked="${S.big}" data-do="big"><div><b>글자 크게</b><small>모든 글자를 조금 크게</small></div><span class="sw"></span></button>
+ <div class="seg"><button class="${S.lang==='ko'?'on':''}" data-do="lang" data-v="ko">한국어</button><button class="${S.lang==='en'?'on':''}" data-do="lang" data-v="en">English</button></div>
+ ${S.lang==='en'?say("Welcome, dear! One piece of Jeju is still missing. (English screens are coming soon.)"):''}
+ <button class="btn ghost" data-do="reset">처음부터 다시 하기</button>`,
+
+/* 2-1 흙자리 고르기 */
+soil:()=>`
+ <div class="nav"><h1>할망이 흙을 흘린 자리</h1></div>
+ ${say(S.walk==='family'?'아이랑이면 <b>짧은 길</b>부터 가 보렴. 보물이 숨어 있단다.':S.walk==='runner'?'달리는 동안엔 화면 끄렴. 쉬는 곳에서 <b>목소리로</b> 부를게.':'처음이면 짧은 데부터 가 보렴. 흙은 <b>천천히</b> 걸어야 잘 보인단다.')}
+ <p class="small" style="margin:-4px 0 0">전해지는 이야기: 할망 치마폭 구멍으로 흘러내린 흙이 오름이 되었대요.</p>
+ ${OREUMS.map(o=>{const v=S.visited.includes(o.id),n=halSteps(o),sf=safety(o);return `<button class="cd" data-go="oreum:${o.id}" data-push="1" style="flex-direction:row;gap:12px;align-items:center">
+  <div class="thumb" style="width:84px;height:84px">${art(o,84,84)}</div>
+  <div style="flex:1;display:grid;gap:2px"><div class="top"><span>${o.location.area}</span><span class="bd ${sf}">${SAFE[sf]}</span></div>
+  <div class="name">${o.name} ${v?'<span class="tag">흙 모음 ✓</span>':''}</div>
+  <div class="small">할망 걸음 ${n} ${stepIcons(n)} · 왕복 약 ${o.walk.roundTripMin}분</div>
+  <div class="small">좋은 때: ${o.seasons.map(s=>s.season).join(' · ')}</div></div></button>`}).join('')}
+ <p class="note">오름 정보: oreums.json · ${DISC}</p>`,
+
+/* 2-2 오름 이야기 */
+oreum:(id)=>{const o=O(id);if(!o)return '<div class="empty">오름을 찾지 못했어요.</div>';const n=halSteps(o),sf=safety(o);return `
+ <div class="hero">${art(o,390,200)}<div class="bar">${backBtn}<span class="bd ${sf}" style="align-self:center;background:#fff">${SAFE[sf]}</span></div></div>
+ <div><div class="small" style="font-weight:700">${o.location.area} · ${o.location.address}</div><div style="font-size:calc(25px*var(--fs));font-weight:900;letter-spacing:-.03em">${o.name}</div></div>
+ <div class="facts"><div><b>${n}걸음</b><small>할망 걸음<br>(쉬는 곳 ${n}번)</small></div><div><b>${o.walk.toTopMin}분</b><small>꼭대기까지</small></div><div><b>${o.walk.roundTripMin}분</b><small>왕복${o.walk.note?'<br>'+o.walk.note:''}</small></div></div>
+ ${say(`꼭대기까지 할망 걸음 <b>${n}</b>이면 닿는단다. 쉬는 곳에서 부를게.`)}
+ <div class="story legend"><em>📜 전해지는 이야기</em><p>${o.story}</p></div>
+ <div class="info">${o.seasons.map(s=>`<div><span>${s.season}</span><b>${s.reason}</b></div>`).join('')}<div><span>높이</span><b>${o.height.elevationM}m${o.height.relativeM?' (오르는 높이 '+o.height.relativeM+'m)':''}</b></div></div>
+ ${o.notice?`<div class="warn"><b>⚠️ 가기 전에 확인해요</b>${o.notice}</div>`:''}
+ <button class="btn pri full" data-do="startWalk" data-v="${o.id}">${S.visited.includes(o.id)?'한 번 더 흙 모으러 갈게요':'이 길로 흙 모으러 갈게요'}</button>`},
+
+/* 2-3 걷는 중 */
+walking:()=>{const o=O(S.cur),n=halSteps(o);return `
+ <div style="display:grid;gap:6px;margin-top:10px"><div class="small" style="color:#A99FBF">🔕 화면 끄기 모드 · ${o.name}</div>
+ <div class="big">화면은 끄고,<br>바람 소리를 들어 보렴</div></div>
+ <div class="dust">${Array.from({length:16},(_,i)=>`<i style="left:${8+i*5.6}%;top:${40+(i*37)%50}%;animation-delay:${(i*.37)%3}s"></i>`).join('')}
+  <svg viewBox="0 0 120 120" width="120" height="120" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.9" aria-hidden="true"><use href="#halmang"/></svg></div>
+ <div class="stepline">${Array.from({length:n},(_,i)=>`<span class="${i<S.step?'done':i===S.step?'now':''}"><b>${i<S.step?'✓':'👣'}</b>쉬는 곳 ${i+1}</span>`).join('')}</div>
+ <p style="margin:0;color:#CFC6E0">🔊 "잘 걷고 있구나. 다음 쉬는 곳까지 조금만."</p>
+ <div style="display:grid;gap:6px"><button class="btn pri full" data-do="arrive">쉬는 곳 ${S.step+1}에 닿았어요</button>
+ <button class="btn ghost" style="color:#A99FBF" data-do="stopWalk">오늘은 여기까지</button>
+ <p class="note" style="color:#7D7392">시연용 버튼이에요. 실제 앱에서는 쉬는 곳에 닿으면 저절로 알려요.</p></div>`},
+
+/* 3 멈춤의 문 탭 */
+gate:()=>{const vis=S.visited.map(O).filter(Boolean);return `
+ <div class="nav"><h1>멈춤의 문</h1></div>
+ ${S.cur?`${say('걷던 길이 있구나. 쉬는 곳에 닿으면 <b>문</b>이 열린단다.')}<button class="btn pri full" data-go="walking" data-push="1">${O(S.cur).name} 길 이어 걷기</button>`
+ :say(vis.length?'들었던 이야기를 다시 들어 보렴. 멈춰야만 열리는 문이란다.':'멈춤의 문은 <b>쉬는 곳</b>에서만 열린단다. 먼저 흙 모으러 가 보렴.')}
+ <div class="doorwrap" style="margin:4px 0"><div style="width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#5B4C80,#2B2340 70%);display:grid;place-items:center;font-size:54px;box-shadow:0 0 0 8px var(--rest-l)">🌀</div></div>
+ <div class="h2">🔓 열어 본 신화 세계</div>
+ ${vis.length?vis.map(o=>`<button class="cd" data-go="myth:${o.id}" data-push="1" style="flex-direction:row;gap:12px;align-items:center"><div class="thumb" style="width:64px;height:64px">${art(o,64,64,true)}</div><div style="flex:1"><div class="name">${o.name}</div><div class="small">${MYTH[o.id]?.world||''} · 다시 듣기</div></div><span class="tag myth">상상</span></button>`).join('')
+ :`<div class="cd empty">아직 열어 본 문이 없어요.<br><button class="btn line sm" style="margin-top:8px" data-go="soil">흙자리 고르러 가기</button></div>`}
+ ${S.weather==='wind'?`<div class="warn"><b>🏠 바람 센 날엔</b>숙소에서도 들을 수 있어요. 위에서 들었던 이야기를 골라 보세요.</div>`:''}`},
+
+/* 3-1 쉬는 곳 도착 */
+arrive:()=>{const o=O(S.cur);return `
+ <div class="nav"><h1>쉬는 곳에 닿았어요</h1><span class="r">${o.name} · 쉬는 곳 ${S.step+1}</span></div>
+ <div class="doorwrap"><div style="width:180px;height:180px;border-radius:50%;background:var(--rest-l);display:grid;place-items:center;font-size:64px" class="float">🫧</div></div>
+ <p style="text-align:center;margin:0;color:var(--rest);font-weight:800">휘이— (숨비소리 신호)</p>
+ ${say('잘 왔다. 숨 한 번 크게 쉬어 보렴. <b>멈춰서 잘했다.</b>')}
+ <p class="small" style="text-align:center;margin:0">숨비소리: 해녀가 물 위로 올라와 내쉬는 휘파람 같은 숨소리예요.</p>
+ <span class="sp"></span>
+ <button class="btn night full" data-go="door" data-push="0">잠깐 앉을게요</button>`},
+
+/* 3-2 멈춤의 문 */
+door:()=>`
+ <div class="nav"><h1 style="color:#fff">멈춘 채로 문을 꾹 눌러 보렴</h1></div>
+ ${say('멈춰야만 열리는 문이란다. <b>서두르지 마.</b>')}
+ <div class="doorwrap" style="flex:1"><button class="door" id="door" aria-label="꾹 눌러서 문 열기">
+  <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="rgba(255,255,255,.12)"/><circle id="ringP" cx="50" cy="50" r="46" stroke="#FFC46B" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
+  <span class="in"><i>🌀</i>꾹 눌러서<br>문 열기</span></button></div>
+ <p class="note" style="color:#A99FBF">손을 떼면 문이 다시 닫혀요. 키보드는 스페이스나 엔터를 꾹 누르세요.</p>`,
+
+/* 3-3 신화 듣기 */
+myth:(id)=>{const o=O(id||S.cur),m=MYTH[o.id]||{world:'신화 세계',imag:''},fresh=!id;return `
+ <div class="art">${art(o,390,210,true)}${fresh?'':`<div style="position:absolute;left:14px;top:10px">${backBtn}</div>`}</div>
+ <div><div class="small" style="font-weight:700">멈춤의 문 너머</div><div style="font-size:calc(23px*var(--fs));font-weight:900;letter-spacing:-.03em">${o.name}의 ${m.world}</div></div>
+ ${say('여기까지는 <b>전해지는 이야기</b>, 다음은 <b>할망의 상상</b>이란다.')}
+ <div class="story legend"><em>📜 전해지는 이야기</em><p>${o.story}</p></div>
+ <div class="story imag"><em>✨ 할망의 상상 (이 앱이 지은 이야기)</em><p>${m.imag}</p></div>
+ ${fresh?`<button class="btn pri full" data-do="takeSoil">흙 받기 🧺</button>`:`<button class="btn line full" data-do="back">다 들었어요</button>`}`},
+
+/* 4 나만의 오름 탭 */
+mine:()=>{
+ if(S.born) return SCREENS.card();
+ const p=pct(),ready=S.soil>=GOAL;
+ return `
+ <div class="nav"><h1>나만의 오름</h1></div>
+ <div style="height:200px;margin:0 -18px;background:linear-gradient(#FFF6E8,#FFE9CC)">${isle(390,200,{})}</div>
+ ${say(ready?'흙이 다 모였구나! 이제 <b>씨앗</b>을 하나 골라 보렴.':`흙이 <b>${GOAL-S.soil}줌</b> 더 있으면 빈 조각을 채울 수 있단다.`)}
+ <div class="facts"><div><b>${S.soil}줌</b><small>모은 흙</small></div><div><b>${S.rests}번</b><small>쉬어 간 곳</small></div><div><b>${S.firefly}개</b><small>반딧불 흙</small></div></div>
+ <div class="cd"><div class="top"><span>🧩 마지막 한 조각</span><b style="color:var(--tang-d)">${p}%</b></div><div style="height:10px;border-radius:6px;background:#F1E6D6;overflow:hidden"><i style="display:block;height:100%;width:${p}%;background:linear-gradient(90deg,var(--tang),#FFC46B)"></i></div><div class="small">흙을 모은 오름: ${S.visited.map(id=>O(id)?.name).filter(Boolean).join(', ')||'아직 없어요'}</div></div>
+ ${ready?'<button class="btn pri full" data-go="seed" data-push="1">씨앗 고르러 갈게요 🌱</button>':'<button class="btn pri full" data-go="soil">흙 더 모으러 갈게요</button>'}`},
+
+/* 4-1 씨앗 */
+seed:()=>`
+ <div class="nav">${backBtn}<h1>이 씨앗에 무엇을 담을까?</h1></div>
+ <div style="display:grid;place-items:center;font-size:58px" class="float">🌰</div>
+ ${say('정답은 없단다. <b>네 마음 가는 대로.</b>')}
+ <div class="seed">${Object.entries(SEEDS).map(([k,[i,t]])=>`<button class="${S.seed===k?'on':''}" data-do="seed" data-v="${k}"><i>${i}</i>${t}</button>`).join('')}</div>
+ ${S.seed==='wish'?`<textarea id="wish" rows="2" maxlength="40" placeholder="예: 내년엔 엄마랑 다시 오기">${S.wish||''}</textarea>`:''}
+ <button class="btn pri full" data-do="plant" ${S.seed?'':'disabled'}>이걸 담을게요</button>`,
+
+/* 4-2 마지막 조각이 맞춰지다 */
+birth:()=>`
+ <div class="nav"><h1>마지막 조각이 맞춰지고 있어요</h1></div>
+ <div class="birth"><svg viewBox="0 0 390 300" aria-hidden="true">
+  <rect width="390" height="300" fill="#2B2340"/>${Array.from({length:30},(_,i)=>`<circle cx="${(i*71)%390}" cy="${(i*37)%140}" r="${i%3?1:1.8}" fill="#fff" opacity=".7"/>`).join('')}
+  <g transform="translate(0,40)">${isle(390,260,{}).replace(/<\/?svg[^>]*>/g,'')}</g>
+  <g class="pz" id="pz" style="transform:translate(150px,-120px) rotate(-30deg)"><use href="#piece" x="218" y="134" width="50" height="50" fill="#FFC46B" stroke="#fff" stroke-width="1.5"/></g>
+  <g class="rise"><path d="M215 210 Q243 150 271 210Z" fill="#FF9A2E" opacity=".95"/><circle cx="243" cy="166" r="4" fill="#FFF3A8" class="glow"/></g>
+ </svg></div>
+ ${say('네 흙으로 제주가 한 조각 더 완성됐구나. <b>폭삭 속았수다</b>(정말 수고 많았다).')}
+ <button class="btn pri full" data-go="card" data-push="0">내 오름 보러 갈게요</button>`,
+
+/* 4-3 오름 카드 */
+card:()=>{const b=S.born;return `
+ <div class="nav"><h1>나만의 오름</h1></div>
+ <div class="cardO">
+  <div class="pic">${art({id:'mine-'+b.seed,height:{relativeM:120,elevationM:300},seasons:b.seed==='wind'?[{season:'가을'}]:[]},354,170,b.seed==='moon')}</div>
+  <div class="row"><h2>${b.name}</h2><span class="sp"></span><span class="tag myth">할망의 상상</span></div>
+  <p style="margin:0;font-size:14.5px">${b.myth}</p>
+  <div class="meta"><span>🌱 ${b.date} 태어남</span><span>🧺 흙 ${b.soil}줌</span><span>🫧 ${b.rests}번 쉼</span><span>${SEEDS[b.seed][0]} ${SEEDS[b.seed][1]}</span></div>
+ </div>
+ ${say('이 이름, 할망이 <b>오래 기억하마.</b>')}
+ <div class="two"><button class="btn pri" data-do="share">오름 카드 나누기</button><button class="btn line" data-do="rename">이름 바꾸기</button></div>
+ <button class="btn night full" data-go="all">모두의 제주에 보러 가기 🌏</button>`},
+
+/* 5 모두의 제주 */
+all:()=>{const mine=S.born?[{name:S.born.name,x:243,y:150,f:0,me:true}]:[];const list=[...OTHERS,...mine],total=128+(S.born?1:0);return `
+ <div class="nav"><h1>모두가 만든 제주</h1><span class="r">예시 데이터</span></div>
+ <div class="map" role="img" aria-label="여행자들의 오름이 모인 섬 지도">${isle(390,280,{sea:true,filled:!!S.born,extra:list.map(o=>`<g><path d="M${o.x-14} ${o.y+8} Q${o.x} ${o.y-16} ${o.x+14} ${o.y+8}Z" fill="${o.me?'#FF9A2E':'#7FB868'}" stroke="#fff" stroke-width="1.5"/>${S.flowers[o.name]?`<text x="${o.x+6}" y="${o.y-6}" font-size="11">🌸</text>`:''}<text x="${o.x}" y="${o.y+22}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${o.me?'#E57E10':'#3A3148'}">${o.name}</text></g>`).join('')})}</div>
+ ${say('한 사람 한 사람의 흙이 모여 <b>섬이 자란단다.</b>')}
+ <div class="cd"><div class="top"><span>🌏 지금 모인 오름</span><b>${total}개</b></div><div style="height:10px;border-radius:6px;background:#EFE6F7;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,total/5)}%;background:var(--rest)"></i></div><div class="small">100개 신화의 마을 ✓ · 500개가 되면 오백장군 세계가 열려요</div></div>
+ <div class="h2">🌸 꽃 한 송이 남길까?</div>
+ ${OTHERS.slice(0,4).map(o=>`<div class="cd" style="flex-direction:row;align-items:center"><div style="flex:1"><div class="name">${o.name}</div><div class="small">꽃 ${o.f+(S.flowers[o.name]?1:0)}송이</div></div><button class="btn ${S.flowers[o.name]?'line':'pri'} sm" data-do="flower" data-v="${o.name}">${S.flowers[o.name]?'남겼어요 🌸':'꽃 남기기'}</button></div>`).join('')}
+ ${S.born?'':`<p class="note">내 오름이 태어나면 지도에 주황 오름으로 나타나요.</p>`}`}
+};
+
+/* ===== 동작 ===== */
+const AFTER={
+ door(){
+  const d=$('#door'),ring=$('#ringP');let t0=0,raf=0,done=false;
+  const step=now=>{const p=Math.min(1,(now-t0)/1600);ring.style.strokeDashoffset=289*(1-p);if(p>=1){done=true;d.classList.add('open');setTimeout(()=>go('myth',null,{replace:true}),700);return}raf=requestAnimationFrame(step)};
+  const on=e=>{if(done)return;e.preventDefault();if(raf)return;d.classList.add('hold');t0=performance.now();raf=requestAnimationFrame(step);if(navigator.vibrate)try{navigator.vibrate(20)}catch(_){}};
+  const off=()=>{if(done)return;cancelAnimationFrame(raf);raf=0;d.classList.remove('hold');ring.style.transition='stroke-dashoffset .3s';ring.style.strokeDashoffset=289;setTimeout(()=>ring.style.transition='',300)};
+  d.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>d.addEventListener(ev,off));
+  d.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)on(e)});d.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')off()});
+  d.addEventListener('contextmenu',e=>e.preventDefault());
+ },
+ birth(){setTimeout(()=>{const p=$('#pz');if(p)p.style.transform='translate(0,0) rotate(0)'},300)}
+};
+const ACT={
+ back,
+ walk(v,el){S.walk=v;save();el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))},
+ start(){S.started=true;save();go('home',null,{tab:true});toast('🧩 제주의 빈 조각을 함께 채워 봐요')},
+ weather(v){S.weather=v;save();render()},
+ big(){S.big=!S.big;save();applyPrefs();render()},
+ lang(v){S.lang=v;save();render()},
+ reset(){localStorage.removeItem(KEY);location.reload()},
+ startWalk(id){S.cur=id;S.step=0;save();go('walking',null,{replace:true});toast('🔕 화면을 끄고 걸어요. 쉬는 곳에서 부를게요')},
+ stopWalk(){S.cur=null;S.step=0;save();go('home',null,{tab:true});toast('오늘은 여기까지도 잘했단다')},
+ arrive(){go('arrive',null,{replace:true})},
+ takeSoil(){
+  const o=O(S.cur),n=halSteps(o);
+  const ff=(S.walk==='slow'||S.walk==='family'||S.step===0)?1:0;
+  S.soil+=2+ff;S.rests++;S.firefly+=ff;if(!S.visited.includes(o.id))S.visited.push(o.id);
+  S.step++;const finished=S.step>=n;
+  if(finished){S.cur=null;S.step=0}
+  save();
+  toast(`🧺 흙 ${2+ff}줌${ff?' (반딧불 흙 ✨ 포함)':''}을 받았어요`);
+  if(S.soil>=GOAL&&!S.born){setTimeout(()=>{go('mine',null,{tab:true});toast('🧩 흙이 다 모였어요! 씨앗을 심어 봐요')},900)}
+  else if(finished){setTimeout(()=>{go('home',null,{tab:true});toast(`${o.name} 길을 다 걸었어요. 폭삭 속았수다!`)},900)}
+  else setTimeout(()=>go('walking',null,{replace:true}),900);
+ },
+ seed(v){S.seed=v;save();render()},
+ plant(){
+  if(S.seed==='wish'){S.wish=($('#wish')?.value||'').trim()}
+  const from=S.visited.map(O).filter(Boolean),last=from[from.length-1];
+  const suf=S.firefly>=3?'반딧불':S.rests>=5?'쉼표':S.walk==='runner'?'바람길':S.walk==='family'?'꼬마':'';
+  const name=SEEDS[S.seed][2]+suf+'오름';
+  const myth=`${from.map(o=>o.name).join(', ')}에서 모은 흙 ${S.soil}줌에 '${SEEDS[S.seed][1]}'${S.seed==='wish'&&S.wish?`("${S.wish}")`:''}을 담아 태어난 오름. ${S.rests}번 쉬어 간 걸음이 굼부리가 되었고, ${last?MYTH[last.id]?.world+'의 빛이 꼭대기에 남았단다.':''}`;
+  S.born={name,myth,seed:S.seed,soil:S.soil,rests:S.rests,date:new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric'})};
+  save();go('birth',null,{replace:true});
+ },
+ share(){const b=S.born,t=`⛰️ ${b.name}\n${b.myth}\n— 할망의 미완성 제주에서 태어난 나만의 오름`;
+  if(navigator.share)navigator.share({title:b.name,text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('📋 오름 카드 글을 복사했어요'),()=>toast('오름 카드를 나눌 준비가 됐어요'));else toast('오름 카드를 나눌 준비가 됐어요')},
+ rename(){const n=prompt('오름 이름을 지어 주세요 (12자 이내)',S.born.name);if(n&&n.trim()){S.born.name=n.trim().slice(0,12);save();render();toast('할망이 새 이름을 기억할게')}},
+ flower(v){S.flowers[v]=!S.flowers[v];save();render();if(S.flowers[v])toast('🌸 꽃을 남겼어요. 주인에게 알림이 가요')}
+};
+function applyPrefs(){document.documentElement.style.setProperty('--fs',S.big?1.12:1)}
+
+/* ===== 시작 ===== */
+function tick(){const d=new Date();$('#clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+tick();setInterval(tick,30000);applyPrefs();
+fetch('../oreums.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{OREUMS=d.oreums;DISC=d.disclaimer||''}).catch(()=>{LOADERR=true}).finally(()=>{
+ if(S.cur&&!O(S.cur))S.cur=null;
+ stack=[{name:S.started?'home':'intro'}];history.replaceState({},'');render();
+});
+</script>
+</body>
+</html>
