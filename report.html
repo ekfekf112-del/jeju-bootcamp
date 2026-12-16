@@ -112,6 +112,42 @@ td.n{text-align:right}
 .qgroup ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--text-primary)}
 .qgroup li em{font-style:normal;color:var(--text-secondary);font-size:12.5px}
 
+/* 유형별 비교: 칸 색이 진할수록 많이 고름 */
+.secnote{font-size:14px;color:var(--text-secondary);margin:-2px 0 12px}
+.secnote b{color:var(--text-primary)}
+.hm-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.hm{display:grid;gap:2px;min-width:520px;font-variant-numeric:tabular-nums}
+.hm .ch{font-size:12px;color:var(--text-secondary);text-align:center;line-height:1.3;padding:0 2px 6px;align-self:end}
+.hm .ch b{display:block;color:var(--text-primary);font-weight:600;font-size:12.5px}
+.hm .rh{font-size:13px;display:flex;align-items:center;padding-right:8px;line-height:1.35;position:sticky;left:0;background:var(--surface-1);z-index:1}
+.hm-hint{display:none;font-size:12px;color:var(--text-secondary);margin:0 0 6px}
+@media (max-width:620px){.hm-hint{display:block}}
+.hm .cell{height:38px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;cursor:default}
+.hm .cell.s0{background:var(--track);color:var(--text-secondary);font-weight:400}
+.hm .cell.s1{background:var(--hm-1);color:var(--hm-ink-light)}
+.hm .cell.s2{background:var(--hm-2);color:var(--hm-ink-light)}
+.hm .cell.s3{background:var(--hm-3);color:var(--hm-ink-mid)}
+.hm .cell.s4{background:var(--hm-4);color:var(--hm-ink-dark)}
+.hm .cell.s5{background:var(--hm-5);color:var(--hm-ink-dark)}
+.hm .cell:hover,.hm .cell:focus{outline:2px solid var(--text-primary);outline-offset:-2px}
+.hm-legend{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;color:var(--text-secondary);flex-wrap:wrap}
+.hm-legend i{width:26px;height:12px;border-radius:3px;display:inline-block}
+.segrows{display:flex;flex-direction:column;gap:10px}
+.segrow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center}
+.segrow .rl{font-size:13.5px;line-height:1.3}
+.segrow .rl em{display:block;font-style:normal;font-size:12px;color:var(--text-secondary)}
+.segrow .seg{height:30px}
+.viz-root{
+  --hm-1:#e0f0ef; --hm-2:#b3dbd9; --hm-3:#6fbcb9; --hm-4:#25908d; --hm-5:#0e5f6e;
+  --hm-ink-light:#0b3b40; --hm-ink-mid:#0b2b2e; --hm-ink-dark:#ffffff;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    --hm-1:#1d3434; --hm-2:#1f4f4e; --hm-3:#22706e; --hm-4:#2f9592; --hm-5:#5cc4c0;
+    --hm-ink-light:#e6f4f3; --hm-ink-mid:#ffffff; --hm-ink-dark:#071c1e;
+  }
+}
+
 #tip{position:fixed;z-index:20;pointer-events:none;background:var(--text-primary);color:var(--surface-1);font-size:13px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .1s;max-width:260px}
 .foot{margin-top:28px;font-size:13px;color:var(--text-secondary)}
 .foot a{color:var(--bar)}
@@ -145,6 +181,13 @@ td.n{text-align:right}
   <div id="q8"></div>
   <div id="q9"></div>
 
+  <h2 class="sec">여행자 유형별 비교</h2>
+  <p class="secnote">2번 "누구와 함께했나요?"의 답으로 여행자 유형을 나눴어요. 칸의 숫자는 <b>그 유형 안에서</b> 고른 사람의 비율이에요. 가족(아이 없음) 4명, 단체·회사 5명, 기타 5명은 인원이 적어서 한두 명만 달라도 비율이 크게 바뀌어요.</p>
+  <div id="x4"></div>
+  <div id="x8"></div>
+  <div id="x3"></div>
+  <div id="x9"></div>
+
   <h2 class="sec">자유 의견</h2>
   <div id="q10"></div>
 
@@ -176,6 +219,14 @@ const ANALYSIS = {
       '제주 이야기 안내와 식당 대기 정보(각 22%), 주차장 빈자리(18%)가 그다음이에요.'],
   q9:['60%가 "쓸 것 같다"고 답했고, "쓰지 않을 것 같다"는 22%예요.',
       '쓰지 않겠다는 사람이 왜 그런지(이미 쓰는 앱이 있는지 등) 다음 조사에서 물어보면 좋아요.'],
+  x4:['혼자 여행자는 버스 도착 시간(50%)과 노선(42%), 친구·연인은 주차(57%), 단체·회사는 혼잡도와 식당 대기(각 80%)가 가장 큰 불편이에요.',
+      '아이와 함께 온 가족은 대기·주차(각 40%)에 더해 화장실 위치를 꼽은 비율(30%)이 가장 높은 유형이에요. 유형마다 불편이 달라서, 앱 첫 화면에서 여행 유형을 고르게 하면 맞춤 정보를 보여 줄 수 있어요.'],
+  x8:['"날씨에 맞춘 코스 추천"은 단체·회사를 뺀 모든 유형에서 36~75%가 골라, 공통 기능으로 넣기 좋아요.',
+      '그 밖에는 혼자 여행자는 버스 도착 안내(50%), 친구·연인은 혼잡도 알림(50%), 아이 동반 가족은 주차장 빈자리(60%)처럼 유형별로 원하는 기능이 뚜렷하게 갈려요.'],
+  x3:['아이와 함께 온 가족 10명은 모두 렌터카를 썼고, 혼자 여행자 중 렌터카를 쓴 사람은 없었어요(버스 42%).',
+      '그래서 주차 정보는 가족·연인에게, 버스 정보는 혼자 여행자에게 먼저 보여 주는 식으로 나눠 보여 주면 좋아요.'],
+  x9:['단체·회사(80%), 친구·연인(71%), 혼자(67%)는 사용 의향이 높지만, 아이 동반 가족은 30%로 가장 낮아요.',
+      '가족은 렌터카 이용과 주차·화장실 불편이 많았던 만큼, 이 필요를 채워 주는 기능이 있어야 쓰고 싶어질 것으로 보여요. 인원이 적은 유형의 비율은 참고만 해 주세요.'],
   q10:['자유 의견 43개를 비슷한 내용끼리 묶으면 "식당·명소 대기와 혼잡"이 가장 많고, 날씨 대체 코스·외국어 안내·출입 통제 정보가 뒤를 이어요.',
        '객관식 결과(대기·주차·날씨)와 같은 방향이라, 앞의 결과를 뒷받침해 줘요. 외국어 안내는 객관식(6%)보다 자유 의견에서 더 많이 나왔어요.']
 };
@@ -339,6 +390,111 @@ card('q8', title(8), `응답 ${r.answered}명 · 최대 2개 고르기 · 비율
   r = count(9, {order:ORDER9});
   card('q9', title(9), `응답 ${r.answered}명 · 하나 고르기`,
        seg(r.items, r.answered, [{v:'--div-pos'},{v:'--div-mid', dark:true},{v:'--div-neg'},{v:'--div-none'}]), r.items, r.answered);
+}
+
+/* ---------- 여행자 유형별 비교 ---------- */
+const TYPES = [...OTHER_Q2, '기타'];
+const typeOf = row => OTHER_Q2.includes(row[2]) ? row[2] : '기타';
+const TYPE_N = Object.fromEntries(TYPES.map(t => [t, ROWS.filter(x => typeOf(x) === t).length]));
+const SHORT = {'가족 (아이 동반)':'가족·아이 동반','가족 (아이 없음)':'가족·아이 없음'};
+const tname = t => SHORT[t] || t;
+
+function crossTab(col, multi){
+  const m = {}; TYPES.forEach(t => m[t] = new Map());
+  ROWS.forEach(r => {
+    const v = (r[col] || '').trim(); if (!v) return;
+    (multi ? splitMulti(v) : [v]).forEach(x => m[typeOf(r)].set(x, (m[typeOf(r)].get(x) || 0) + 1));
+  });
+  return m;
+}
+const step = p => p === 0 ? 0 : p < 20 ? 1 : p < 40 ? 2 : p < 60 ? 3 : p < 80 ? 4 : 5;
+
+function xcard(id, title, meta, body, table){
+  const box = document.getElementById(id);
+  box.className = 'card';
+  box.innerHTML = `<h3>${esc(title)}</h3><p class="meta">${esc(meta)}</p>`;
+  box.appendChild(body);
+  const an = document.createElement('div'); an.className = 'analysis';
+  an.innerHTML = ANALYSIS[id].map(t => `<p>${esc(t)}</p>`).join('');
+  box.appendChild(an);
+  const d = document.createElement('details');
+  d.innerHTML = `<summary>표로 보기</summary><div class="hm-wrap">${table}</div>`;
+  box.appendChild(d);
+}
+function crossTable(items, ct){
+  return `<table><thead><tr><th>답변</th>${TYPES.map(t => `<th class="n">${esc(tname(t))}<br>(${TYPE_N[t]}명)</th>`).join('')}</tr></thead><tbody>${
+    items.map(i => `<tr><td>${esc(i)}</td>${TYPES.map(t => { const n = ct[t].get(i) || 0; return `<td class="n">${n}명 · ${pct(n, TYPE_N[t])}%</td>`; }).join('')}</tr>`).join('')
+  }</tbody></table>`;
+}
+
+/* 칸 색 그래프: 줄 = 답변, 칸 = 여행자 유형 */
+function heatmap(items, ct){
+  const wrap = document.createElement('div');
+  wrap.insertAdjacentHTML('beforeend', '<p class="hm-hint">← 옆으로 밀면 다른 유형도 보여요 →</p>');
+  const sc = document.createElement('div'); sc.className = 'hm-wrap';
+  const g = document.createElement('div'); g.className = 'hm';
+  g.style.gridTemplateColumns = `minmax(150px,1.6fr) repeat(${TYPES.length}, minmax(52px,1fr))`;
+  g.insertAdjacentHTML('beforeend', '<div></div>' + TYPES.map(t => `<div class="ch"><b>${esc(tname(t))}</b>${TYPE_N[t]}명</div>`).join(''));
+  items.forEach(i => {
+    g.insertAdjacentHTML('beforeend', `<div class="rh">${esc(i)}</div>`);
+    TYPES.forEach(t => {
+      const n = ct[t].get(i) || 0, p = pct(n, TYPE_N[t]);
+      const c = document.createElement('div');
+      c.className = 'cell s' + step(p);
+      c.textContent = p + '%';
+      bindTip(c, `${tname(t)} ${TYPE_N[t]}명 중 ${n}명이 "${i}" (${p}%)`);
+      g.appendChild(c);
+    });
+  });
+  sc.appendChild(g); wrap.appendChild(sc);
+  wrap.insertAdjacentHTML('beforeend', `<div class="hm-legend">적게 고름 <i style="background:var(--track)"></i><i style="background:var(--hm-1)"></i><i style="background:var(--hm-2)"></i><i style="background:var(--hm-3)"></i><i style="background:var(--hm-4)"></i><i style="background:var(--hm-5)"></i> 많이 고름 <span>(0% · 20% · 40% · 60% · 80% 구간)</span></div>`);
+  return wrap;
+}
+
+/* 유형마다 한 줄씩 비율 막대 */
+function segRows(order, ct, colors){
+  const wrap = document.createElement('div'); wrap.className = 'segrows';
+  TYPES.forEach(t => {
+    const row = document.createElement('div'); row.className = 'segrow';
+    row.innerHTML = `<div class="rl">${esc(tname(t))}<em>${TYPE_N[t]}명</em></div>`;
+    const s = document.createElement('div'); s.className = 'seg';
+    order.forEach((o, k) => {
+      const n = ct[t].get(o) || 0; if (!n) return;
+      const p = pct(n, TYPE_N[t]);
+      const b = document.createElement('div'); b.className = 'blk' + (colors[k].dark ? ' dark-ink' : '');
+      b.style.flex = `${n} 0 0`; b.style.background = `var(${colors[k].v})`;
+      b.textContent = p >= 20 ? p + '%' : '';
+      bindTip(b, `${tname(t)} ${TYPE_N[t]}명 중 "${o}" ${n}명 (${p}%)`);
+      s.appendChild(b);
+    });
+    row.appendChild(s); wrap.appendChild(row);
+  });
+  const lg = document.createElement('div'); lg.className = 'legend';
+  lg.innerHTML = order.map((o, k) => `<span><i style="background:var(${colors[k].v})"></i>${esc(o)}</span>`).join('');
+  wrap.appendChild(lg);
+  return wrap;
+}
+
+{
+  const ct = crossTab(4, true);
+  const items = count(4, {multi:true}).items.map(i => i.label).filter(l => l !== '불편했던 점이 없었다' && l !== '기타').slice(0, 9);
+  xcard('x4', '유형별로 불편했던 점', `4번 응답 · 전체에서 많이 나온 불편 9가지 · 칸 = 그 유형에서 고른 비율`, heatmap(items, ct), crossTable(items, ct));
+}
+{
+  const ct = crossTab(8, true);
+  const items = count(8, {multi:true}).items.map(i => i.label).filter(l => l !== '쓰고 싶은 기능이 없다' && l !== '기타');
+  xcard('x8', '유형별로 쓰고 싶은 기능', `8번 응답 · 최대 2개 고르기 · 칸 = 그 유형에서 고른 비율`, heatmap(items, ct), crossTable(items, ct));
+}
+{
+  const ct = crossTab(3, false);
+  const order = count(3).items.map(i => i.label);
+  xcard('x3', '유형별 이동 수단', `3번 응답 · 하나 고르기 · 막대 하나 = 그 유형 전체`, segRows(order, ct, CAT), crossTable(order, ct));
+}
+{
+  const ct = crossTab(9, false);
+  const order = ['쓸 것 같다','잘 모르겠다','쓰지 않을 것 같다','8번에서 "없다"를 골랐다'];
+  xcard('x9', '유형별 앱 사용 의향', `9번 응답 · 하나 고르기 · 막대 하나 = 그 유형 전체`,
+        segRows(order, ct, [{v:'--div-pos'},{v:'--div-mid', dark:true},{v:'--div-neg'},{v:'--div-none'}]), crossTable(order, ct));
 }
 
 /* 주관식: 비슷한 내용끼리 묶기 (위에서부터 먼저 맞는 묶음에 넣음) */
