@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지금제주 메뉴 구조도</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#26324a;--soft:#66718a;--line:#b9c6dc;--sky:#eaf4ff;--card:#fff;--o:#ff8a1f;--b:#2f8ee8;--g:#3faa45;--p:#9a6be8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 'Pretendard',system-ui,'Malgun Gothic',sans-serif;color:var(--ink);background:linear-gradient(170deg,#dcefff,#f6fbff 50%,#fff3e8)}
+main{max-width:1160px;margin:0 auto;padding:36px 20px 48px}
+header{text-align:center;margin-bottom:22px}
+header p{margin:0;color:var(--soft);font-size:14px}
+h1{margin:4px 0 6px;font-size:30px}
+.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin:12px 0 0;font-size:13px;color:var(--soft)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:30px;height:16px;border-radius:6px;background:#fff;border:2px solid var(--ink)}
+.legend i.d{border-style:dashed;border-color:#8b97ad}
+/* phone + tab bar */
+.root{display:flex;justify-content:center}
+.phone{width:min(100%,560px);background:#fff;border-radius:26px;padding:14px 16px 10px;box-shadow:0 14px 30px rgba(40,70,130,.16);text-align:center;position:relative}
+.phone b{display:block;font-size:18px}
+.phone small{color:var(--soft)}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;background:#f2f6fc;border-radius:16px;padding:6px}
+.tabbar span{font-size:13px;font-weight:700;padding:6px 0;border-radius:12px}
+.tabbar span:nth-child(1){background:#fff1e0;color:#c85f00}.tabbar span:nth-child(2){background:#e3f1ff;color:#1d6cc0}.tabbar span:nth-child(3){background:#e5f6e6;color:#2a7f31}.tabbar span:nth-child(4){background:#efe7ff;color:#6b45bf}
+/* branches */
+.trunk{height:26px;width:2px;background:var(--line);margin:0 auto}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;position:relative;padding-top:24px}
+.cols:before{content:'';position:absolute;top:0;left:12.5%;right:12.5%;height:2px;background:var(--line)}
+.col{position:relative;display:flex;flex-direction:column;gap:14px}
+.col:before{content:'';position:absolute;top:-24px;left:50%;width:2px;height:24px;background:var(--line)}
+.tab{border-radius:20px;padding:12px 14px;color:#fff;box-shadow:0 8px 18px rgba(40,70,130,.18)}
+.tab .t{font-size:19px;font-weight:800}
+.tab small{display:block;opacity:.95;font-size:12.5px}
+.c1 .tab{background:linear-gradient(#ffb04d,var(--o))}.c2 .tab{background:linear-gradient(#69bbff,var(--b))}.c3 .tab{background:linear-gradient(#7fd56a,var(--g))}.c4 .tab{background:linear-gradient(#b58cff,var(--p))}
+.node{position:relative;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:10px 12px;margin-left:18px}
+.node:before{content:'';position:absolute;left:-20px;top:-16px;width:18px;height:calc(50% + 16px);border-left:2px solid var(--line);border-bottom:2px solid var(--line);border-bottom-left-radius:10px}
+.node b{display:block;font-size:15px}
+.node p{margin:2px 0 0;font-size:13px;color:var(--soft)}
+.node .why{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:700;color:#c8344f;background:#ffe9ee;border-radius:999px;padding:0 8px}
+.node.must{box-shadow:0 6px 14px rgba(40,70,130,.12)}
+.node.must:after{content:'꼭 필요';position:absolute;right:10px;top:-10px;font-size:11px;font-weight:800;background:var(--ink);color:#fff;border-radius:999px;padding:1px 8px}
+.node.nice{border:2px dashed #8b97ad;background:rgba(255,255,255,.55)}
+.node.nice:before{border-left-style:dashed;border-bottom-style:dashed}
+.node.nice b{color:#4f5b72}
+.node.nice:after{content:'있으면 좋음';position:absolute;right:10px;top:-10px;font-size:11px;font-weight:700;background:#fff;color:#66718a;border:1.5px dashed #8b97ad;border-radius:999px;padding:0 7px}
+.node.screen{border-color:#d3dcea;background:#f7faff}
+.node.screen b{font-size:14px}
+/* shared detail */
+.shared{margin:26px auto 0;max-width:760px;position:relative;text-align:center}
+.shared .box{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:12px 16px;box-shadow:0 6px 14px rgba(40,70,130,.12)}
+.shared .box b{font-size:17px}
+.shared .box p{margin:4px 0 0;color:var(--soft);font-size:13px}
+.shared .arrow{color:var(--soft);font-size:13px;margin-bottom:8px}
+.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.pills span{border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:13px;background:#fff;font-weight:700}
+.pills span.nice{border:2px dashed #8b97ad;color:#4f5b72;font-weight:500}
+.reason{max-width:860px;margin:30px auto 0;background:#fff;border-radius:20px;padding:16px 20px;box-shadow:0 8px 20px rgba(40,70,130,.1)}
+.reason h2{margin:0 0 6px;font-size:17px}
+.reason p{margin:4px 0}
+.foot{text-align:center;color:var(--soft);font-size:12.5px;margin-top:16px}
+@media(max-width:860px){.cols{grid-template-columns:1fr 1fr}.cols:before{display:none}.col:before{display:none}}
+@media(max-width:520px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <p>지금제주 · 제주 여행 도우미 앱</p>
+ <h1>메뉴 구조도</h1>
+ <p>아래 탭 4개에서 뻗어 나가는 나무 모양이에요. 핵심 페르소나 <b>오민지(29세, 친구와 렌터카 여행)</b>의 하루를 기준으로 짰어요.</p>
+ <div class="legend"><span><i></i>꼭 필요 (첫 버전)</span><span><i class="d"></i>있으면 좋음 (다음 버전)</span></div>
+</header>
+
+<div class="root"><div class="phone"><b>📱 지금제주</b><small>앱 아래쪽에 늘 보이는 탭 4개</small>
+ <div class="tabbar"><span>☀️ 오늘</span><span>🗺️ 주변</span><span>🧑‍🌾 현지인 추천</span><span>👤 내 여행</span></div></div></div>
+<div class="trunk"></div>
+
+<div class="cols">
+ <section class="col c1">
+  <div class="tab"><div class="t">☀️ 오늘</div><small>앱을 열면 처음 보이는 화면</small></div>
+  <div class="node must"><b>날씨 맞춤 코스</b><p>오늘 날씨·바람에 맞춘 하루 코스. 비·강풍이면 실내 코스로 바꿔요</p><span class="why">설문 1위 44%</span></div>
+  <div class="node screen"><b>코스 순서 보기</b><p>장소 4~5곳을 순서대로. 장소를 누르면 장소 상세로 가요</p></div>
+  <div class="node nice"><b>상황 변화 알림 + 대신 갈 곳</b><p>코스 속 장소가 붐비거나 통제되면 바로 다른 곳을 추천</p></div>
+  <div class="node nice"><b>여행 유형 맞춤 홈</b><p>누구와, 무엇으로 이동하는지에 따라 이 화면 구성이 달라져요</p></div>
+ </section>
+ <section class="col c2">
+  <div class="tab"><div class="t">🗺️ 주변</div><small>지금 내 근처를 지도로</small></div>
+  <div class="node must"><b>식당 대기 정보</b><p>지도 위 식당마다 대기 팀 수와 예상 시간</p><span class="why">동행족 53% 불편</span></div>
+  <div class="node must"><b>주차장 빈자리</b><p>지도 위 주차장마다 남은 자리</p><span class="why">렌터카 48% 불편</span></div>
+  <div class="node nice"><b>관광지 혼잡·통제</b><p>지도에 겹쳐 보는 층으로 추가</p></div>
+  <div class="node nice"><b>버스 도착 시간</b><p>정류장 층 추가 (차 없는 여행자용)</p></div>
+  <div class="node nice"><b>가족 모드</b><p>화장실·수유실 층과 아이 실내 코스</p></div>
+ </section>
+ <section class="col c3">
+  <div class="tab"><div class="t">🧑‍🌾 현지인 추천</div><small>광고 없는 제주 사람의 추천</small></div>
+  <div class="node must"><b>현지인 추천 장소</b><p>식당·카페·산책길. 추천한 날짜를 함께 보여 줘요</p><span class="why">광고 18% · 오래된 정보 16%</span></div>
+  <div class="node screen"><b>주제별 모아 보기</b><p>오늘 날씨에 맞는 곳, 웨이팅 짧은 맛집, 사진 명소</p></div>
+  <div class="node screen"><b>코스에 넣기</b><p>마음에 드는 곳을 '오늘' 코스에 바로 추가</p></div>
+ </section>
+ <section class="col c4">
+  <div class="tab"><div class="t">👤 내 여행</div><small>저장과 설정</small></div>
+  <div class="node screen"><b>저장한 장소</b><p>가고 싶은 곳을 모아 두면 '오늘' 코스를 짤 때 써요</p></div>
+  <div class="node screen"><b>여행 정보 설정</b><p>여행 날짜, 동행, 이동 수단 (렌터카·버스)</p></div>
+  <div class="node screen" style="opacity:.75"><b>나중에 넣을 자리</b><p>예산 관리(나중에)는 이 탭에 붙여요</p></div>
+ </section>
+</div>
+
+<div class="shared">
+ <p class="arrow">⬇ 세 탭(오늘·주변·현지인 추천) 어디서든 장소를 누르면 같은 화면으로 와요</p>
+ <div class="box"><b>📍 장소 상세</b><p>오민지가 "지금 갈까?"를 정하는 화면이에요. 필요한 정보를 한 장에 모아요.</p>
+  <div class="pills"><span>날씨에 맞는지</span><span>식당 대기</span><span>근처 주차 빈자리</span><span>현지인 한마디</span><span class="nice">혼잡·통제</span><span class="nice">운영 시간·휴무·입장료 (한곳에 모은 정보)</span></div>
+ </div>
+</div>
+
+<section class="reason">
+ <h2>왜 이렇게 구성했나요?</h2>
+ <p>오민지는 렌터카로 하루 4~5곳을 돌며 "지금 가도 될까?"를 계속 정해요. 그래서 하루 계획은 <b>오늘</b>, 이동 중 판단은 <b>주변</b> 지도에 두고 식당 대기와 주차 빈자리를 한 지도에 겹쳤어요.</p>
+ <p>어느 탭에서 장소를 눌러도 같은 <b>장소 상세</b>로 모여 "여러 앱을 오가야 했다"(20%)는 불편을 줄여요. '있으면 좋음' 기능은 새 탭 없이 기존 화면에 붙여서, 나중에 넣어도 메뉴가 복잡해지지 않아요.</p>
+</section>
+<p class="foot">근거: docs/기능목록.md · 설문 결과 리포트 (AI로 만든 가상 응답 50건 기준)</p>
+</main>
+</body>
+</html>
