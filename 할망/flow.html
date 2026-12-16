@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>할망의 미완성 제주 메뉴 구조도 · 흐름도</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5/index.css">
+<style>
+:root{--ink:#3a3148;--soft:#776d84;--line:#c9b9a6;--o:#ff8a1f;--b:#2f8ee8;--g:#3faa45;--p:#f0567c;--v:#8a63d9;--t:#0f9b8e}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 'Pretendard',system-ui,'Malgun Gothic',sans-serif;color:var(--ink);background:linear-gradient(170deg,#cfe4ff,#f3f8ff 40%,#ffe8d6)}
+main{max-width:1180px;margin:0 auto;padding:34px 18px 48px}
+h1,h2,h3{font-family:'Jua','Pretendard',sans-serif;font-weight:400;margin:0}
+header{text-align:center}
+header .k0{margin:0;color:var(--soft);font-size:14px}
+header h1{font-size:34px;margin:4px 0 6px}
+header p{margin:0;color:var(--soft);font-size:14px}
+.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin:12px 0 0;font-size:13px;color:var(--soft)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:30px;height:16px;border-radius:6px;background:#fff;border:2px solid var(--ink)}
+.legend i.d{border-style:dashed;border-color:#9c90a8}.legend i.a{border-color:var(--t);background:#effcfa}
+nav.jump{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+nav.jump a{font-size:13px;background:#fff;border-radius:999px;padding:3px 12px;color:var(--ink);text-decoration:none;box-shadow:0 3px 8px rgba(40,70,130,.1)}
+.sec{font-size:26px;text-align:center;margin:46px 0 6px}
+.sub2{text-align:center;color:var(--soft);margin:0 0 16px;font-size:14px}
+/* mind map */
+.mm{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"home . map" "room core oreum" "fr fr2 safe";gap:34px 40px;margin-top:22px;align-items:center}
+.mm svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+.core{grid-area:core;justify-self:center;position:relative;z-index:1;width:230px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe9d2 60%,#ffcf9e);box-shadow:0 16px 30px rgba(200,120,40,.28),0 0 0 8px rgba(255,255,255,.7);display:grid;place-items:center;text-align:center;padding:22px}
+.core b{font-family:'Jua',sans-serif;font-size:25px;line-height:1.15;display:block}
+.core small{display:block;color:var(--soft);font-size:12.5px;margin-top:6px}
+.core .face{font-size:42px;line-height:1}
+.br{position:relative;z-index:1;background:rgba(255,255,255,.9);border-radius:22px;padding:12px;box-shadow:0 10px 22px rgba(40,70,130,.14)}
+.br h3{font-size:20px;color:#fff;border-radius:14px;padding:6px 12px;margin:-2px -2px 10px;display:flex;justify-content:space-between;align-items:center}
+.br h3 small{font-family:'Pretendard';font-size:12px;opacity:.95}
+.b-home{grid-area:home}.b-home h3{background:linear-gradient(#ffb04d,var(--o))}
+.b-map{grid-area:map}.b-map h3{background:linear-gradient(#69bbff,var(--b))}
+.b-oreum{grid-area:oreum}.b-oreum h3{background:linear-gradient(#7fd56a,var(--g))}
+.b-room{grid-area:room}.b-room h3{background:linear-gradient(#ff9fb6,var(--p))}
+.b-fr{grid-area:fr}.b-fr h3{background:linear-gradient(#b58cff,var(--v))}
+.b-safe{grid-area:safe}.b-safe h3{background:linear-gradient(#7a8aa6,#4d5b78)}
+.b-trip{grid-area:fr2}.b-trip h3{background:linear-gradient(#ffcf5c,#f0a21f)}
+.n{position:relative;border:2px solid var(--ink);border-radius:14px;padding:7px 10px;margin-top:9px;background:#fff}
+.n b{display:block;font-size:14.5px}
+.n p{margin:1px 0 0;font-size:12.5px;color:var(--soft)}
+.n .why{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;color:#c8344f;background:#ffe9ee;border-radius:999px;padding:0 7px}
+.n .who{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;color:#0b7a70;background:#d7f5f1;border-radius:999px;padding:0 7px}
+.n.must:after,.n.nice:after,.n.add:after{position:absolute;right:8px;top:-9px;font-size:10.5px;font-weight:800;border-radius:999px;padding:0 7px}
+.n.must:after{content:'꼭 필요';background:var(--ink);color:#fff}
+.n.nice{border-style:dashed;border-color:#9c90a8;background:rgba(255,255,255,.6)}
+.n.nice b{color:#5d536a}
+.n.nice:after{content:'있으면 좋음';background:#fff;color:var(--soft);border:1.5px dashed #9c90a8}
+.n.add{border-color:var(--t);background:#effcfa}
+.n.add:after{content:'추가 메뉴';background:var(--t);color:#fff}
+.n.base{border-color:#4d5b78;background:#f3f5fa}
+.reason{max-width:880px;margin:26px auto 0;background:#fff;border-radius:20px;padding:16px 20px;box-shadow:0 8px 20px rgba(40,70,130,.1)}
+.reason h2{font-size:19px;margin:0 0 6px}
+.reason p{margin:4px 0}
+@media(max-width:900px){.mm{grid-template-columns:1fr;grid-template-areas:"core" "home" "map" "oreum" "room" "fr" "fr2" "safe"}.mm svg.links{display:none}}
+/* flow */
+.uf{max-width:900px;margin:0 auto}
+.k{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:0 8px;margin:0 2px;border:2px solid var(--ink);background:#fff}
+.k.dec{border-color:var(--b);color:#1d6cc0;background:#e8f3ff}.k.bad{border-color:#e0283f;color:#c01d33;background:#ffeef0}.k.addk{border-color:var(--t);color:#0b7a70;background:#effcfa}
+.ctx{background:linear-gradient(#5d6f9e,#8a8fb8);color:#fff;border-radius:16px;padding:12px 16px;font-size:14px;margin-bottom:14px}
+.steps{list-style:none;margin:0;padding:0}
+.st{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;padding-bottom:26px}
+.st:after{content:'↓';position:absolute;left:15px;bottom:2px;color:#9c90a8;font-weight:800}
+.st.end:after{display:none}
+.st .no{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:#fff;border:2px solid var(--ink)}
+.st.dec .no{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0;border-radius:0;background:var(--b);color:#fff;width:46px;height:46px;margin-left:-2px}
+.st>div{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 6px 14px rgba(40,70,130,.1)}
+.st.dec>div{border-color:var(--b);background:#f6fbff}
+.st.end>div{border-color:var(--g);background:#f1fbef}.st.end .no{border-color:var(--g);background:var(--g);color:#fff}
+.st.bad>div{border-color:#e0283f;box-shadow:0 0 0 4px #ffe1e5}
+.st em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--soft)}
+.st b{font-size:16px}
+.st p{margin:3px 0 0;font-size:14px;color:var(--soft)}
+.st p.warn{color:#c01d33;font-weight:600;background:#fff1f3;border-radius:10px;padding:6px 10px;margin-top:8px}
+.st p.warn:before{content:'⚠ '}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.opts span{font-size:13px;border:1.5px solid #9fc4ec;border-radius:999px;padding:1px 10px;background:#fff;color:#3a5a80}
+.opts span.pick{background:var(--b);border-color:var(--b);color:#fff;font-weight:700}
+.opts span.pick:after{content:' ← 이하은 선택'}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:900px;margin:0 auto}
+@media(max-width:700px){.pgrid{grid-template-columns:1fr}}
+.pc{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 8px 18px rgba(40,70,130,.1)}
+.pc.em{border:2px solid var(--t)}
+.pc h3{font-size:19px}
+.pc .pw{margin:2px 0 6px;color:var(--soft);font-size:13px}
+.pc ul{margin:0;padding-left:18px;font-size:14px;display:grid;gap:4px}
+.pc i{font-style:normal;font-weight:700;color:#0b7a70;background:#e2f7f4;border-radius:6px;padding:0 5px}
+.pc .ev{margin:8px 0 0;font-size:12px;color:var(--soft)}
+.added{max-width:900px;margin:14px auto 0;background:#effcfa;border:2px solid var(--t);border-radius:16px;padding:12px 16px;font-size:14px}
+.foot{text-align:center;color:var(--soft);font-size:12.5px;margin-top:22px}
+.foot a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <p class="k0">할망의 미완성 제주 · 신화 러닝 여행 앱</p>
+ <h1>메뉴 구조도와 이용 흐름도</h1>
+ <p>설문대할망을 가운데 두고 앱의 탭 5개가 뻗어 나가는 <b>마인드맵</b>이에요. 핵심 페르소나 <b>이하은(25세, 가끔 걷는 초보 여행자)</b> 기준이에요.</p>
+ <div class="legend"><span><i></i>꼭 필요 (첫 버전)</span><span><i class="d"></i>있으면 좋음 (다음 버전)</span><span><i class="a"></i>추가 메뉴 (다른 페르소나용)</span></div>
+ <nav class="jump"><a href="#tree">메뉴 구조도</a><a href="#userflow">비 오는 아침 이용 흐름도</a><a href="#personas">다른 페르소나가 막히는 곳</a><a href="app.html">앱 시안 열기</a></nav>
+</header>
+
+<h2 class="sec" id="tree">메뉴 구조도 · 할망의 치마폭에서 뻗어 나가는 마인드맵</h2>
+<p class="sub2">앱 아래쪽 탭 5개(홈 · 여행지도 · 내 오름 · 미니룸 · 친구들)와, 여행 중에만 열리는 화면, 늘 켜져 있는 안전 원칙이에요.</p>
+<div class="mm" id="mm">
+ <svg class="links" id="links" aria-hidden="true"></svg>
+ <div class="core" id="core"><div><div class="face">👵</div><b>할망의<br>미완성 제주</b><small>"제주는 아직 완성되지 않았다.<br>당신이 움직이기 전까지는."</small></div></div>
+
+ <section class="br b-home" data-link><h3>🏠 홈 <small>매일 여는 미니홈피</small></h3>
+  <div class="n must"><b>오늘의 할망 인사 + RUN · PAUSE · MOVE</b><p>날씨와 기분에 따라 매일 달라지는 AI 할망이 오늘 걸을 길을 권해요</p><span class="why">날씨 걱정 28%</span></div>
+  <div class="n add"><b>오늘 걸어도 될까? 날씨 카드</b><p>비·바람 세기와 "오늘은 숙소에서 이야기 듣기" 대안을 맨 위에</p><span class="who">이하은 · 김정희 · 박소연</span></div>
+  <div class="n add"><b>내 걸음 고르기</b><p>러너 · 가족 · 천천히 · 초보를 고르면 홈이 바뀌어요 (기획서의 새 기능)</p><span class="who">한도윤 · 박소연</span></div>
+  <div class="n nice"><b>오늘의 할망 미션 · 출석 감귤</b><p>매일 들어오고 싶게 만드는 작은 재미</p></div>
+  <div class="n add"><b>언어 · 글자 크기 설정</b><p>English · 日本語, 큰 글씨 모드</p><span class="who">에마 · 김정희</span></div>
+ </section>
+
+ <section class="br b-map" data-link><h3>🗺️ 여행지도 <small>코스와 모두의 제주</small></h3>
+  <div class="n must"><b>할망 걸음 짧은 코스</b><p>km 대신 쉬는 곳 개수. 첫 코스는 쉬는 곳 2~3개로 끝나요</p><span class="why">초보 52% 숫자 부담</span></div>
+  <div class="n add"><b>코스 정보 더 보기</b><p>실제 시간, 지붕 있는 쉬는 곳, 아이와 가능, 비 오는 날 가능</p><span class="who">이하은 · 박소연 · 김정희</span></div>
+  <div class="n nice"><b>함께 만드는 가상 제주 지도</b><p>모든 여행객의 오름이 모이는 지도</p><span class="why">러너 36%</span></div>
+ </section>
+
+ <section class="br b-oreum" data-link><h3>⛰️ 내 오름 <small>여행의 결과물</small></h3>
+  <div class="n must"><b>AI가 지어 주는 나만의 오름</b><p>씨앗 선택 + 쉰 횟수로 이름과 신화를 지어요</p><span class="why">초보 52%가 원함</span></div>
+  <div class="n must"><b>오름 카드로 SNS 올리기</b><p>제주어 한마디가 들어간 카드 (엽서 대신)</p><span class="why">여행 뒤 SNS 58%</span></div>
+  <div class="n nice"><b>떠난 뒤에도 자라는 오름 알림</b><p>다른 여행객이 꽃을 남기면 소식이 와요</p></div>
+ </section>
+
+ <section class="br b-room" data-link><h3>🛋️ 미니룸 <small>모은 것을 꾸미는 곳</small></h3>
+  <div class="n nice"><b>아이템으로 방 꾸미기</b><p>테왁, 현무암, 돌하르방…</p></div>
+  <div class="n nice"><b>옷장 (러닝복 · 운동화 · 모자)</b><p>감귤로 사고, 아이템을 찾으면 열려요</p></div>
+ </section>
+
+ <section class="br b-fr" data-link><h3>💌 친구들 <small>함께하는 제주</small></h3>
+  <div class="n nice"><b>이웃 미니룸 놀러 가기</b><p>설문 4그룹을 닮은 이웃</p></div>
+  <div class="n nice"><b>할망 방명록</b><p>링크를 연 사람들이 함께 써요</p></div>
+ </section>
+
+ <section class="br b-trip" data-link><h3>🚶 여행 중 화면 <small>RUN을 누르면 열려요</small></h3>
+  <div class="n must"><b>멈춤의 문 + 쉬는 곳 신화 듣기</b><p>멈춘 채 꾹 눌러야 신화 제주가 열려요. 첫 이야기는 짧고 쉽게</p><span class="why">신화 듣기 28%</span></div>
+  <div class="n must"><b>느린 사람만 찾는 숨은 보상</b><p>쉴수록 피는 꽃, 신화 생명체, 아이템</p><span class="why">숨은 보상 28%</span></div>
+  <div class="n nice"><b>화면 끄기 · 목소리 안내</b><p>달리는 동안 귀로만 안내</p><span class="why">러너 73%</span></div>
+ </section>
+
+ <section class="br b-safe" data-link><h3>🛡️ 늘 켜져 있는 안전 <small>메뉴가 아니라 원칙</small></h3>
+  <div class="n base"><b>차도 · 밤길 확인한 길만 추천</b><p>망설임 1위 "길이 안전한지 모른다" 38%</p></div>
+  <div class="n add"><b>길 안전 확인 (비 · 미끄럼 포함)</b><p>코스마다 차도, 밤길, 비 오는 날 미끄러운 곳 표시</p><span class="who">한도윤 · 박소연</span></div>
+ </section>
+</div>
+
+<section class="reason">
+ <h2>왜 이렇게 구성했나요?</h2>
+ <p>이 앱의 중심은 기능이 아니라 <b>설문대할망 이야기</b>라서, 할망을 가운데 두고 탭이 치마폭처럼 뻗어 나가는 마인드맵으로 그렸어요. 이하은은 "어디서부터 걸을지"와 "5km라는 숫자"가 부담이라, <b>짧은 할망 걸음 코스 → 멈춤의 문 → 숨은 보상 → 나만의 오름</b>을 꼭 필요로 두었어요.</p>
+ <p>미니룸·친구들은 매일 다시 들어오게 만드는 재미라 '있으면 좋음'으로, 안전은 메뉴가 아니라 모든 코스에 늘 켜진 원칙으로 따로 뒀어요.</p>
+</section>
+
+<section id="userflow">
+ <h2 class="sec">이용 흐름도 · 여행 둘째 날 아침, 비가 와요</h2>
+ <p class="sub2">이하은이 숙소에서 앱을 열고 오늘 걸을 일정을 정할 때까지예요. <span class="k">화면</span> <span class="k dec">◆ 선택</span> <span class="k bad">헤맬 만한 곳</span></p>
+ <div class="uf">
+ <div class="ctx">🌧️ <b>둘째 날 오전 9:00 · 친구와 숙소</b> · 창밖은 비, 오후 3시쯤 그칠 예정 · 계획: 낮에는 카페, 저녁에 숙소 근처를 조금 걸어 보기 · 첫날에 '흙 한 줌' 이야기는 이미 봤어요</div>
+ <ol class="steps">
+  <li class="st"><span class="no">1</span><div><em>🏠 홈</em><b>출석 감귤과 할망 인사</b><p>"비 오는 날엔 오름들이 구름 속에 숨는단다." 오늘의 할망 미션도 보여요.</p></div></li>
+  <li class="st dec bad"><span class="no">2</span><div><em>◆ 선택</em><b>무엇을 누를까?</b><div class="opts"><span>RUN</span><span>PAUSE</span><span>MOVE</span><span class="pick">RUN (여행 시작)</span></div><p class="warn">헤맬 수 있어요: 초보에게 RUN은 "달려야 하는 버튼"처럼 보여요. 비 오는 날 걷기만 해도 되는지, 오늘 나가도 되는지 홈에서 알 수 없어요.</p></div></li>
+  <li class="st"><span class="no">3</span><div><em>오늘의 나</em><b>기분 · 속도 · 날씨 고르기</b><p>설렘 · 천천히 걷기 · 비. 고른 것에 따라 할망 이야기와 오름 모양이 달라져요.</p></div></li>
+  <li class="st bad"><span class="no">4</span><div><em>🗺️ 코스 고르기</em><b>신화 여행 코스 카드 3장</b><p>성산 · 산방산 · 다랑쉬오름 (각 할망 걸음 3)</p><p class="warn">헤맬 수 있어요: 카드에 비 오는 날 가도 되는지, 할망 걸음 3이 실제로 몇 분인지, 숙소에서 얼마나 먼지가 없어요. 비가 오면 갈 '실내 이야기' 대안도 없어요.</p></div></li>
+  <li class="st dec"><span class="no">5</span><div><em>◆ 선택</em><b>어느 길에서 흙을 모을까?</b><div class="opts"><span class="pick">A 성산 · 광치기해변 산책로</span><span>B 산방산</span><span>C 다랑쉬 (걷기만)</span></div></div></li>
+  <li class="st bad"><span class="no">6</span><div><em>🚶 멈춤의 문 미리 보기</em><b>첫 번째 쉬는 곳에서 2초 꾹 누르기</b><p>신화 제주가 열리는 장면을 미리 봐요.</p><p class="warn">헤맬 수 있어요: 비 속에서 휴대폰을 꾹 누르고 있어야 하고, 쉬는 곳에 지붕이 있는지 몰라요. 지금 볼지, 현장에서 볼지도 정하기 어려워요.</p></div></li>
+  <li class="st dec bad"><span class="no">7</span><div><em>◆ 선택</em><b>언제 걸을까?</b><div class="opts"><span>지금 출발</span><span class="pick">비 그친 오후 4시</span></div><p class="warn">헤맬 수 있어요: "비가 그치면 알려 줘" 같은 예약이 없어서, 이하은이 시간을 기억해 다시 앱을 열어야 해요.</p></div></li>
+  <li class="st end"><span class="no">✓</span><div><em>끝 · 약 9:10</em><b>오늘 일정: 오후 4시, 성산 할망 걸음 3 코스</b><p>쉬는 곳에서 숨을 고르고, 저녁에 MOVE로 나만의 오름을 만들 예정이에요.</p></div></li>
+ </ol>
+ </div>
+</section>
+
+<section id="personas">
+ <h2 class="sec">다른 페르소나가 이 흐름을 따라가면?</h2>
+ <p class="sub2">페르소나 1~3은 <a href="report.html#groups">할망 설문 리포트</a>의 대표 그룹에서 나왔어요. 막히는 곳마다 필요한 메뉴를 위 마인드맵에 <span class="k addk">추가 메뉴</span>로 넣었어요.</p>
+ <div class="pgrid">
+  <article class="pc em"><h3>🌏 에마 · 외국인 여행자 (가상)</h3><p class="pw">한국어를 거의 못 하고, 혼자 제주를 걸어요.</p>
+   <ul><li><b>1단계부터 막혀요.</b> 할망 인사, 제주어, 신화가 모두 한국어라 세계관을 이해할 수 없어요. → <i>언어 설정</i> (할망 목소리도 영어로)</li>
+   <li><b>2단계</b> RUN·PAUSE·MOVE는 영어라 읽히지만, 무엇을 하는 버튼인지 설명이 한국어예요. → <i>언어 설정</i></li>
+   <li><b>4단계</b> 코스가 실제 어디인지, 어떻게 가는지 알 수 없어요. → <i>코스 정보 더 보기</i></li></ul>
+   <p class="ev">할망 설문에는 외국인 응답이 없어서, 지금제주 설문의 외국어 요청(7개)을 참고해 그린 가상 인물이에요.</p></article>
+  <article class="pc"><h3>🏃 한도윤 · 제주에 달리러 오는 러너</h3><p class="pw">러닝 크루와 아침마다 해안도로를 달려요.</p>
+   <ul><li><b>2단계</b> 화면 끄기·목소리 안내를 홈에서 찾을 수 없어요. → <i>내 걸음 고르기</i> (러너를 고르면 바로 보여 주기)</li>
+   <li><b>4단계</b> 비 오는 해안도로가 미끄러운지, 차가 많은지 몰라요. → <i>길 안전 확인</i></li></ul>
+   <p class="ev">근거: 러너 64%가 길 안전 걱정, 73%가 화면 끄기·목소리 안내를 원함</p></article>
+  <article class="pc"><h3>👨‍👩‍👧 박소연 · 아이와 함께 걷는 가족</h3><p class="pw">여덟 살 딸, 남편과 짧은 오름과 산책로를 찾아요.</p>
+   <ul><li><b>4단계</b> 아이 걸음으로 갈 수 있는지, 비를 피할 쉬는 곳이 있는지 몰라요. → <i>코스 정보 더 보기</i> (아이와 가능 · 지붕 있는 쉬는 곳)</li>
+   <li><b>2단계</b> 비 오는 날 아이와 숙소에서 할 거리가 없어요. → <i>날씨 카드</i>의 실내 이야기 대안</li></ul>
+   <p class="ev">근거: 체력·길 안전 걱정 각 60%, 신화 듣기 70%·숨은 보상 60%를 원함</p></article>
+  <article class="pc"><h3>🌿 김정희 · 천천히 걷는 어른 여행자</h3><p class="pw">남편과 오름을 하나씩 천천히 올라요.</p>
+   <ul><li><b>3단계</b> 날씨를 '비'로 고를 뿐, 바람이 얼마나 센지, 오름에 올라도 되는지 알려 주지 않아요. → <i>날씨 카드</i></li>
+   <li><b>1~2단계</b> 글씨가 작고 버튼 이름이 영어라 낯설어요. → <i>글자 크기 설정</i></li></ul>
+   <p class="ev">근거: 83%가 날씨를 걱정, 83%가 이야기 안내를 듣겠다고 함</p></article>
+ </div>
+ <div class="added"><b>새로 넣은 메뉴 6개</b> · 홈: 날씨 카드, 내 걸음 고르기, 언어·글자 크기 설정 · 여행지도: 코스 정보 더 보기 · 안전: 길 안전 확인 (비·미끄럼) · 흐름 7단계용 "비 그치면 알려 줘"는 날씨 카드에 함께 넣어요<br><small>가장 많은 페르소나를 풀어 주는 건 <b>날씨 카드</b>(이하은·김정희·박소연)와 <b>코스 정보 더 보기</b>(이하은·박소연·에마)예요.</small></div>
+</section>
+
+<p class="foot">근거: <a href="report.html">할망 설문 리포트</a> · <a href="../1일차/기획서.html">할망 기획서</a> (AI로 만든 가상 응답 50건 기준) · 지금제주 흐름도는 <a href="../flow.html">여기</a></p>
+</main>
+<script>
+function drawLinks(){
+ const mm=document.getElementById('mm'),svg=document.getElementById('links'),core=document.getElementById('core');
+ if(getComputedStyle(svg).display==='none')return;
+ const R=mm.getBoundingClientRect(),c=core.getBoundingClientRect(),cx=c.left+c.width/2-R.left,cy=c.top+c.height/2-R.top;
+ svg.setAttribute('viewBox',`0 0 ${R.width} ${R.height}`);
+ const cols={'b-home':'#ff8a1f','b-map':'#2f8ee8','b-oreum':'#3faa45','b-room':'#f0567c','b-fr':'#8a63d9','b-safe':'#4d5b78','b-trip':'#f0a21f'};
+ svg.innerHTML=[...mm.querySelectorAll('[data-link]')].map(el=>{const b=el.getBoundingClientRect(),x=b.left+b.width/2-R.left,y=b.top+b.height/2-R.top,k=[...el.classList].find(c=>cols[c]);
+  const mx=(cx+x)/2,my=(cy+y)/2;return `<path d="M${cx} ${cy}Q${mx} ${cy} ${x} ${y}" stroke="${cols[k]}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>`}).join('');
+}
+addEventListener('load',drawLinks);addEventListener('resize',drawLinks);
+if(document.fonts)document.fonts.ready.then(drawLinks);
+</script>
+</body>
+</html>
