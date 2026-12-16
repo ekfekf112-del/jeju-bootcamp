@@ -372,7 +372,7 @@ const eyeD=new T.MeshBasicMaterial({color:'#262220'}),mouthM=new T.MeshStandardM
 const dropM=new T.MeshStandardMaterial({color:'#f2fbff',roughness:.1,emissive:new T.Color('#6f93ad'),emissiveIntensity:.25}),buckM=new T.MeshStandardMaterial({color:'#a6acb0',roughness:.3,metalness:.6});
 const M=(g,m,x,y,z,sx,sy,sz)=>{const o=new T.Mesh(g,m);o.position.set(x||0,y||0,z||0);if(sx!==undefined)o.scale.set(sx,sy,sz);return o};
 /* body */
-const body=new T.Group();body.position.y=1.45;
+const body=new T.Group();body.position.y=1.12;
 {body.add(M(new T.SphereGeometry(.42,32,24),basalt,0,0,0,1.06,1.12,.9));
  body.add(M(new T.SphereGeometry(.36,28,18),basalt,0,-.33,0,1.12,.72,.92));
  const seam=M(new T.BoxGeometry(.02,.46,.02),groove,.07,-.04,.375);seam.rotation.z=.04;body.add(seam);
@@ -418,16 +418,16 @@ const armLimb=sx=>{const g=new T.Group();g.add(M(new T.SphereGeometry(.12,18,14)
  const fo=new T.Group();fo.position.y=-.34;fo.rotation.x=-.75;fo.add(M(new T.SphereGeometry(.1,16,12),basalt));fo.add(M(new T.CylinderGeometry(.095,.108,.2,16),basalt,0,-.11,0));
  fo.add(M(new T.CylinderGeometry(.122,.122,.09,20),terryM,0,-.22,0));fo.add(M(new T.SphereGeometry(.14,20,16),basalt,0,-.33,0,1,.95,1.05));
  fo.add(M(new T.SphereGeometry(.05,12,10),basalt,-sx*.07,-.28,.1));for(let i=0;i<3;i++)fo.add(M(new T.BoxGeometry(.012,.012,.12),groove,-.05+i*.05,-.4,.06));g.userData.fo=fo;g.add(fo);return g};
-const legLimb=()=>{const g=new T.Group();g.add(M(new T.CylinderGeometry(.15,.125,.42,18),basalt,0,-.21,0));g.add(M(new T.SphereGeometry(.13,18,14),basalt,0,-.42,0));
- g.add(M(new T.CylinderGeometry(.122,.115,.28,18),basalt,0,-.56,0));g.add(M(new T.CylinderGeometry(.124,.124,.07,18),shoeW,0,-.7,0));
- const sh=new T.Group();sh.position.y=-.8;sh.add(M(new T.SphereGeometry(.19,24,18),shoeW,0,0,.08,1,.62,1.55));
+const legLimb=()=>{const g=new T.Group();g.add(M(new T.SphereGeometry(.17,20,16),basalt));g.add(M(new T.CylinderGeometry(.17,.15,.24,20),basalt,0,-.12,0));g.add(M(new T.SphereGeometry(.15,18,14),basalt,0,-.25,0));
+ g.add(M(new T.CylinderGeometry(.145,.135,.14,18),basalt,0,-.32,0));g.add(M(new T.CylinderGeometry(.142,.142,.06,18),shoeW,0,-.41,0));
+ const sh=new T.Group();sh.position.y=-.5;sh.scale.setScalar(1.12);sh.add(M(new T.SphereGeometry(.19,24,18),shoeW,0,0,.08,1,.62,1.55));
  const so=M(new T.CylinderGeometry(.19,.2,.075,24),orM,0,-.1,.08,1,1,1.62);sh.add(so);sh.add(M(new T.SphereGeometry(.1,16,12),orM,0,.02,-.17,1.45,1,.7));
  for(const sx of[-1,1]){const sw=M(new T.TorusGeometry(.12,.018,6,18,Math.PI*.8),orM,sx*.18,-.01,.08);sw.rotation.set(0,sx*Math.PI/2,-.3);sh.add(sw)}
  for(let i=0;i<3;i++)sh.add(M(new T.BoxGeometry(.12,.016,.024),laceM,0,.11,.04+i*.07));g.add(sh);return g};
-const legL=legLimb(),legR=legLimb();legL.position.set(-.18,1.08,0);legR.position.set(.18,1.08,0);
-const armL=armLimb(-1),armR=armLimb(1);armL.position.set(-.5,1.8,0);armR.position.set(.5,1.8,0);armL.rotation.z=-.12;armR.rotation.z=.12;
+const legL=legLimb(),legR=legLimb();legL.position.set(-.2,.79,0);legR.position.set(.2,.79,0);
+const armL=armLimb(-1),armR=armLimb(1);armL.position.set(-.5,1.42,0);armR.position.set(.5,1.42,0);armL.rotation.z=-.12;armR.rotation.z=.12;
 const runLight=new T.PointLight('#ffd6a0',0,14,1.6);runLight.position.set(0,3.2,1.2);
-head.scale.setScalar(1.2);body.scale.set(1.16,1,1.12);armL.position.x=-.56;armR.position.x=.56;legL.scale.set(1.12,1,1.12);legR.scale.set(1.12,1,1.12);
+head.scale.setScalar(1.32);body.scale.set(1.42,1.02,1.3);armL.position.x=-.72;armR.position.x=.72;armL.scale.setScalar(1.3);armR.scale.setScalar(1.3);legL.scale.set(1.2,1,1.2);legR.scale.set(1.2,1,1.2);
 runner.add(body,head,legL,legR,armL,armR,runLight);
 runner.traverse(o=>{if(o.isMesh)o.castShadow=true});
 scene.add(runner);
@@ -944,7 +944,7 @@ function loop(){
  const fm=free&&(stage==='play'||stage==='pause'||stage==='myth');const p=fm?fp.clone():P(t),tan=fm?new T.Vector3(Math.sin(heading),0,Math.cos(heading)):curve.getTangentAt(Math.min(.999,t));
  runner.position.copy(p);runner.rotation.y=Math.atan2(tan.x,tan.z);
  phase+=speed*dt*1.9;const sw=Math.sin(phase)*Math.min(1,speed/3)*(pace==='run'?.9:.55);
- legL.rotation.x=sw;legR.rotation.x=-sw;armL.rotation.x=-sw*.9;armR.rotation.x=sw*.9;body.position.y=1.45+Math.abs(Math.sin(phase))*.06*Math.min(1,speed/3);head.position.y=body.position.y+.96;const ln=Math.min(1,speed/8)*.16;body.rotation.x=ln;head.rotation.x=ln*.5;head.rotation.z=Math.sin(phase)*.04*Math.min(1,speed/3);
+ legL.rotation.x=sw;legR.rotation.x=-sw;armL.rotation.x=-sw*.9;armR.rotation.x=sw*.9;body.position.y=1.12+Math.abs(Math.sin(phase))*.07*Math.min(1,speed/3);head.position.y=body.position.y+1.0;const ln=Math.min(1,speed/8)*.16;body.rotation.x=ln;head.rotation.x=ln*.5;head.rotation.z=Math.sin(phase)*.04*Math.min(1,speed/3);
  armL.userData.fo.rotation.x=-.75-Math.max(0,sw)*.4;armR.userData.fo.rotation.x=-.75-Math.max(0,-sw)*.4;head.userData.drops.forEach((d,i)=>{d.visible=speed>5;d.position.y=(i?-.09:.06)+Math.sin(time*9+i)*.015});
  for(const s of soils){if(s.got){if(s.m.scale.x>.02){s.m.scale.multiplyScalar(.85);s.m.position.y+=dt*4}continue}s.m.rotation.y+=dt*2;s.m.position.y=P(s.t).y+1+Math.sin(time*2+s.t*40)*.15;if(stage==='play'&&(t>=s.t-.002||(free&&(s.m.position.x-fp.x)**2+(s.m.position.z-fp.z)**2<3))){s.got=true;setSoil(S.soil+1);chime()}}
  const slow=pace==='walk'&&stage==='play';
