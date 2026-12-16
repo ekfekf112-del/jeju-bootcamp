@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발표자료 · 할망의 미완성 제주 & 지금제주</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5/index.css">
+<style>
+:root{--ink:#2b2540;--soft:#6f6a85;--mute:#a19cb6;--o:#ff8a2a;--p:#e0457f;--v:#7a5cf0;--g:#22a45d;--b:#2f8ee8;--t:#0fa596;--r:#e5374f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1a2b;font-family:'Pretendard',system-ui,'Malgun Gothic',sans-serif;color:var(--ink)}
+.stage{position:fixed;inset:0;overflow:hidden}
+.deck{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:70px 90px;border-radius:28px;overflow:hidden;opacity:0;visibility:hidden;transform:translateX(40px) scale(.98);transition:opacity .45s,transform .45s,visibility .45s;
+ background:radial-gradient(45% 45% at 8% 6%,#ffe3c9 0,transparent 70%),radial-gradient(40% 40% at 95% 10%,#dfe9ff 0,transparent 70%),radial-gradient(50% 50% at 85% 95%,#e8ddff 0,transparent 70%),radial-gradient(45% 45% at 5% 95%,#d8f4ec 0,transparent 70%),#f7f4fb}
+.slide.on{opacity:1;visibility:visible;transform:none}
+.slide.prev{transform:translateX(-40px) scale(.98)}
+.slide.dark{color:#fff;background:radial-gradient(60% 60% at 20% 10%,#4a3f8a 0,transparent 70%),radial-gradient(50% 50% at 90% 90%,#b0457f 0,transparent 70%),#221d3a}
+.brand{font-family:'Jua','Pretendard',sans-serif;font-weight:400}
+.kick{font-size:20px;font-weight:800;letter-spacing:.14em;color:var(--mute);margin:0 0 10px}
+.dark .kick{color:#c9bff5}
+h1{font-size:88px;line-height:1.1;margin:0}
+h2{font-size:56px;line-height:1.15;margin:0 0 26px;letter-spacing:-.02em}
+h3{font-size:30px;margin:0 0 10px}
+p{margin:0}
+.lead{font-size:28px;line-height:1.55;color:var(--soft)}
+.dark .lead{color:#ddd6ff}
+.grad{background:linear-gradient(90deg,#ff7a2f,#d9468f 55%,#7a5cf0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(255,255,255,.7));border:1px solid #fff;border-radius:26px;box-shadow:0 1px 0 #fff inset,0 26px 50px -22px rgba(60,40,110,.35)}
+.dark .glass{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.06));border-color:rgba(255,255,255,.2);box-shadow:0 26px 50px -22px rgba(0,0,0,.6)}
+.row{display:grid;gap:24px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}.c5{grid-template-columns:repeat(5,1fr)}
+.card{padding:26px 28px}
+.card h3{font-size:28px}
+.card p,.card li{font-size:22px;line-height:1.5;color:#4a4560}
+.dark .card p,.dark .card li{color:#e7e2ff}
+.card ul{margin:6px 0 0;padding-left:24px}
+.big{font-size:64px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.ico{font-size:52px;line-height:1;margin-bottom:12px;filter:drop-shadow(0 10px 10px rgba(60,40,110,.25))}
+.orb{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:46px;margin-bottom:14px;box-shadow:inset -8px -10px 18px rgba(0,0,0,.14),inset 6px 8px 12px rgba(255,255,255,.8),0 16px 24px -12px rgba(60,40,110,.5)}
+.tag{display:inline-block;font-size:17px;font-weight:800;border-radius:999px;padding:4px 14px;color:#fff;background:var(--ink)}
+.tag.o{background:var(--o)}.tag.v{background:var(--v)}.tag.g{background:var(--g)}.tag.b{background:var(--b)}.tag.t{background:var(--t)}.tag.p{background:var(--p)}.tag.r{background:var(--r)}
+.note{position:absolute;left:90px;right:90px;bottom:40px;font-size:17px;color:var(--mute)}
+.dark .note{color:#a99fd8}
+.quote{font-size:40px;line-height:1.5;font-family:'Jua',sans-serif}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:21px}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid #ece6f8;vertical-align:top}
+th{font-size:18px;color:var(--soft);font-weight:800}
+.frame{border-radius:26px;overflow:hidden;border:1px solid #fff;box-shadow:0 30px 60px -24px rgba(40,30,90,.55);background:#fff}
+.frame iframe{border:0;display:block;width:100%;height:100%}
+.flowline{display:flex;align-items:stretch;gap:14px}
+.flowline .st{flex:1;padding:20px 18px;text-align:center}
+.flowline .st b{display:block;font-size:24px;margin-top:6px}
+.flowline .st small{display:block;font-size:18px;color:var(--soft);margin-top:6px;line-height:1.4}
+.flowline .ar{align-self:center;font-size:34px;color:var(--mute);font-weight:800}
+.must{border:2.5px solid var(--ink)}.nice{border:2.5px dashed var(--mute)!important;background:rgba(255,255,255,.55)!important;box-shadow:none!important}.add{border:2.5px solid var(--t)!important;background:linear-gradient(135deg,#f1fdfb,#dff7f2)!important}
+.bad{box-shadow:0 0 0 3px var(--r),0 0 0 10px rgba(229,55,79,.13)!important}
+.pill{display:inline-block;font-size:19px;font-weight:700;border-radius:999px;padding:6px 16px;background:#fff;box-shadow:0 8px 16px -10px rgba(60,40,110,.5);margin:0 8px 10px 0}
+a{color:inherit}
+.links a{display:block;text-decoration:none;padding:16px 20px;font-size:21px;font-weight:700}
+.links a small{display:block;font-weight:500;font-size:16px;color:var(--soft);margin-top:2px}
+/* ui */
+.ui{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:10px 16px;color:#cfc8ef;font-size:14px;z-index:5;opacity:.35;transition:opacity .2s}
+.ui:hover{opacity:1}
+.ui button{border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:15px;padding:8px 14px;cursor:pointer;min-height:38px}
+.ui .num{margin-left:auto;font-variant-numeric:tabular-nums}
+.bar{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,#ff8a2a,#e0457f,#7a5cf0);z-index:6;transition:width .4s}
+.sec-tag{position:absolute;top:34px;right:50px;font-size:16px;font-weight:800;color:var(--mute);letter-spacing:.1em}
+.dark .sec-tag{color:#a99fd8}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="stage"><div class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide dark" data-sec="">
+ <div style="display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;height:100%">
+  <div>
+   <p class="kick">제주 컨텐츠 AI 부트캠프 3기 · 기업과제 러너패스 RPM</p>
+   <h1 class="brand">할망의<br><span class="grad">미완성 제주</span></h1>
+   <p class="lead" style="margin-top:24px">상상한 앱을 여행자에게 묻고,<br>설문으로 다시 짓기까지 — 3일간의 기록</p>
+   <p style="margin-top:34px;font-size:22px;color:#c9bff5">1일차 앱 기획 · 2일차 설문 자동화 · 3일차 설문 분석과 메뉴·흐름 설계</p>
+  </div>
+  <svg viewBox="0 0 420 330" style="width:100%;filter:drop-shadow(0 40px 40px rgba(0,0,0,.45))">
+   <defs><linearGradient id="t1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6e27a"/><stop offset="1" stop-color="#4fae4a"/></linearGradient><linearGradient id="t2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7464"/><stop offset="1" stop-color="#3a302d"/></linearGradient><linearGradient id="t3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd16a"/><stop offset="1" stop-color="#2f8a46"/></linearGradient><radialGradient id="t4" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e9b98a"/><stop offset="1" stop-color="#7a4a2a"/></radialGradient></defs>
+   <path d="M70 178 Q90 250 160 272 Q210 292 262 270 Q330 248 352 178 Z" fill="url(#t2)"/>
+   <ellipse cx="211" cy="178" rx="142" ry="46" fill="url(#t1)"/>
+   <path d="M150 168 Q190 92 211 88 Q232 92 272 168 Q211 186 150 168Z" fill="url(#t3)"/>
+   <path d="M196 98 Q211 84 226 98 Q218 108 211 104 Q204 108 196 98Z" fill="#fff"/>
+   <ellipse cx="110" cy="176" rx="24" ry="14" fill="#6cc25a"/><ellipse cx="300" cy="182" rx="20" ry="11" fill="#5fb653"/>
+   <ellipse cx="255" cy="196" rx="18" ry="9" fill="#ffd36b"/><ellipse cx="255" cy="196" rx="25" ry="13" fill="none" stroke="#ffb020" stroke-width="2.5" stroke-dasharray="4 4"/>
+   <circle cx="340" cy="112" r="13" fill="url(#t4)"/><circle cx="318" cy="138" r="8" fill="url(#t4)"/><circle cx="300" cy="156" r="5" fill="url(#t4)"/>
+  </svg>
+ </div>
+ <p class="note">→ 방향키 · 스페이스 · 화면 클릭으로 넘겨요 · F 전체 화면</p>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-sec="목차">
+ <p class="kick">CONTENTS</p><h2>오늘 보여 드릴 것</h2>
+ <div class="row c4" style="margin-top:30px">
+  <div class="card glass"><div class="orb" style="background:radial-gradient(circle at 35% 30%,#fff3e0,#ffc98a)">⛰️</div><h3>1부 · 상상하기</h3><p>1일차 「할망의 미완성 제주」 기획과 앱·3D 게임 시안</p></div>
+  <div class="card glass"><div class="orb" style="background:radial-gradient(circle at 35% 30%,#eaf2ff,#9fc4f5)">📋</div><h3>2부 · 먼저 묻기</h3><p>2일차 설문 설계와 자동화 (설문 사이트 · 구글 폼 · QR · 크롬 확장)</p></div>
+  <div class="card glass"><div class="orb" style="background:radial-gradient(circle at 35% 30%,#f1e9ff,#c3acf7)">📊</div><h3>3부 · 듣고 고치기</h3><p>두 설문의 결과 리포트, 인사이트, 페르소나, 기능 우선순위</p></div>
+  <div class="card glass"><div class="orb" style="background:radial-gradient(circle at 35% 30%,#e9fbef,#9fe0b4)">🧭</div><h3>4부 · 다시 짓기</h3><p>메뉴 구조도, 비 오는 아침 이용 흐름도, 바뀐 앱</p></div>
+ </div>
+</section>
+
+<!-- PART 1 -->
+<section class="slide dark" data-sec="1부">
+ <div style="height:100%;display:grid;align-content:center">
+  <p class="kick">PART 1 · 1일차</p><h1 class="brand" style="font-size:110px">상상하기</h1>
+  <p class="quote" style="margin-top:30px;color:#ffd9b8">"제주는 아직 완성되지 않았다.<br>당신이 움직이기 전까지는."</p>
+ </div>
+</section>
+
+<section class="slide" data-sec="1부 · 상상하기">
+ <p class="kick">과제 질문과 나의 답</p>
+ <h2>달리고 · 쉬고 · 움직이는 제주 여행을<br>더 많은 사람이 하게 하려면?</h2>
+ <div class="row c2" style="margin-top:20px">
+  <div class="card glass"><h3>👀 구경하는 여행</h3><p>사진만 찍고 지나치고, 숫자(5km)에 겁먹고, 여행이 끝나면 제주와의 관계도 끝나요.</p></div>
+  <div class="card glass" style="border:3px solid var(--o)"><h3>🤲 함께 만드는 여행</h3><p>설문대할망이 남긴 <b>마지막 흙 한 줌</b>을 모아, 여행객 한 명 한 명이 <b>나만의 오름</b>을 만들어요.</p></div>
+ </div>
+ <p class="lead" style="margin-top:30px">러닝 앱 × 제주 신화 × AI 세계 만들기 게임 — <b>빠르지 않아도 되고, 충분히 쉬어야 완성되는 여행</b></p>
+</section>
+
+<section class="slide" data-sec="1부 · 상상하기">
+ <p class="kick">세계관</p><h2>할망의 마지막 흙 한 줌</h2>
+ <div class="row c2" style="align-items:start">
+  <div class="card glass"><span class="tag o">전해지는 신화</span><p style="margin-top:14px">설문대할망은 치마폭에 흙을 담아 날라 한라산을 쌓았고, 치마폭 구멍으로 흘러내린 흙이 오름이 되었다고 전해져요.</p></div>
+  <div class="card glass"><span class="tag v">이 앱의 상상 (창작)</span><p style="margin-top:14px">만약 할망이 제주를 다 완성하지 못하고 <b>마지막 흙 한 줌을 여행객에게 남겼다면?</b></p><ul><li>달리고 쉬며 흙을 모으고</li><li>세상에 하나뿐인 나만의 오름이 태어나고</li><li>모두의 오름이 모여 새로운 제주가 돼요</li></ul></div>
+ </div>
+ <p class="lead" style="margin-top:26px">화면에서도 "앞부분은 전해지는 이야기, 뒷부분은 이 앱의 상상"이라고 늘 구분해요.</p>
+</section>
+
+<section class="slide" data-sec="1부 · 상상하기">
+ <p class="kick">RUN · PAUSE · MOVE 의 새로운 의미</p><h2>보통 러닝 앱과 반대로</h2>
+ <div class="row c3">
+  <div class="card glass"><div class="ico">🧺</div><span class="tag o">RUN</span><h3 style="margin-top:12px">할망의 흙을 모으다</h3><p>빨리 가도 흙은 더 모이지 않아요. 천천히 걸어야만 보이는 <b>반딧불 흙</b>이 있어요.</p></div>
+  <div class="card glass"><div class="ico">🌀</div><span class="tag v">PAUSE</span><h3 style="margin-top:12px">제주에 귀를 기울이다</h3><p>쉬는 곳에 멈춰 버튼을 꾹 눌러야 신화 세계가 열려요. <b>쉬는 것 자체가 미션</b>이에요.</p></div>
+  <div class="card glass"><div class="ico">⛰️</div><span class="tag g">MOVE</span><h3 style="margin-top:12px">나만의 제주를 만들다</h3><p>선택, 기분, 쉰 횟수, 만난 생명체로 <b>AI가 오름 이름과 신화</b>를 지어요.</p></div>
+ </div>
+ <table class="glass" style="margin-top:26px;padding:6px 10px"><tr><th>보통의 러닝 앱</th><td>거리와 속도 · km · 경쟁 · 화면을 자주 봄 · 여행이 끝나면 끝</td></tr><tr><th>할망의 미완성 제주</th><td><b>이야기와 발견 · 할망 걸음(쉬는 곳 단위) · 함께 세계 만들기 · 멈췄을 때만 화면 · 떠난 뒤에도 오름이 자람</b></td></tr></table>
+</section>
+
+<section class="slide" data-sec="1부 · 상상하기">
+ <p class="kick">발표의 WOW 장면</p><h2>세 번 놀라는 순간</h2>
+ <div class="row c3">
+  <div class="card glass"><span class="tag p">WOW 1</span><h3 style="margin-top:12px">멈춤의 문</h3><p>멈춘 채 꾹 누르면 낮의 성산이 밤으로 바뀌고 <b>거대한 등잔불</b>이 켜져요.</p></div>
+  <div class="card glass"><span class="tag p">WOW 2</span><h3 style="margin-top:12px">오름 탄생</h3><p>씨앗을 고르면 땅이 흔들리며 오름이 솟고, AI가 이름과 신화를 지어 <b>할망 목소리</b>로 들려줘요.</p></div>
+  <div class="card glass"><span class="tag p">WOW 3</span><h3 style="margin-top:12px">모두의 제주</h3><p>하늘에서 모두의 오름이 모인 제주를 내려다봐요. 내 오름은 <b>금빛 고리</b>로 반짝여요.</p></div>
+ </div>
+ <h3 style="margin-top:34px">신화 여행 코스 3개</h3>
+ <div class="row c3">
+  <div class="card glass"><b style="font-size:24px">A · 할망의 등잔을 찾아서</b><p>성산 · 광치기해변 산책로 · 등경돌과 해녀 이야기 → 거대한 등잔</p></div>
+  <div class="card glass"><b style="font-size:24px">B · 용의 등을 따라</b><p>사계·산방산 · 바닷가 산책로 · 산방산 전설 → 잠든 거대한 용</p></div>
+  <div class="card glass"><b style="font-size:24px">C · 할망의 손자국</b><p>다랑쉬오름 · 주변이 차도라 걷기만 · 분화구 이야기 → 내려앉은 보름달</p></div>
+ </div>
+</section>
+
+<section class="slide" data-sec="1부 · 상상하기">
+ <p class="kick">안전 원칙</p><h2>안전은 주의 문구가 아니라 앱의 규칙</h2>
+ <div class="row c2">
+  <div class="card glass"><ul style="display:grid;gap:10px"><li>🚗 차도와 밤에는 달리지 않아요 · 밤 코스 없음</li><li>🪨 바닷가 바위와 오름에서는 걸어요</li><li>🌊 용머리해안은 출입 가능 여부를 먼저 확인</li><li>📵 달리는 동안 화면이 꺼지고 소리로만 안내</li></ul></div>
+  <div class="card glass"><ul style="display:grid;gap:10px"><li>👂 이어폰은 한쪽만, 목소리 안내는 짧게</li><li>🌧️ 위험한 날씨엔 실내 콘텐츠로 바꿔요</li><li>🎁 보상은 정해진 안전한 길 위에만 나와요</li><li>🗺️ 코스는 지도와 현장에서 확인한 뒤 확정</li></ul></div>
+ </div>
+ <p class="lead" style="margin-top:28px">쓰지 않을 말: "질주", "기록 단축", "한밤의 해안도로" → 대신 <b>"내 속도로", "천천히", "해가 있을 때 산책로에서"</b></p>
+</section>
+
+<section class="slide" data-sec="1부 · 상상하기">
+ <p class="kick">시안 · 직접 눌러 보세요</p>
+ <div style="display:grid;grid-template-columns:440px 1fr;gap:50px;height:740px">
+  <div class="frame" style="height:740px"><iframe src="할망/app.html" title="할망 앱 시안" loading="lazy"></iframe></div>
+  <div>
+   <h2>3D 미니홈피 앱 시안</h2>
+   <p class="lead">왼쪽 화면이 실제로 동작하는 시안이에요.</p>
+   <div class="row" style="margin-top:24px;gap:14px">
+    <div class="card glass" style="padding:18px 22px"><p>🧍 미니미 꾸미기 · 러닝복 · 운동화 · 모자</p></div>
+    <div class="card glass" style="padding:18px 22px"><p>🎒 감귤 · 테왁 · 현무암 · 돌하르방 아이템 모으기, 미니룸 꾸미기</p></div>
+    <div class="card glass" style="padding:18px 22px"><p>🤖 <b>실제 동작</b>: Claude가 오름 이름과 신화를 새로 짓고, AI 목소리로 읽고, 링크를 연 사람들의 오름이 한 지도에 모여요</p></div>
+    <div class="card glass" style="padding:18px 22px"><p>🎮 3D 게임 시안: 러너가 3D 제주 해안길을 걷고 달리는 게임 (<a href="1일차/halmang3d.html" target="_blank">열기 ↗</a>)</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- PART 2 -->
+<section class="slide dark" data-sec="2부">
+ <div style="height:100%;display:grid;align-content:center">
+  <p class="kick">PART 2 · 2일차</p><h1 class="brand" style="font-size:110px">먼저 묻기</h1>
+  <p class="lead" style="margin-top:30px">상상만으로 앱을 만들지 않고, 제주를 여행한 사람에게 먼저 묻는다.</p>
+ </div>
+</section>
+
+<section class="slide" data-sec="2부 · 먼저 묻기">
+ <p class="kick">설문 자동화 흐름</p><h2>파일 하나만 고치면 나머지가 따라와요</h2>
+ <div class="flowline" style="margin-top:20px">
+  <div class="st glass"><div class="ico">📝</div><b>설문지.md</b><small>10문항 원본<br>파일 하나</small></div><div class="ar">→</div>
+  <div class="st glass"><div class="ico">📗</div><b>엑셀 양식</b><small>파이썬으로<br>자동 생성</small></div><div class="ar">→</div>
+  <div class="st glass"><div class="ico">🧩</div><b>크롬 확장</b><small>구글 폼에 문항<br>자동 입력</small></div><div class="ar">→</div>
+  <div class="st glass"><div class="ico">📱</div><b>QR + 설문 사이트</b><small>휴대폰에서<br>한 문항씩 3분</small></div><div class="ar">→</div>
+  <div class="st glass"><div class="ico">📥</div><b>구글 폼</b><small>응답이 자동으로<br>한곳에 모여요</small></div>
+ </div>
+ <div class="row c3" style="margin-top:34px">
+  <div class="card glass"><h3>손으로 하면</h3><p>문항 10개, 선택지 58개를 폼에 하나씩 입력 · 고칠 때마다 세 곳을 따로 수정</p></div>
+  <div class="card glass"><h3>휴대폰 친화</h3><p>구글 폼 대신 한 문항씩 넘기는 설문 사이트 · 인터넷이 끊기면 저장했다가 다시 전송</p></div>
+  <div class="card glass"><h3>테스트 자동화</h3><p>가상 응답 50건을 자동으로 넣어 흐름을 확인하고, 그 데이터로 리포트를 연습</p></div>
+ </div>
+</section>
+
+<section class="slide" data-sec="2부 · 먼저 묻기">
+ <p class="kick">설문 두 개</p><h2>두 가지 질문을 했어요</h2>
+ <div class="row c2">
+  <div class="card glass"><span class="tag o">할망 설문</span><h3 style="margin-top:12px">제주에서 달리고 걷는 여행</h3><p>달리기·걷기를 망설이게 하는 것, 원하는 기능, 신화를 아는지, 여행 뒤 행동 · 10문항 약 3분</p><p style="margin-top:12px"><a href="할망/survey.html" target="_blank">설문 화면 ↗</a> · <a href="할망/설문지.html" target="_blank">설문지 ↗</a></p></div>
+  <div class="card glass"><span class="tag b">지금제주 설문</span><h3 style="margin-top:12px">제주 여행 경험과 불편</h3><p>누구와, 무엇으로 이동했는지, 겪은 불편, 정보를 찾은 곳, 원하는 앱 기능 · 10문항 약 3분</p><p style="margin-top:12px"><a href="survey.html" target="_blank">설문 화면 ↗</a> · <a href="docs/설문지.html" target="_blank">설문지 ↗</a></p></div>
+ </div>
+ <div style="display:flex;gap:30px;align-items:center;margin-top:30px">
+  <img src="qr/github-pages-qr.png" alt="작업 모음 QR 코드" style="width:170px;border-radius:18px;background:#fff;padding:10px;box-shadow:0 20px 30px -16px rgba(60,40,110,.5)">
+  <p class="lead">QR 코드를 찍으면 휴대폰에서 바로 작업 모음과 설문을 열 수 있어요.</p>
+ </div>
+ <p class="note">두 설문의 결과는 실제 응답 전에 흐름을 연습하려고 AI로 만든 가상 응답 50건이에요. 실제 응답을 받으면 숫자를 다시 확인해요.</p>
+</section>
+
+<!-- PART 3 -->
+<section class="slide dark" data-sec="3부">
+ <div style="height:100%;display:grid;align-content:center">
+  <p class="kick">PART 3 · 3일차</p><h1 class="brand" style="font-size:110px">듣고 고치기</h1>
+  <p class="lead" style="margin-top:30px">설문 결과를 리포트로 정리하고, 인사이트와 페르소나로 기능의 순서를 정했어요.</p>
+ </div>
+</section>
+
+<section class="slide" data-sec="3부 · 할망 설문">
+ <p class="kick">할망 설문 · 인사이트 5가지</p><h2>사람들은 왜 망설일까?</h2>
+ <div class="row c5">
+  <div class="card glass"><div class="big" style="color:var(--r)">38%</div><h3 style="margin-top:12px;font-size:24px">길이 안전한지 모른다</h3><p style="font-size:19px">망설임 1위 · 안전이나 날씨 52%</p></div>
+  <div class="card glass"><div class="big" style="color:var(--o)">43%</div><h3 style="margin-top:12px;font-size:24px">시작이 어렵다</h3><p style="font-size:19px">운동 안 하는 사람의 숫자 부담 · 자유 의견 28개 중 10개가 "어디를 얼마나"</p></div>
+  <div class="card glass"><div class="big" style="color:var(--v)">54%</div><h3 style="margin-top:12px;font-size:24px">신화는 통하지만 문턱이 있다</h3><p style="font-size:19px">이야기 안내 의향 · 처음 듣는 사람은 35%</p></div>
+  <div class="card glass"><div class="big" style="color:var(--b)">78%</div><h3 style="margin-top:12px;font-size:24px">습관에 따라 원하는 게 다르다</h3><p style="font-size:19px">러너는 화면 끄기 · 가끔 걷는 사람 64%는 숨은 보상</p></div>
+  <div class="card glass"><div class="big" style="color:var(--g)">58%</div><h3 style="margin-top:12px;font-size:24px">자랑은 하는데 앱은 안 남는다</h3><p style="font-size:19px">여행 뒤 SNS · 앱 계속 사용은 6%</p></div>
+ </div>
+ <p class="lead" style="margin-top:28px">→ km 대신 <b>할망 걸음</b>, 첫 이야기는 <b>짧고 쉽게</b>, 엽서보다 <b>SNS 오름 카드</b>, 처음에 <b>내 걸음 고르기</b></p>
+ <p class="note">AI로 만든 가상 응답 50건 기준 · <a href="할망/report.html" target="_blank">할망 설문 리포트 ↗</a></p>
+</section>
+
+<section class="slide" data-sec="3부 · 할망 설문">
+ <p class="kick">할망 설문 · 대표 그룹과 페르소나</p><h2>네 사람에게 물어본 셈이에요</h2>
+ <div class="row c4">
+  <div class="card glass" style="border:3px solid var(--o)"><div class="orb" style="background:radial-gradient(circle at 35% 30%,#f1fbe9,#b8e39a)">🌱</div><span class="tag o">핵심 · 46%</span><h3 style="margin-top:12px">이하은 (25)</h3><p>가끔 걷는 초보 여행자 · "5km라는 숫자만 봐도 부담돼요" · 사용 의향 61%</p></div>
+  <div class="card glass"><div class="orb" style="background:radial-gradient(circle at 35% 30%,#fff3e0,#ffc98a)">🏃</div><span class="tag">22%</span><h3 style="margin-top:12px">한도윤 (33)</h3><p>제주에 달리러 오는 러너 · 64% 길 안전 걱정 · 73% 화면 끄기·목소리 안내</p></div>
+  <div class="card glass"><div class="orb" style="background:radial-gradient(circle at 35% 30%,#fff0f5,#ffb3c9)">👨‍👩‍👧</div><span class="tag">20%</span><h3 style="margin-top:12px">박소연 (38)</h3><p>아이와 함께 걷는 가족 · 체력·길 걱정 60% · 신화 듣기 70%, 숨은 보상 60%</p></div>
+  <div class="card glass"><div class="orb" style="background:radial-gradient(circle at 35% 30%,#eef3ff,#b8c8f0)">🌿</div><span class="tag">12%</span><h3 style="margin-top:12px">김정희 (57)</h3><p>천천히 걷는 어른 여행자 · 날씨 걱정 83% · 이야기 안내 83%</p></div>
+ </div>
+ <p class="lead" style="margin-top:28px">처음 집중할 대상은 <b>가장 크고 사용 의향도 가장 높은 이하은</b>이에요.</p>
+</section>
+
+<section class="slide" data-sec="3부 · 지금제주">
+ <p class="kick">지금제주 설문 · 인사이트 5가지</p><h2>불편의 뿌리는 "지금 상황"을 모르는 것</h2>
+ <div class="row c5">
+  <div class="card glass"><div class="big" style="color:var(--o)">44%</div><h3 style="margin-top:12px;font-size:24px">날씨 맞춤 코스</h3><p style="font-size:19px">원하는 기능 1위, 2위의 두 배</p></div>
+  <div class="card glass"><div class="big" style="color:var(--r)">68%</div><h3 style="margin-top:12px;font-size:24px">현장에 가서야 안다</h3><p style="font-size:19px">대기·주차·날씨·혼잡 불편 · 59%가 일정을 바꿈</p></div>
+  <div class="card glass"><div class="big" style="color:var(--v)">2.05곳</div><h3 style="margin-top:12px;font-size:24px">정보가 흩어져 있다</h3><p style="font-size:19px">평균 2곳 이상을 오가며 찾음</p></div>
+  <div class="card glass"><div class="big" style="color:var(--b)">48%</div><h3 style="margin-top:12px;font-size:24px">이동 수단에 따라 다르다</h3><p style="font-size:19px">렌터카는 주차, 혼자 여행자 50%는 버스</p></div>
+  <div class="card glass"><div class="big" style="color:var(--g)">30%</div><h3 style="margin-top:12px;font-size:24px">가족은 아직 이유가 없다</h3><p style="font-size:19px">사용 의향 전체 60%의 절반 · 화장실 불편 1위</p></div>
+ </div>
+ <p class="note">AI로 만든 가상 응답 50건 기준 · <a href="report.html" target="_blank">지금제주 설문 리포트 ↗</a></p>
+</section>
+
+<section class="slide" data-sec="3부 · 지금제주">
+ <p class="kick">지금제주 · 페르소나와 기능 우선순위</p><h2>꼭 필요한 것부터</h2>
+ <div style="display:grid;grid-template-columns:.9fr 1.1fr;gap:30px">
+  <div class="row" style="gap:14px">
+   <div class="card glass" style="border:3px solid var(--b);padding:18px 22px"><b style="font-size:24px">📸 오민지 (29) · 핵심 · 38%</b><p>핫플 찾는 동행족 · "웨이팅이랑 주차 자리만 미리 알면…"</p></div>
+   <div class="card glass" style="padding:16px 22px"><b style="font-size:22px">🚗 정태호 (41) · 아이 동반 렌터카 가족</b></div>
+   <div class="card glass" style="padding:16px 22px"><b style="font-size:22px">🚌 윤서진 (26) · 뚜벅이 혼자족</b></div>
+   <div class="card glass" style="padding:16px 22px"><b style="font-size:22px">🌿 강미숙 (58) · 자연·이야기 탐방족</b></div>
+   <div class="card glass" style="padding:16px 22px"><b style="font-size:22px">🌏 에마 · 외국인 여행자 (가상)</b></div>
+  </div>
+  <div class="row" style="gap:16px">
+   <div class="card glass must"><span class="tag">꼭 필요 4</span><p style="margin-top:10px">☀️ 날씨 맞춤 코스 · 🍜 식당 대기 · 🅿️ 주차장 빈자리 · 🧑‍🌾 현지인 추천 장소</p></div>
+   <div class="card glass nice"><span class="tag" style="background:#9c90a8">있으면 좋음 6</span><p style="margin-top:10px">혼잡·통제, 상황 변화 알림, 맞춤 홈, 가족 모드, 버스, 장소 정보</p></div>
+   <div class="card glass nice"><span class="tag" style="background:#9c90a8">나중에 2</span><p style="margin-top:10px">할망 이야기, 예산 관리</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- PART 4 -->
+<section class="slide dark" data-sec="4부">
+ <div style="height:100%;display:grid;align-content:center">
+  <p class="kick">PART 4 · 3일차</p><h1 class="brand" style="font-size:110px">다시 짓기</h1>
+  <p class="lead" style="margin-top:30px">메뉴 구조를 그리고, 비 오는 아침을 따라가며 막히는 곳을 찾고, 앱을 고쳤어요.</p>
+ </div>
+</section>
+
+<section class="slide" data-sec="4부 · 지금제주">
+ <p class="kick">지금제주 · 메뉴 구조도 (나무 모양)</p>
+ <div style="display:grid;grid-template-columns:1fr 520px;gap:40px;height:740px">
+  <div class="frame" style="height:740px"><iframe src="flow.html" title="지금제주 메뉴 구조도" loading="lazy"></iframe></div>
+  <div>
+   <h2 style="font-size:46px">탭 4개에서<br>뻗어 나가는 나무</h2>
+   <div class="row" style="gap:12px">
+    <span class="pill">☀️ 오늘</span><span class="pill">🗺️ 주변</span><span class="pill">🧑‍🌾 현지인 추천</span><span class="pill">👤 내 여행</span>
+   </div>
+   <p class="lead" style="margin-top:20px;font-size:24px">실선은 꼭 필요, 점선은 있으면 좋음. 페르소나가 막히는 곳에서 <b>추가 메뉴 7개</b>(코스 조건, 버스 길, 번역 메뉴판, 통제·휴무, 화장실·수유실, 전화번호 없는 줄서기, 언어·글자 크기)를 넣었어요.</p>
+   <p style="margin-top:20px;font-size:20px"><a href="flow.html" target="_blank">크게 보기 ↗</a></p>
+  </div>
+ </div>
+</section>
+
+<section class="slide" data-sec="4부 · 할망">
+ <p class="kick">할망 · 메뉴 구조도 (마인드맵)</p><h2>메뉴도 할망의 여행 순서대로</h2>
+ <div class="flowline">
+  <div class="st glass"><div class="ico">🏡</div><b>① 할망의 집</b><small>할망 인사 · 날씨 카드<br>내 걸음 · 미니룸</small></div><div class="ar">→</div>
+  <div class="st glass"><div class="ico">🧺</div><b>② 흙 모으기</b><small>RUN · 할망 걸음 코스<br>코스 정보 · 길 안전</small></div><div class="ar">→</div>
+  <div class="st glass"><div class="ico">🌀</div><b>③ 멈춤의 문</b><small>PAUSE · 신화 듣기<br>숨은 보상</small></div><div class="ar">→</div>
+  <div class="st glass"><div class="ico">⛰️</div><b>④ 나만의 오름</b><small>MOVE · AI 오름<br>SNS 오름 카드</small></div><div class="ar">→</div>
+  <div class="st glass"><div class="ico">🌏</div><b>⑤ 모두의 제주</b><small>공동 지도 · 이웃<br>방명록</small></div>
+ </div>
+ <div class="row c2" style="margin-top:30px">
+  <div class="card glass"><h3>왜 바꿨나요?</h3><p>홈 · 여행지도 같은 <b>기능 이름</b> 대신 "흙 한 줌이 오름이 되는" <b>세계관 순서</b>로 탭을 놓았어요. 한 바퀴 돌면 하루 여행이 끝나요.</p></div>
+  <div class="card glass"><h3>무엇을 남겼나요?</h3><p>'꼭 필요'는 이하은의 <b>숫자 부담</b>과 가장 원한 <b>나만의 오름</b>을 잇는 기능만. 안전은 탭이 아니라 <b>모든 탭을 두르는 고리</b>예요.</p></div>
+ </div>
+ <p class="note"><a href="할망/flow.html" target="_blank">할망 메뉴 구조도 크게 보기 ↗</a></p>
+</section>
+
+<section class="slide" data-sec="4부 · 할망">
+ <p class="kick">이용 흐름도 · 여행 둘째 날 아침, 비가 와요</p><h2>이하은이 헤맬 만한 곳 4군데</h2>
+ <div class="row c4">
+  <div class="card glass bad"><span class="tag r">2단계</span><h3 style="margin-top:12px;font-size:25px">무엇부터 누를까?</h3><p style="font-size:20px">비 오는 날 나가도 되는지, 걷기만 해도 되는지 알 수 없어요</p></div>
+  <div class="card glass bad"><span class="tag r">4단계</span><h3 style="margin-top:12px;font-size:25px">코스 카드</h3><p style="font-size:20px">비 오는 날 가도 되는지, 할망 걸음 3이 몇 분인지 몰라요</p></div>
+  <div class="card glass bad"><span class="tag r">6단계</span><h3 style="margin-top:12px;font-size:25px">멈춤의 문</h3><p style="font-size:20px">비 속에서 꾹 누르기 · 지붕 있는 쉬는 곳인지 몰라요</p></div>
+  <div class="card glass bad"><span class="tag r">7단계</span><h3 style="margin-top:12px;font-size:25px">언제 걸을까?</h3><p style="font-size:20px">"비 그치면 알려 줘" 예약이 없어요</p></div>
+ </div>
+ <div class="card glass" style="margin-top:30px;display:flex;gap:20px;align-items:center"><span style="font-size:46px">✅</span><p style="font-size:24px">9:00 앱을 열고 → 9:10 <b>"오후 4시, 성산 할망 걸음 3 코스"</b>로 정하기까지. 저녁에는 나만의 오름에서 씨앗을 골라요.</p></div>
+</section>
+
+<section class="slide" data-sec="4부 · 할망">
+ <p class="kick">다른 페르소나가 따라가면</p><h2>막히는 곳마다 메뉴 6개를 더했어요</h2>
+ <table class="glass" style="padding:8px 14px">
+  <tr><th>추가 메뉴</th><th>들어간 곳</th><th>풀어 주는 사람</th></tr>
+  <tr><td><b>오늘 걸어도 될까? 날씨 카드</b> · 비 그치면 알려 줘</td><td>① 할망의 집 맨 위</td><td>이하은 · 김정희 · 박소연</td></tr>
+  <tr><td><b>내 걸음 고르기</b> · 러너 · 가족 · 천천히 · 초보</td><td>① 할망의 집</td><td>한도윤 · 박소연</td></tr>
+  <tr><td><b>언어 설정</b> · English, 할망 목소리도 영어로</td><td>① 할망의 집</td><td>🌏 에마</td></tr>
+  <tr><td><b>글자 크기</b> · 큰 글씨 모드</td><td>① 할망의 집</td><td>김정희</td></tr>
+  <tr><td><b>코스 정보 더 보기</b> · 실제 시간, 지붕, 아이와, 비 오는 날</td><td>② 흙 모으기</td><td>이하은 · 박소연 · 에마</td></tr>
+  <tr><td><b>길 안전 확인</b> · 차도, 밤길, 비 오는 날 미끄러운 곳</td><td>② 흙 모으기</td><td>한도윤 · 박소연</td></tr>
+ </table>
+ <p class="lead" style="margin-top:22px">가장 많은 사람을 풀어 주는 건 <b>날씨 카드</b>와 <b>코스 정보 더 보기</b>예요.</p>
+</section>
+
+<section class="slide" data-sec="4부 · 할망">
+ <p class="kick">바뀐 앱 · 직접 눌러 보세요</p>
+ <div style="display:grid;grid-template-columns:1fr 440px;gap:50px;height:740px">
+  <div>
+   <h2>설문과 흐름도가<br>앱을 바꿨어요</h2>
+   <div class="row" style="gap:14px">
+    <div class="card glass" style="padding:18px 22px"><p>🧭 아래 탭이 <b>할망의 집 → 흙 모으기 → 멈춤의 문 → 나만의 오름 → 모두의 제주</b> 순서로 바뀌었어요</p></div>
+    <div class="card glass add" style="padding:18px 22px"><p>🌧️ 할망의 집 맨 위에 <b>날씨 카드</b> · 맑음/바람/비를 눌러 보세요</p></div>
+    <div class="card glass add" style="padding:18px 22px"><p>🧺 흙 모으기에서 <b>코스 정보 더 보기 · 길 안전 확인</b></p></div>
+    <div class="card glass add" style="padding:18px 22px"><p>🌏 <b>English</b>와 <b>큰 글씨</b>로 바꿔 보세요</p></div>
+   </div>
+  </div>
+  <div class="frame" style="height:740px"><iframe src="할망/app.html" title="바뀐 할망 앱" loading="lazy"></iframe></div>
+ </div>
+</section>
+
+<section class="slide" data-sec="마무리">
+ <p class="kick">AI와 함께 만든 과정</p><h2>배우고 느낀 점</h2>
+ <div class="flowline">
+  <div class="st glass"><div class="ico">🔎</div><b>찾기</b><small>신화와 장소 8곳을<br>AI에게 묻기</small></div><div class="ar">→</div>
+  <div class="st glass"><div class="ico">✅</div><b>확인하기</b><small>지역 자료로 다시 보고<br>틀린 곳 3군데 고침</small></div><div class="ar">→</div>
+  <div class="st glass"><div class="ico">❓</div><b>묻기</b><small>설문 두 개를<br>자동화해서 받기</small></div><div class="ar">→</div>
+  <div class="st glass"><div class="ico">📊</div><b>분석하기</b><small>리포트 · 인사이트<br>페르소나</small></div><div class="ar">→</div>
+  <div class="st glass"><div class="ico">🛠️</div><b>다시 짓기</b><small>메뉴 · 흐름도<br>앱 고치기</small></div>
+ </div>
+ <div class="row c3" style="margin-top:34px">
+  <div class="card glass"><p>AI는 빠르지만 틀린 내용을 그럴듯하게 말할 때도 있어요. <b>마지막에 확인하고 고르는 건 나</b>예요.</p></div>
+  <div class="card glass"><p>상상한 기능도 <b>물어보면 순서가 바뀌어요.</b> 엽서 14%보다 SNS 58%처럼요.</p></div>
+  <div class="card glass"><p>어려운 말을 몰라도 <b>내 말로 설명하면</b> 설문 자동화부터 앱까지 만들 수 있었어요.</p></div>
+ </div>
+</section>
+
+<section class="slide" data-sec="마무리">
+ <p class="kick">결과물 모음</p><h2>모두 웹에서 열어 볼 수 있어요</h2>
+ <div class="row c3 links" style="gap:16px">
+  <a class="glass" href="index.html" target="_blank">🗂️ 작업 모음<small>모든 결과물 한곳에</small></a>
+  <a class="glass" href="할망/app.html" target="_blank">📱 할망 앱 시안<small>새 탭 · 추가 메뉴 6개</small></a>
+  <a class="glass" href="1일차/halmang3d.html" target="_blank">🎮 할망 3D 게임<small>해안길 걷기 게임</small></a>
+  <a class="glass" href="1일차/기획서.html" target="_blank">📘 할망 기획서<small>설문·흐름도 반영</small></a>
+  <a class="glass" href="할망/report.html" target="_blank">📊 할망 설문 리포트<small>인사이트 · 페르소나</small></a>
+  <a class="glass" href="할망/flow.html" target="_blank">🧭 할망 메뉴·흐름도<small>3D 마인드맵</small></a>
+  <a class="glass" href="2일차/기획서.html" target="_blank">📗 2일차 설문 자동화<small>사이트 · 폼 · QR · 확장</small></a>
+  <a class="glass" href="report.html" target="_blank">📊 지금제주 리포트<small>여행 불편 설문</small></a>
+  <a class="glass" href="flow.html" target="_blank">🌳 지금제주 메뉴·흐름도<small>나무 모양</small></a>
+ </div>
+</section>
+
+<section class="slide dark" data-sec="">
+ <div style="height:100%;display:grid;align-content:center;text-align:center;justify-items:center">
+  <p class="quote" style="font-size:52px">"우리는 제주를 달리는 사람을<br>모집하는 것이 아닙니다.</p>
+  <p class="quote grad" style="font-size:60px;margin-top:18px">제주를 함께 만들어 갈<br>다음 설문대할망을 모집합니다."</p>
+  <p class="lead" style="margin-top:40px">폭삭 속았수다 · 감사합니다</p>
+ </div>
+</section>
+
+</div></div>
+<div class="ui"><button id="prev" aria-label="이전 슬라이드">←</button><button id="next" aria-label="다음 슬라이드">→</button><button id="fs">전체 화면</button><span id="secname"></span><span class="num" id="num"></span></div>
+<script>
+const slides=[...document.querySelectorAll('.slide')],deck=document.getElementById('deck');
+let i=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1));
+slides.forEach(s=>{const t=s.dataset.sec;if(t){const e=document.createElement('span');e.className='sec-tag';e.textContent=t;s.appendChild(e)}});
+function fit(){const k=Math.min(innerWidth/1600,(innerHeight)/900)*.98;deck.style.transform=`translate(-50%,-50%) scale(${k})`}
+function show(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,j)=>{s.classList.toggle('on',j===i);s.classList.toggle('prev',j<i)});
+ document.getElementById('num').textContent=`${i+1} / ${slides.length}`;document.getElementById('secname').textContent=slides[i].dataset.sec||'';
+ document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+addEventListener('resize',fit);fit();show(i);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1)}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1)}else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);else if(e.key==='f'||e.key==='F')toggleFs()});
+deck.addEventListener('click',e=>{if(e.target.closest('a,button,iframe,.frame'))return;const r=deck.getBoundingClientRect();show(e.clientX<r.left+r.width*.3?i-1:i+1)});
+let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)show(i+(d<0?1:-1));tx=null});
+function toggleFs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
+document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);document.getElementById('fs').onclick=toggleFs;
+</script>
+</body>
+</html>
