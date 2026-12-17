@@ -130,6 +130,11 @@ window.Island3D = (function () {
     const hal = new T.Group(); const hx = PATH[0][0] - 0.1, hz = PATH[0][1] + 0.1; hal.position.set(hx, H(hx, hz), hz); G.add(hal);
     const body = mesh(new T.CylinderGeometry(0.1, 0.24, 0.5, 14), 0x6a58a0, 0, 0.25, 0, hal), head = mesh(new T.IcosahedronGeometry(0.15, 1), 0xffd9b8, 0, 0.62, 0, hal), bun = mesh(new T.IcosahedronGeometry(0.075, 1), 0xf3f0f6, 0, 0.8, -0.03, hal);
     hal.scale.setScalar(1.1);
+    /* 돌콩이: 아기 현무암 동료 (둥글게 눌린 돌 + 눈 + 볼터치) */
+    const dol = new T.Group(); const dx = PATH[1][0] + 0.25, dz = PATH[1][1] - 0.18; dol.position.set(dx, H(dx, dz), dz); G.add(dol);
+    const dbody = mesh(new T.IcosahedronGeometry(0.17, 1), 0x3b3640, 0, 0.16, 0, dol); dbody.scale.set(1.15, 0.9, 1);
+    [-0.065, 0.065].forEach(x => { mesh(new T.SphereGeometry(0.032, 10, 8), 0xffffff, x, 0.2, 0.15, dol, false); mesh(new T.SphereGeometry(0.016, 8, 6), 0x1f1b24, x, 0.2, 0.18, dol, false); mesh(new T.SphereGeometry(0.025, 8, 6), 0xff9aa8, x * 1.7, 0.14, 0.14, dol, false); });
+    dol.scale.setScalar(1.1);
 
     const lk = (x, z) => [x, z];
     const cams = [[0, 8.2, 10.4, 0, 0.1], [0.4, 7.8, 10, 0, 0.2], [3.0, 7.0, 9.4, 1.0, 0.2], [-1.0, 6.0, 8.6, 0, 0.3], [4.0, 4.9, 5.6, 1.9, 0.5]];
@@ -153,6 +158,7 @@ window.Island3D = (function () {
       piece.position.y = L(gy + 1.1 + Math.sin(t * 2) * 0.08, gy + 0.2, cur.ms); piece.rotation.y = t * 1.3 * (1 - cur.ms); piece.scale.setScalar(Math.max(0.01, 1 - cur.ms * 0.5));
       steps.forEach((m, i) => m.scale.setScalar(Math.max(0.01, Math.min(1, cur.ss * 10 - i * 1.0))));
       mine.scale.set(1, Math.max(0.01, cur.ms * 1.1), 1);
+      dol.position.y = H(dx, dz) + Math.abs(Math.sin(t * 2.1 + 1)) * 0.05; dol.rotation.y = Math.sin(t * 0.9) * 0.6;
       hal.rotation.y = Math.sin(t * 0.7) * 0.5; hal.position.y = H(hx, hz) + Math.abs(Math.sin(t * 1.4)) * 0.02;
       renderer.render(scene, cam);
     }

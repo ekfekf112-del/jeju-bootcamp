@@ -258,6 +258,21 @@ const MYTH={ // 멈춤의 문 너머 신화 세계 (이 앱의 상상, 창작)
  'ttarabi-oreum':{world:'땅할아버지와 손주 오름들',glow:'#FFD3A0',icon:'👴',imag:'땅할아버지가 굼부리 세 개에 손주 오름들을 앉혀 두고 옛이야기를 들려주는 자리란다.'}
 };
 // 세 번째 쉬는 곳부터 만나는 숨은 보물 (창작)
+/* 돌콩이: 여행 동료 아기 현무암 (이 앱의 상상 캐릭터). 웃고·놀라고·자고·자라요 */
+const dolPts=()=>(S.soil||0)+(S.rests||0)+(S.dolPts||0)*2;
+const dolStage=()=>dolPts()>=10?3:dolPts()>=4?2:1;
+const dolMood=()=>S.weather!=='good'?'sleep':'happy';
+const DOLTXT={happy:['돌콩이가 방긋 웃어요','돌콩이는 네 걸음이 좋은가 봐요'],surprised:['돌콩이가 깜짝 놀랐어요!','어, 저게 뭐지? 돌콩이 눈이 동그래졌어요'],sleep:['돌콩이가 쿨쿨 자요','쉬는 시간엔 돌콩이도 잠들어요'],grow:['돌콩이가 쑥 컸어요!','네가 쉰 만큼 돌콩이가 자랐어요']};
+function DOL(mood,size,stage){stage=stage||dolStage();const w=size||64,sc=[0.78,0.92,1.06][stage-1];
+ const eyes=mood==='sleep'?'<path d="M38 52q4 4 8 0M62 52q4 4 8 0" stroke="#1F1B24" stroke-width="3" fill="none" stroke-linecap="round"/>'
+  :mood==='surprised'?'<circle cx="42" cy="51" r="6" fill="#fff"/><circle cx="66" cy="51" r="6" fill="#fff"/><circle cx="42" cy="52" r="3" fill="#1F1B24"/><circle cx="66" cy="52" r="3" fill="#1F1B24"/>'
+  :'<path d="M37 53q5-7 10 0M61 53q5-7 10 0" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+ const mouth=mood==='surprised'?'<ellipse cx="54" cy="68" rx="4" ry="5" fill="#1F1B24"/>':mood==='sleep'?'<path d="M49 68q5 3 10 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>':'<path d="M46 65q8 9 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>';
+ return `<svg viewBox="0 0 108 100" width="${w}" height="${w*100/108}" role="img" aria-label="돌콩이 ${mood}" style="overflow:visible"><g transform="translate(54 98) scale(${sc}) translate(-54 -98)"><ellipse cx="54" cy="94" rx="32" ry="5" fill="rgba(0,0,0,.12)"/><path d="M18 88C14 56 28 30 54 30s40 26 36 58c0 4-4 6-8 6H26c-4 0-8-2-8-6Z" fill="#3B3640"/><path d="M28 44q10-10 26-10" stroke="#5A5462" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="30" cy="76" r="2.2" fill="#2A262F"/><circle cx="80" cy="72" r="2.6" fill="#2A262F"/><circle cx="68" cy="84" r="1.8" fill="#2A262F"/><ellipse cx="34" cy="63" rx="5" ry="3" fill="#FF9AA8" opacity=".55"/><ellipse cx="74" cy="63" rx="5" ry="3" fill="#FF9AA8" opacity=".55"/>${eyes}${mouth}${stage>=2?'<path d="M44 33q-4-9 2-12 2 7 6 10M62 32q3-9 9-8-2 7-7 10" fill="#6BBF59"/>':''}${stage>=3?'<circle cx="54" cy="22" r="5" fill="#FFD84A"/><circle cx="54" cy="22" r="2" fill="#FF9A2E"/>':''}${mood==='sleep'?'<text x="82" y="34" font-size="14" fill="#7A6A99" font-weight="800">z</text><text x="90" y="24" font-size="10" fill="#7A6A99" font-weight="800">z</text>':''}</g></svg>`}
+const dolCard=(mood,extra)=>{mood=mood||dolMood();const t=(DOLTXT[mood]||DOLTXT.happy);return `<div class="cd" style="flex-direction:row;align-items:center;gap:10px;padding:10px 14px"><div id="dolbox" style="flex:none">${DOL(mood,66)}</div><div style="display:grid;gap:2px"><b style="font-size:14px">돌콩이 · ${['아기','꼬마','듬직이'][dolStage()-1]}</b><span class="small" id="doltxt">${extra||t[0]}</span><span class="small" style="opacity:.7">이 앱의 상상 캐릭터예요</span></div></div>`};
+/* 쉼터에서 만나는 무작위 신화 사건 (모두 이 앱의 상상) */
+const EVENTS=[['🌬️','바람이 잠깐 멈췄어요','바람이 숨을 고르는 순간, 풀잎 소리가 노래처럼 들린대요.','surprised'],['🐚','숨비소리가 들려요','멀리서 해녀의 휘파람 같은 숨소리가 들린 것 같아요.','surprised'],['🌕','달빛 조각이 내려앉았어요','할망이 흘린 달빛 한 조각이 돌 위에 반짝여요.','surprised'],['🪨','돌 하나가 따뜻해요','돌콩이가 앉은 돌이 햇볕을 머금어 따뜻해졌어요.','happy'],['🦋','나비가 돌콩이 머리에 앉았어요','가만히 있는 자에게만 나비가 내려앉는다고 해요.','surprised'],['🍊','귤 향기가 스쳐요','어디선가 감귤 향기가 바람에 실려 왔어요.','happy']];
+let CURREV=null;
 const SECRETS=[['✨','반딧불 흙','천천히 걸은 사람 발밑에서만 반짝이는 흙이란다. 바구니에 한 줌 더 담아 두마.'],['🐦','숨비새','해녀의 숨비소리를 따라 우는 작은 새란다. 네가 쉬어 가는 걸 보고 날아왔구나.'],['🐢','테왁거북','해녀의 테왁처럼 둥근 등딱지를 가진 거북이야. 느린 걸음을 좋아한단다.'],['🪨','작은 오백장군','오백장군 바위의 막내란다. 오래 앉아 있던 너를 친구로 여기는구나.']];
 const WALKS={beginner:['🌱','처음 걸어요','짧은 길과 숨은 보물부터'],runner:['🏃','달리러 왔어요','화면 끄고 목소리 안내'],family:['👨‍👩‍👧','아이와 함께','짧은 길, 보물찾기'],slow:['🌿','천천히 이야기 따라','쉬며 듣는 깊은 이야기']};
 const SEEDS={wind:['🌬️','제주의 바람','바람품은'],sea:['🌊','바다의 기억','물결안은'],moon:['🌕','보름달의 빛','달빛내린'],wish:['💌','나의 소원','소원담은']};
@@ -549,6 +564,7 @@ home:()=>{
  ${pl&&!S.born&&p<100?'':p>=100&&!S.born?`<button class="btn pri full" data-go="seed" data-push="1">씨앗 심으러 갈게요 🌱</button>`:next&&!S.born?(badDay()?`<button class="btn pri full" data-go="gate">🏠 숙소에서 할망 이야기 들을게요</button>`:`<button class="btn pri full" data-go="oreum:${next.id}" data-push="1">오늘은 ${next.name}에서 흙 모을게요</button>`):`<button class="btn pri full" data-go="${S.born?'all':'soil'}">${S.born?'모두의 제주 보러 갈게요':'흙 모으러 갈게요'}</button>`}
  <button class="cd" data-go="mine" style="gap:8px"><div class="top"><span>🧩 제주의 마지막 한 조각</span><b style="color:#9A4A00;font-size:15px">${p}%</b></div>
   <div class="row" style="gap:8px">${soilDots()}<span class="small">${S.born?'빈 조각에 네 오름이 태어났어요':'쉬어 갈 때마다 바구니가 차요'}</span></div></button>
+ ${dolCard()}
  ${chapCard()}
  ${bridgeCard()}
  <button class="cd" data-do="tasteStart" style="flex-direction:row;gap:12px;align-items:center;border-color:var(--tang);background:var(--tang-l)"><div style="font-size:30px" aria-hidden="true">🧭</div><div style="flex:1"><b style="font-size:16px">내게 맞는 오름 찾기</b><div class="small">질문 4개 · 1분이면 된단다</div></div><span style="color:#9A4A00;font-weight:800">시작 →</span></button>
@@ -689,6 +705,7 @@ run2d:()=>`<div style="padding:14px 18px 90px;display:flex;flex-direction:column
 /* 신화 여행 (달리기 + 흙 모으기 + 멈춤의 문을 하나로) */
 trip:()=>{const first=!S.visited.length;return `
  <div class="nav"><h1>신화 여행</h1></div>
+ ${dolCard()}
  ${say(first?'처음이면 <b>세 곳 중 하나</b>만 골라 보렴. 나머지는 천천히 가도 된단다.':'오늘은 어느 신화를 따라가 볼까? 움직여서 길을 열고, <b>멈춰서</b> 흙을 받자꾸나.')}
  <div class="cd" style="gap:8px"><div class="top"><span>이 여행은 이렇게 흘러요</span></div>
   <div style="display:grid;gap:6px;font-size:14px">
@@ -727,14 +744,16 @@ gate:()=>{const vis=S.visited.map(O).filter(Boolean);return `
  ${badDay()?`<div class="warn"><b>🏠 ${S.weather==='rain'?'비 오는 날엔':'바람 센 날엔'}</b>맨 위 '할망이 흙을 나르던 밤'은 숙소에서도 들을 수 있어요.</div>`:''}`},
 
 /* 3-1 쉬는 곳 도착 */
-arrive:()=>{const o=O(S.cur);return `
+arrive:()=>{const o=O(S.cur),key=o.id+':'+S.step;if(!CURREV||CURREV.key!==key)CURREV={key,e:EVENTS[Math.floor(Math.random()*EVENTS.length)],done:false};const ev=CURREV.e;return `
  <div class="nav"><h1>쉬는 곳에 닿았어요</h1><span class="r">${o.name} · 쉬는 곳 ${S.step+1}</span></div>
- <div class="doorwrap"><div style="width:180px;height:180px;border-radius:50%;background:var(--rest-l);display:grid;place-items:center;font-size:64px" class="float">🫧</div></div>
+ <div class="doorwrap"><div style="width:150px;height:150px;border-radius:50%;background:var(--rest-l);display:grid;place-items:center;font-size:56px" class="float">🫧</div></div>
  <p style="text-align:center;margin:0;color:var(--rest);font-weight:800">휘이— (숨비소리 신호)</p>
  ${say('잘 왔다. 숨 한 번 크게 쉬어 보렴. <b>멈춰서 잘했다.</b>')}
- <p class="small" style="text-align:center;margin:0">숨비소리: 해녀가 물 위로 올라와 내쉬는 휘파람 같은 숨소리예요.</p>
+ <div class="cd" style="gap:6px;background:var(--rest-l);border-color:#DCD1FA"><div class="top"><span>${ev[0]} 쉼터의 신화 사건</span><span class="tag">이 앱의 상상</span></div><b>${ev[1]}</b><div class="small">${ev[2]}</div></div>
+ ${dolCard(ev[3])}
+ <div class="cd" id="mis" style="gap:6px"><div class="top"><span>🌱 쉼 미션</span></div><div style="font-size:14px">움직이지 말고 <b>10초만 쉬어 보렴.</b> 충분히 쉬어야 돌콩이가 자라요.</div><button class="btn pri sm" data-do="restStart" id="misbtn">쉬어 볼게요</button><span class="small">안전한 쉼터에 앉았을 때만 해요. 길 위에서는 화면을 보지 않아도 돼요.</span></div>
  <span class="sp"></span>
- <button class="btn night full" data-go="door" data-push="0">잠깐 앉을게요</button>`},
+ <button class="btn night full" data-go="door" data-push="0">잠깐 앉을게요 (쉼 미션은 건너뛰어도 돼요)</button>`},
 
 /* 3-2 멈춤의 문 */
 door:()=>`
@@ -868,6 +887,8 @@ const ACT={
  tasteGo(){if(!S.taste.view)return;aiReset();go('tasteRes',null,{})},
  tasteAgain(){S.taste={step:0,who:'',walk:'',time:'',view:''};aiReset();save();go('taste',null,{replace:true})},
  askAI(){aiAskH()},
+ restStart(){const m=document.getElementById('mis');if(!m||m.dataset.run)return;m.dataset.run=1;const btn=document.getElementById('misbtn');let n=10;btn.disabled=true;btn.textContent='쉬는 중… '+n+'초';document.getElementById('dolbox').innerHTML=DOL('sleep',66);document.getElementById('doltxt').textContent=DOLTXT.sleep[0];
+  const iv=setInterval(()=>{if(!document.getElementById('mis')){clearInterval(iv);return}n--;if(n>0){btn.textContent='쉬는 중… '+n+'초';return}clearInterval(iv);S.dolPts=(S.dolPts||0)+1;save();btn.textContent='✔ 충분히 쉬었어요';document.getElementById('dolbox').innerHTML=DOL('happy',66);document.getElementById('doltxt').textContent=DOLTXT.grow[0];toast('🪨 돌콩이가 자랐어요 (쉼 미션 성공)')},1000)},
  tone(v){TasteAI.setTone(+v);Object.keys(SAYC).forEach(k=>delete SAYC[k]);aiReset();render();toast('말투를 바꿨어요: '+TasteAI.TONES[v][0])},
  walk(v,el){S.walk=v;save();el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))},
  startHome(){S.started=true;save();go('home',null,{tab:true})},
