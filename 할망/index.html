@@ -368,6 +368,17 @@ function isle(w,h,opt={}){
 }
 
 /* ===== 취향 입력 (질문 4개) · 추천 ===== */
+const REST_Q=[
+ {k:'mood',t:'지금 기분이 어때요?',say:'마음부터 살펴보자꾸나. 가까운 걸 하나 고르렴.',o:[['tired','😮‍💨','지쳤어요'],['excited','🤩','설레요'],['stuffy','😶‍🌫️','답답해요'],['calm','🙂','평온해요']]},
+ {k:'time',t:'지금 쉴 수 있는 시간은?',say:'짧아도 괜찮단다. 있는 만큼만 고르렴.',o:[['3','⏱️','3분','잠깐 멈춤'],['10','🕑','10분','앉아서 쉬기'],['30','🌤️','30분','넉넉한 쉼']]},
+ {k:'body',t:'몸은 어떤가요?',say:'몸이 보내는 말도 들어 보렴.',o:[['ok','💪','괜찮아요'],['legs','🦵','다리가 무거워요'],['breath','😤','숨이 차요'],['hot','🥵','덥거나 추워요']]}
+];
+const REST_MOOD={tired:['지쳤구나. 오늘은 <b>덜어 내는 쉼</b>이 좋겠다.','할망도 흙을 나르다 지치면 한라산 꼭대기에 앉아 치마를 털었대요.',{3:['앉을 곳을 찾아 앉아요','숨을 길게 내쉬며 어깨를 내려요'],10:['그늘에 앉아 물을 마셔요','눈을 감고 발바닥 힘을 풀어요'],30:['안전한 쉼터에서 신발을 풀고 쉬어요','물과 간식을 먹고 남은 길을 줄일지 정해요']},'sleep'],
+ excited:['마음이 들떴구나. <b>그 설렘을 한 번 담아 두자꾸나.</b>','설렌 걸음에는 반딧불 같은 흙이 따라붙는다는 이 앱의 상상이에요.',{3:['멈춰서 숨을 세 번 쉬어요','가장 눈에 든 풍경을 하나 정해요'],10:['앉아서 숨을 고르며 설렘을 가라앉혀요','눈에 든 풍경을 한 줄로 떠올려요'],30:['쉼터에서 지나온 길을 되돌아봐요','가장 좋았던 순간을 한 줄 적어 봐요']},'happy'],
+ stuffy:['마음이 갑갑하구나. <b>멀리 보는 쉼</b>이 약이란다.','답답할 땐 바다 쪽을 보라고, 할망이 치마폭으로 바다를 펼쳐 보였대요.',{3:['가장 먼 곳을 바라봐요','4초 들이쉬고 6초 내쉬어요'],10:['탁 트인 쪽을 보고 앉아요','소리 세 가지를 찾아봐요(바람, 새, 발소리)'],30:['안전한 쉼터에서 아무것도 하지 않고 앉아 있어요','먼 풍경과 가까운 풀잎을 번갈아 봐요']},'surprised'],
+ calm:['평온하구나. 그 <b>고요를 오래 가져가렴.</b>','고요한 사람 곁에서는 돌도 말없이 따뜻해진다고 해요(이 앱의 상상).',{3:['걸음을 멈추고 발소리를 들어요','바람이 지나가는 걸 느껴요'],10:['앉아서 숨 쉬는 소리를 들어요','주변 색 세 가지를 찾아봐요'],30:['쉼터에서 풍경을 천천히 바라봐요','남은 길은 같은 속도로 이어 가요']},'happy']};
+const REST_BODY={ok:'',legs:'다리가 무거우면 발을 조금 높이 두고 쉬어요. 내리막은 천천히 가요.',breath:'숨이 찰 땐 말을 멈추고 천천히 숨을 골라요. 가라앉지 않으면 걷지 말고 도움을 청하세요.',hot:'덥거나 추우면 그늘·바람막이를 먼저 찾고, 물을 마시거나 겉옷을 더해요.'};
+let RS={step:0,mood:'',time:'',body:''};
 const TASTE_Q=[
  {k:'who',t:'누구와 가나요?',say:'함께 오는 사람에 따라 좋은 오름이 달라진단다.',o:[['solo','🙋','혼자'],['couple','💑','커플'],['family','👨‍👩‍👧','가족'],['friends','👫','친구']]},
  {k:'walk',t:'얼마나 걸을 수 있나요?',say:'무리하지 말고 <b>네 걸음</b>만큼만 고르렴.',o:[['easy','🚶','가볍게','계단 몇 개, 산책 정도'],['mid','🥾','적당히','숨이 조금 차도 괜찮아요'],['hard','⛰️','오래 걸어도 좋아요','가파른 길도 문제없어요']]},
@@ -485,7 +496,7 @@ function aiCardH(){
 const view=$('#view'),tabbar=$('#tabbar'),dev=$('#device');
 let stack=[];
 const TABS=['home','trip','run','soil','gate','mine','all'];
-const TABOF={trip:'trip',course:'trip',run:'trip',taste:'trip',tasteRes:'trip',home:'home',weather:'home',settings:'home',soil:'trip',oreum:'trip',later:'trip',gate:'trip',arrive:'trip',door:'trip',myth:'trip',mine:'mine',seed:'mine',birth:'mine',card:'mine',postcard:'mine',all:'all'};
+const TABOF={trip:'trip',course:'trip',run:'trip',taste:'trip',tasteRes:'trip',rest:'trip',restRes:'trip',home:'home',weather:'home',settings:'home',soil:'trip',oreum:'trip',later:'trip',gate:'trip',arrive:'trip',door:'trip',myth:'trip',mine:'mine',seed:'mine',birth:'mine',card:'mine',postcard:'mine',all:'all'};
 const DARK=['walking','door'];
 function go(name,arg,opt={}){if(opt.tab)stack=[{name,arg}];else if(opt.replace)stack[stack.length-1]={name,arg};else stack.push({name,arg});history.pushState({},'');render()}
 function back(){if(stack.length>1){stack.pop();render()}}
@@ -708,6 +719,28 @@ taste:()=>{
  <button class="btn line full" data-do="tasteBack">${i===0?'그만둘게요':'← 이전 질문'}</button>`},
 
 /* 취향 추천 결과: AI 자리 + 규칙 추천 */
+rest:()=>{
+  const Q=REST_Q,i=Math.min(RS.step,Q.length-1),q=Q[i],last=i===Q.length-1;
+  return `
+  <div class="nav"><button class="ic" data-do="restBack" aria-label="이전 질문">←</button><span class="r">쉼 처방 받기</span></div>
+  <div class="tprog" role="progressbar" aria-valuemin="1" aria-valuemax="${Q.length}" aria-valuenow="${i+1}" aria-label="질문 ${i+1} / ${Q.length}"><div class="tbar"><b style="width:${(i+1)/Q.length*100}%"></b></div><span class="tcnt">${i+1} / ${Q.length}</span></div>
+  ${say(q.say)}
+  <h2 style="margin:4px 0 0;font-size:23px;letter-spacing:-.03em">${q.t}</h2>
+  <div class="topt" role="group" aria-label="${q.t}">${q.o.map(([v,ic,t,sub])=>`<button type="button" class="${RS[q.k]===v?'on':''}" aria-pressed="${RS[q.k]===v}" data-do="restAns" data-v="${q.k}:${v}"><i>${ic}</i><span>${t}${sub?`<small>${sub}</small>`:''}</span></button>`).join('')}</div>
+  <span class="sp"></span>
+  ${last?`<button class="btn pri full" data-do="restGo" ${RS[q.k]?'':'disabled'}>쉼 처방 받기</button>`:''}
+  <button class="btn line full" data-do="restBack">${i===0?'그만둘게요':'← 이전 질문'}</button>`},
+restRes:()=>{
+  const m=REST_MOOD[RS.mood]||REST_MOOD.calm,st=m[2][RS.time]||m[2][3],b=REST_BODY[RS.body]||'';
+  return `
+  <div class="nav">${backBtn}<h1>할망의 쉼 처방</h1></div>
+  <div class="cd" style="gap:10px"><div class="top"><span>🌿 ${RS.time}분 쉼 처방</span><span class="tag">규칙으로 만든 글</span></div>
+   <div style="display:flex;gap:10px;align-items:center">${DOL(m[3],64)}<div style="font-size:14.5px">${m[0]}</div></div>
+   <ol style="margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px">${st.map(x=>`<li>${x}</li>`).join('')}${b?`<li>${b}</li>`:''}</ol>
+   <div class="small">✨ ${m[1]}</div></div>
+  <p class="note">몸이 아프거나 어지러우면 쉬지 말고 도움을 청하세요. 의학적 조언이 아니에요. 걷는 길에서는 안전한 곳에 멈춘 뒤에 읽어요.</p>
+  <button class="btn pri full" data-do="restAgain">다시 받기</button>
+  <button class="btn line full" data-go="trip" data-push="0">신화 여행으로</button>`},
 tasteRes:()=>{
  const T=S.taste,L=TasteAI.labels(T),list=TasteAI.rank(T,OREUMS);
  return `
@@ -750,6 +783,7 @@ trip:()=>{const first=!S.visited.length;return `
  <button class="btn pri full" data-go="run">🏃 3D 섬 달리기 (게임)</button>
  <button class="btn line full" data-go="gate">⏸ 멈춤의 문</button>
  <button class="btn line full" data-do="tasteStart">🧭 내게 맞는 오름 골라 주렴 (질문 4개)</button>
+ <button class="btn line full" data-do="restStartQ">🌿 지금 마음에 맞는 쉼 처방 (질문 3개)</button>
  <button class="btn ghost" data-go="soil">추가 탐험 · 나머지 오름 보기</button>
  <div class="cd" style="gap:8px"><div class="top"><span>게임과 실제 여행은 달라요</span></div><div style="display:grid;gap:6px;font-size:13.5px"><div>🎮 <b>가상 게임 탐험</b> · 3D 섬을 달리는 게임이에요. 실제 길이나 거리와 상관없고, 집에서도 해요.</div><div>🥾 <b>실제 여행</b> · 안전이 먼저예요. 걷는 동안 화면을 만지지 않고, <b>안전한 쉼터에 멈춘 뒤에만</b> 앱을 봐요.</div></div></div>
  <p class="note">시간·거리·출입은 확인되지 않은 값이에요. 가기 전에 공식 안내를 확인하세요.</p>`},
@@ -932,6 +966,11 @@ const ACT={
  tasteStart(){S.taste={step:0,who:'',walk:'',time:'',view:''};save();go('taste',null,{})},
  tasteAns(v){const [k,val]=v.split(':'),T=S.taste,i=TASTE_Q.findIndex(q=>q.k===k);T[k]=val;save();
   render();if(i<TASTE_Q.length-1)setTimeout(()=>{if(stack[stack.length-1].name==='taste'&&T.step===i){T.step=i+1;save();render()}},220)},
+ restStartQ(){RS={step:0,mood:'',time:'',body:''};go('rest',null,{})},
+ restAns(v){const [k,val]=v.split(':'),i=REST_Q.findIndex(q=>q.k===k);RS[k]=val;render();if(i<REST_Q.length-1)setTimeout(()=>{if(stack[stack.length-1].name==='rest'&&RS.step===i){RS.step=i+1;render()}},220)},
+ restBack(){if(RS.step>0){RS.step--;render()}else back()},
+ restGo(){if(!RS.body)return;go('restRes',null,{})},
+ restAgain(){RS={step:0,mood:'',time:'',body:''};go('rest',null,{replace:true})},
  tasteBack(){const T=S.taste;if(T.step>0){T.step--;save();render()}else back()},
  tasteGo(){if(!S.taste.view)return;aiReset();go('tasteRes',null,{})},
  tasteAgain(){S.taste={step:0,who:'',walk:'',time:'',view:''};aiReset();save();go('taste',null,{replace:true})},
