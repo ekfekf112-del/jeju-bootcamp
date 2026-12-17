@@ -577,7 +577,7 @@ promise:()=>`
 
 /* 1-1 할망의 집 */
 home:()=>{
- const w=S.weather==='good'?['☀️','오늘은 걷기 좋아요','바람 3m/s · 비 없음','good']:S.weather==='rain'?['🌧️','비가 와요',`오후 3시쯤 그칠 예정${S.rainAlert?' · 그치면 알림 🔔':''}`,'care']:['🌬️','바람이 세요','바람 12m/s · 능선은 조심','care'];
+ const w=S.weather==='good'?['☀️','오늘은 걷기 좋아요','예시 날씨 · 바람 3m/s · 비 없음','good']:S.weather==='rain'?['🌧️','비가 와요',`예시 날씨 · 오후 3시쯤 그칠 예정${S.rainAlert?' · 그치면 알림 🔔':''}`,'care']:['🌬️','바람이 세요','예시 날씨 · 바람 12m/s · 능선은 조심','care'];
  const pl=S.plan&&O(S.plan.id);
  const ms=[[S.visited.length>0,'오름 하나에서 흙 모으기'],[S.rests>0,'쉬는 곳에서 멈춤의 문 열기'],[!!S.born,'마지막 조각 채우기']];
  const p=pct(), next=['seongsan-ilchulbong','darangshi-oreum'].map(O).filter(o=>o&&!S.visited.includes(o.id))[0]||OREUMS.filter(o=>!S.visited.includes(o.id)).sort((a,b)=>a.walk.roundTripMin-b.walk.roundTripMin)[0];
@@ -600,6 +600,7 @@ home:()=>{
 
 /* 1-2 오늘 걸어도 될까? */
 weather:()=>`
+ <p class="note" style="background:#FFF4DC;border-radius:10px;padding:8px 10px;margin:0;color:#5A3A00">⚠️ 이 날씨는 <b>시연용 예시</b>예요. 실제 날씨와 일몰 시각은 기상청 등에서 확인하세요.</p>
  <div class="nav">${backBtn}<h1>오늘 걸어도 될까?</h1></div>
  <div class="seg"><button class="${S.weather==='good'?'on':''}" data-do="weather" data-v="good">☀️ 맑음</button><button class="${S.weather==='rain'?'on':''}" data-do="weather" data-v="rain">🌧️ 비</button><button class="${S.weather==='wind'?'on':''}" data-do="weather" data-v="wind">🌬️ 센 바람</button></div>
  ${S.weather==='rain'?say('비 오는 동안엔 집에서 <b>이야기</b> 듣고, 그치면 나가자꾸나.')+`<div class="info"><div><span>비</span><b>지금 내림 · 오후 3시쯤 그칠 예정</b></div><div><span>바람</span><b>6m/s · 보통</b></div><div><span>오름 탐방로</span><b><span class="bd care">조심 · 미끄러움</span></b></div><div><span>지붕 있는 쉬는 곳</span><b>멈춤의 문은 지붕 아래에서 열어요</b></div></div>
@@ -623,6 +624,8 @@ settings:()=>`
  <button class="toggle" role="switch" aria-checked="${S.big}" data-do="big"><div><b>글자 크게</b><small>모든 글자를 조금 크게</small></div><span class="sw"></span></button>
  <div class="seg"><button class="${S.lang==='ko'?'on':''}" data-do="lang" data-v="ko">한국어</button><button class="${S.lang==='en'?'on':''}" data-do="lang" data-v="en">English</button></div>
  ${S.lang==='en'?say("Welcome, dear! One piece of Jeju is still missing. (English screens are coming soon.)"):''}
+ <div class="h2">안전·출처 안내</div>
+ <div class="cd" style="gap:6px;font-size:13.5px"><div>🎮 3D 섬은 <b>가상 게임</b>이고, 🥾 실제 여행은 안전이 먼저예요.</div><div>📜 전해지는 이야기 · 🔬 지질·자연 설명 · ✨ 이 앱의 창작을 구분해요.</div><div>⚠️ 날씨, 시간, 거리, 출입 여부, 모두의 제주 데이터는 <b>예시 또는 대략값(확인 필요)</b>이에요.</div></div>
  <div class="h2">진행 기록</div>
  <button class="btn line full" data-do="demo">🎬 심사·발표용: 처음부터 모든 이야기 보기</button>
  <button class="btn ghost" data-do="reset" style="color:#B3261E">🗑 전체 진행 기록 초기화</button>`,
@@ -651,7 +654,7 @@ soil:()=>LOADERR?`<div class="nav"><h1>추가 탐험 · 흙을 흘린 자리</h1
   <div class="thumb" style="width:84px;height:84px">${art(o,84,84)}</div>
   <div style="flex:1;display:grid;gap:2px"><div class="top"><span>${o.location.area}</span><span class="bd ${sf}">${SAFE[sf]}</span></div>
   <div class="name">${o.name} ${v?'<span class="tag">흙 모음 ✓</span>':''}</div>
-  <div class="small">할망 걸음 ${n} ${stepIcons(n)} · 왕복 약 ${o.walk.roundTripMin}분</div>
+  <div class="small">할망 걸음 ${n} ${stepIcons(n)} · 왕복 약 ${o.walk.roundTripMin}분(대략)</div>
   <div class="small">좋은 때: ${o.seasons.map(s=>s.season).join(' · ')}</div></div></button>`}).join('')}
  <p class="note">오름 정보: oreums.json · ${DISC}</p>`,
 
@@ -660,8 +663,10 @@ oreum:(id)=>{const o=O(id);if(!o)return `<div class="nav">${backBtn}</div>`+(LOA
  <div class="hero">${art(o,390,200)}<div class="bar">${backBtn}<span class="bd ${sf}" style="align-self:center;background:#fff">${SAFE[sf]}</span></div></div>
  <div><div class="small" style="font-weight:700">${o.location.area} · ${o.location.address}</div><div style="font-size:calc(25px*var(--fs));font-weight:900;letter-spacing:-.03em">${o.name}</div></div>
  <div class="facts"><div><b>${n}걸음</b><small>할망 걸음<br>(쉬는 곳 ${n}번)</small></div><div><b>${o.walk.toTopMin}분</b><small>꼭대기까지</small></div><div><b>${o.walk.roundTripMin}분</b><small>왕복${o.walk.note?'<br>'+o.walk.note:''}</small></div></div>
+ <p class="small" style="margin:0">⚠️ 시간·난이도는 <b>대략값(확인 필요)</b>이에요. 출입 여부와 정확한 시간은 가기 전에 공식 안내로 확인하세요.</p>
  ${say(`꼭대기까지 할망 걸음 <b>${n}</b>이면 닿는단다. 쉬는 곳에서 부를게.`)}
  <div class="story legend"><em>📜 전해지는 이야기</em><p>${o.story}</p></div>
+ <p class="small" style="margin:0">📜 전해지는 이야기(자료마다 달라요) · 🔬 지질·자연 설명(공식 자료로 확인) · ✨ 이 앱의 창작, 세 가지를 구분해서 보여요.</p>
  <div class="info">${o.seasons.map(s=>`<div><span>${s.season}</span><b>${s.reason}</b></div>`).join('')}<div><span>높이</span><b>${o.height.elevationM}m${o.height.relativeM?' (오르는 높이 '+o.height.relativeM+'m)':''}</b></div></div>
  ${o.notice?`<div class="warn"><b>⚠️ 가기 전에 확인해요</b>${o.notice}</div>`:''}
  ${askBox(o)}
@@ -686,7 +691,7 @@ walking:()=>{const o=O(S.cur),n=halSteps(o);return `
  <p data-ai="walk" style="margin:0;color:#CFC6E0">🔊 "잘 걷고 있구나. 다음 쉬는 곳까지 조금만."</p>
  <div style="display:grid;gap:6px"><button class="btn pri full" data-do="arrive">쉬는 곳 ${S.step+1}에 닿았어요</button>
  <button class="btn ghost" style="color:#CFC6E0" data-do="stopWalk">오늘은 여기까지</button>
- <p class="note">시연용 버튼이에요. 실제 앱에서는 쉬는 곳에 닿으면 저절로 알려요.</p></div>`},
+ <p class="note">시연용 버튼이에요. 실제 길에서는 걸으면서 화면을 만지지 않아요. 안전한 쉼터에 멈춘 뒤에만 눌러요.</p></div>`},
 
 /* 취향 입력: 질문 4개, 한 화면에 하나씩 */
 taste:()=>{
@@ -710,12 +715,12 @@ tasteRes:()=>{
  ${aiCardH()}
  ${AIH.st==='ok'?'<p class="small" style="margin:2px 0 -4px;font-weight:800">규칙으로 고른 결과</p>':''}
  ${say(list.length?'이 중에서 마음 가는 곳을 눌러 보렴. 쉬는 곳마다 이야기를 들려주마.':'딱 맞는 곳이 없구나. 조건을 조금 바꿔 볼까?')}
- ${list.map((r,n)=>{const o=r.o,sf=safety(o);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>${n+1}순위 · ${o.region}쪽 · ${o.difficulty}</span><span class="bd ${sf}">${SAFE[sf]}</span></div><div class="name">${o.name}</div><div class="small">${o.tagline||''}</div><div style="font-size:12.5px;color:#9A4A00;font-weight:700">${r.why.join(' · ')}</div><div class="small">할망 걸음 ${halSteps(o)} · 왕복 약 ${o.walk.roundTripMin}분</div></button>`}).join('')}
+ ${list.map((r,n)=>{const o=r.o,sf=safety(o);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>${n+1}순위 · ${o.region}쪽 · ${o.difficulty}</span><span class="bd ${sf}">${SAFE[sf]}</span></div><div class="name">${o.name}</div><div class="small">${o.tagline||''}</div><div style="font-size:12.5px;color:#9A4A00;font-weight:700">${r.why.join(' · ')}</div><div class="small">할망 걸음 ${halSteps(o)} · 왕복 약 ${o.walk.roundTripMin}분(대략)</div></button>`}).join('')}
  <button class="btn line full" data-do="tasteAgain">다시 고를게요</button>
  <p class="note">추천은 예시예요. 신화 이야기는 전해지는 이야기가 아니라 이 앱의 상상이에요. ${DISC}</p>`},
 
 /* 3D 달리기 섬: 앱 안에서 바로 뛰어다녀요 (같은 주소라 흙이 저절로 이어져요) */
-run:()=>(!GL||RUNFAIL)?SCREENS.run2d():`<div class="runhud" aria-live="polite"><span id="runchip">🧩 ${pct()}% · 흙 ${S.soil}줌</span><div class="say" id="runbub" hidden>${HAL}<p id="runsay"></p></div></div><iframe src="../1일차/halmang3d.html${S.demo?'?demo=1':''}" title="3D 달리기 섬" allow="fullscreen; accelerometer; gyroscope" loading="eager"></iframe>`,
+run:()=>(!GL||RUNFAIL)?SCREENS.run2d():`<div class="runhud" aria-live="polite"><span class="small" style="position:absolute;top:-34px;left:0;background:rgba(36,29,48,.78);color:#fff;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800">🎮 가상 게임 · 실제 길이 아니에요</span><span id="runchip">🧩 ${pct()}% · 흙 ${S.soil}줌</span><div class="say" id="runbub" hidden>${HAL}<p id="runsay"></p></div></div><iframe src="../1일차/halmang3d.html${S.demo?'?demo=1':''}" title="3D 달리기 섬" allow="fullscreen; accelerometer; gyroscope" loading="eager"></iframe>`,
 
 /* 3D가 안 되는 기기: 2D 여행 화면 (기존 걷기·쉬기 흐름으로 이어져요) */
 run2d:()=>`<div style="padding:14px 18px 90px;display:flex;flex-direction:column;gap:12px">
@@ -745,7 +750,8 @@ trip:()=>{const first=!S.visited.length;return `
  <button class="btn line full" data-go="gate">⏸ 멈춤의 문</button>
  <button class="btn line full" data-do="tasteStart">🧭 내게 맞는 오름 골라 주렴 (질문 4개)</button>
  <button class="btn ghost" data-go="soil">추가 탐험 · 나머지 오름 보기</button>
- <p class="note">🎮 3D 섬은 게임이고, 🥾 실제 오름은 안전이 먼저예요. 길 위에서는 화면을 보지 않아요.</p>`},
+ <div class="cd" style="gap:8px"><div class="top"><span>게임과 실제 여행은 달라요</span></div><div style="display:grid;gap:6px;font-size:13.5px"><div>🎮 <b>가상 게임 탐험</b> · 3D 섬을 달리는 게임이에요. 실제 길이나 거리와 상관없고, 집에서도 해요.</div><div>🥾 <b>실제 여행</b> · 안전이 먼저예요. 걷는 동안 화면을 만지지 않고, <b>안전한 쉼터에 멈춘 뒤에만</b> 앱을 봐요.</div></div></div>
+ <p class="note">시간·거리·출입은 확인되지 않은 값이에요. 가기 전에 공식 안내를 확인하세요.</p>`},
 /* 산방산 신화 코스 (오름 자료에는 없는 곳이라 이야기로만 보여요) */
 course:k=>`
  <div class="nav">${backBtn}<h1>산방산 신화</h1></div>
@@ -792,7 +798,8 @@ door:()=>`
 /* 3-3 신화 듣기 */
 myth:(id)=>{const o=O(id||S.cur),m=MYTH[o.id]||{world:'신화 세계',imag:''},fresh=!id;
  if(fresh){const k=S.step,n=halSteps(o),sec=SECRETS[(S.rests+o.id.length)%SECRETS.length];
-  const part=k===0?{t:'전해지는 이야기',say:'첫 쉬는 곳에선 <b>전해지는 이야기</b>부터 들려주마.',box:`<div class="story legend"><em>📜 전해지는 이야기</em><p>${o.story}</p></div>`}
+  const part=k===0?{t:'전해지는 이야기',say:'첫 쉬는 곳에선 <b>전해지는 이야기</b>부터 들려주마.',box:`<div class="story legend"><em>📜 전해지는 이야기</em><p>${o.story}</p></div>
+ <p class="small" style="margin:0">📜 전해지는 이야기(자료마다 달라요) · 🔬 지질·자연 설명(공식 자료로 확인) · ✨ 이 앱의 창작, 세 가지를 구분해서 보여요.</p>`}
    :k===1?{t:'할망의 상상',say:'이번엔 <b>할망의 상상</b>이란다. 진짜 전설은 아니고, 할망이 지어낸 이야기야.',box:`<div class="story imag"><em>✨ 할망의 상상 (이 앱이 지은 이야기)</em><p>${m.imag}</p></div>`}
    :{t:'느린 사람만 찾는 비밀',say:'빨리 간 사람은 못 본 걸 <b>너는 봤구나.</b>',box:`<div class="story imag"><em>${sec[0]} 숨은 보물 · ${sec[1]} (창작)</em><p>${sec[2]}</p></div>`};
   return `
@@ -807,6 +814,7 @@ myth:(id)=>{const o=O(id||S.cur),m=MYTH[o.id]||{world:'신화 세계',imag:''},f
  <div><div class="small" style="font-weight:700">멈춤의 문 너머</div><div style="font-size:calc(23px*var(--fs));font-weight:900;letter-spacing:-.03em">${o.name}의 ${m.world}</div></div>
  ${say('여기까지는 <b>전해지는 이야기</b>, 다음은 <b>할망의 상상</b>이란다.')}
  <div class="story legend"><em>📜 전해지는 이야기</em><p>${o.story}</p></div>
+ <p class="small" style="margin:0">📜 전해지는 이야기(자료마다 달라요) · 🔬 지질·자연 설명(공식 자료로 확인) · ✨ 이 앱의 창작, 세 가지를 구분해서 보여요.</p>
  <div class="story imag"><em>✨ 할망의 상상 (이 앱이 지은 이야기)</em><p>${m.imag}</p></div>
  ${fresh?`<button class="btn pri full" data-do="takeSoil">흙 받기 🧺</button>`:(o.id===HOME_STORY.id&&!S.homeStory)?`<button class="btn pri full" data-do="homeSoil">흙 한 줌 받기 🧺</button>`:`<button class="btn line full" data-do="back">다 들었어요</button>`}`},
 
@@ -875,9 +883,10 @@ postcard:()=>{const b=S.born;if(!b)return SCREENS.mine();return `
 /* 5 모두의 제주 */
 all:()=>{const mine=S.born?[{name:S.born.name,x:243,y:150,f:0,me:true}]:[];const list=[...OTHERS,...mine],total=128+(S.born?1:0);return `
  <div class="nav"><h1>모두가 만든 제주</h1><span class="r">예시 데이터</span></div>
+ <p class="note" style="background:#FFF4DC;border-radius:10px;padding:8px 10px;margin:0;color:#5A3A00">⚠️ 지도의 다른 여행자 오름과 오름 개수는 <b>예시</b>예요. 실제 이용자의 데이터가 아니고, 꽃 남기기도 실제로 전달되지 않아요.</p>
  <div class="map" role="img" aria-label="여행자들의 오름이 모인 섬 지도">${isle(390,280,{sea:true,filled:!!S.born,extra:list.map(o=>`<g><path d="M${o.x-14} ${o.y+8} Q${o.x} ${o.y-16} ${o.x+14} ${o.y+8}Z" fill="${o.me?'#FF9A2E':'#7FB868'}" stroke="#fff" stroke-width="1.5"/>${S.flowers[o.name]?`<text x="${o.x+6}" y="${o.y-6}" font-size="11">🌸</text>`:''}<text x="${o.x}" y="${o.y+23}" text-anchor="middle" font-size="11" font-weight="800" fill="${o.me?'#9A4A00':'#3A3148'}" stroke="#fff" stroke-width="3" paint-order="stroke">${o.name}</text></g>`).join('')})}</div>
  ${say('한 사람 한 사람의 흙이 모여 <b>섬이 자란단다.</b>')}
- <div class="cd"><div class="top"><span>🌏 모두의 제주는 지금</span><b>🏘️ 신화의 마을</b></div><div style="height:10px;border-radius:6px;background:#EFE6F7;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,total/5)}%;background:var(--rest)"></i></div><div class="small">오름 ${total}개가 모였어요 · 더 자라면 오백장군 세계가 열려요</div></div>
+ <div class="cd"><div class="top"><span>🌏 모두의 제주는 지금</span><b>🏘️ 신화의 마을</b></div><div style="height:10px;border-radius:6px;background:#EFE6F7;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,total/5)}%;background:var(--rest)"></i></div><div class="small">예시 · 오름 ${total}개 · 더 자라면 오백장군 세계가 열려요 (이 앱의 상상)</div></div>
  <div class="h2">🌸 꽃 한 송이 남길까?</div>
  ${OTHERS.slice(0,4).map(o=>`<div class="cd" style="flex-direction:row;align-items:center"><div style="flex:1"><div class="name">${o.name}</div><div class="small">꽃 ${o.f+(S.flowers[o.name]?1:0)}송이</div></div><button class="btn line sm" data-do="flower" data-v="${o.name}" style="min-width:96px">${S.flowers[o.name]?'남겼어요 🌸':'꽃 남기기'}</button></div>`).join('')}
  ${S.born?'':`<p class="note">내 오름이 태어나면 지도에 주황 오름으로 나타나요.</p>`}`}
@@ -980,7 +989,7 @@ const ACT={
  share(){const b=S.born,t=`⛰️ ${b.name}\n${b.myth}\n— 할망의 미완성 제주에서 태어난 나만의 오름`;
   if(navigator.share)navigator.share({title:b.name,text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('📋 오름 카드 글을 복사했어요'),()=>toast('오름 카드를 나눌 준비가 됐어요'));else toast('오름 카드를 나눌 준비가 됐어요')},
  rename(){const n=prompt('오름 이름을 지어 주세요 (12자 이내)',S.born.name);if(n&&n.trim()){S.born.name=n.trim().slice(0,12);save();render();toast('할망이 새 이름을 기억할게')}},
- flower(v){S.flowers[v]=!S.flowers[v];save();render();if(S.flowers[v])toast('🌸 꽃을 남겼어요. 주인에게 알림이 가요')}
+ flower(v){S.flowers[v]=!S.flowers[v];save();render();if(S.flowers[v])toast('🌸 꽃을 남겼어요 (예시 · 실제로 전달되지 않아요)')}
 };
 function applyPrefs(){document.documentElement.style.setProperty('--fs',S.big?1.12:1)}
 
