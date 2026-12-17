@@ -30,6 +30,18 @@ button{font:inherit;color:inherit}
 .device.dark #gauge .bar{background:#3C3350}
 #view{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative}
 #view::-webkit-scrollbar{display:none}
+/* 말랑한 3D 느낌: 두툼한 그림자, 눌리는 버튼, 떠 있는 카드 */
+.btn.pri{box-shadow:0 5px 0 #C96A00,0 14px 20px -8px rgba(229,126,16,.75)!important}
+.btn.pri:active{transform:translateY(4px);box-shadow:0 1px 0 #C96A00,0 4px 8px -4px rgba(229,126,16,.7)!important}
+.btn.line{box-shadow:0 4px 0 #E2D6C3}.btn.line:active{transform:translateY(3px);box-shadow:0 1px 0 #E2D6C3}
+.btn.night{box-shadow:0 5px 0 #1B1626}.btn.night:active{transform:translateY(4px);box-shadow:0 1px 0 #1B1626}
+.cd{box-shadow:0 2px 0 #fff inset,0 3px 0 #EFE3D0,0 14px 22px -14px rgba(58,49,72,.45)}
+button.cd:active{transform:translateY(2px)}
+.pick button,.topt button{box-shadow:0 4px 0 #E8DCC9}.pick button.on,.topt button.on{box-shadow:0 4px 0 #E8A55A}
+.say p{box-shadow:0 3px 0 #EFE3D0,0 10px 16px -10px rgba(58,49,72,.4)}
+.tabbar{border-radius:22px 22px 0 0;box-shadow:0 -8px 20px -10px rgba(58,49,72,.35)}
+.tabbar button.on{transform:translateY(-3px)}
+.i3d{width:calc(100% + 36px);margin:-28px -18px 0;height:260px;position:relative;display:grid;place-items:center;font-size:78px;background:radial-gradient(90% 90% at 50% 40%,#cfeaff 0%,#a9dbf5 55%,rgba(169,219,245,0) 100%);border-radius:0 0 40px 40px;overflow:hidden}
 .screen.run{padding:0;gap:0;position:relative}.runhud .say[hidden]{display:none}.runhud{position:absolute;left:10px;right:10px;bottom:10px;flex-direction:column-reverse;z-index:5;pointer-events:none;display:flex;gap:6px;align-items:flex-start}#runchip{background:#FFF6E8e6;color:#9A4A00;font-weight:800;font-size:13px;border-radius:999px;padding:5px 11px;box-shadow:0 2px 8px #0003}.runhud .say{pointer-events:none;box-shadow:0 4px 14px #0004}.screen.run iframe{flex:1;width:100%;min-height:560px;border:0;display:block;background:#1a1a2e}
 .rv{opacity:0;animation:rv .9s ease forwards}@keyframes rv{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .screen{padding:6px 18px 22px;display:flex;flex-direction:column;gap:12px;min-height:100%;animation:in .3s ease}
@@ -229,6 +241,8 @@ textarea{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:14
  <div class="toast" id="toast" role="status"></div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="../shared/island3d.js" defer></script>
 <script src="../config.js"></script>
 <script src="../shared/taste-ai.js"></script>
 <script>
@@ -454,6 +468,7 @@ function render(){
  dev.classList.toggle('dark',DARK.includes(cur.name));
  $('#gauge').classList.toggle('on',S.started&&!['intro','prologue','home','loading','mine','run'].includes(cur.name));
  piece();
+ if(ISL&&cur.name!=='intro'&&cur.name!=='prologue'){ISL.dispose();ISL=null}
  if(AFTER[cur.name])AFTER[cur.name](cur.arg);
  aiFill();
 }
@@ -468,7 +483,8 @@ view.addEventListener('click',e=>{
 const SCREENS={
 /* 0-1 할망의 부름 */
 intro:()=>`
- <div class="isle rv" style="animation-delay:.1s">${isle(300,230,{big:true,extra:`<use href="#halmang" x="-4" y="78" width="140" height="140"/><text x="199" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#FFC46B">비어 있는 한 조각</text>`})}</div>
+ <div class="i3d" id="i3d" aria-hidden="true"></div>
+ <div class="isle rv" id="isleFb" style="animation-delay:.1s">${isle(300,230,{big:true,extra:`<use href="#halmang" x="-4" y="78" width="140" height="140"/><text x="199" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#FFC46B">비어 있는 한 조각</text>`})}</div>
  <h1 class="rv" style="animation-delay:.9s">제주는 아직<br>완성되지 않았어요</h1>
  <div class="rv" style="animation-delay:2.2s">${say('<b>혼저 옵서</b>(어서 오렴)! 기다리고 있었단다. 제주에 한 조각이 아직 비어 있거든.')}</div>
  <p class="rv" style="animation-delay:3.6s">할망이 남긴 마지막 흙 한 줌으로<br>빈 조각을 채워 줄래요?</p>
@@ -478,7 +494,7 @@ intro:()=>`
 
 /* 0-1b 이야기: 왜 걷고 달리고 쉬어야 할까 */
 prologue:(a)=>{const i=Math.max(0,Math.min(PRO.length-1,+a||0)),x=PRO[i],last=i===PRO.length-1,leg=x.k==='전해지는 이야기';return `
- <div class="rv" style="font-size:78px;line-height:1;animation-delay:.05s" aria-hidden="true">${x.i}</div>
+ <div class="i3d" id="i3d" aria-hidden="true">${x.i}</div>
  <div class="rv small" style="animation-delay:.1s;color:#CFC6E0">${i+1} / ${PRO.length}</div>
  <div class="rv story ${leg?'legend':'imag'}" style="text-align:left;color:${leg?'#241D30':'#2B2340'};animation-delay:.2s"><em>${leg?'📜 전해지는 이야기':'✨ 이 앱의 상상'}</em><h2 style="margin:4px 0 6px;font-size:21px;letter-spacing:-.03em;color:#241D30">${x.t}</h2><p style="margin:0;font-size:15.5px;line-height:1.55;color:#241D30!important;opacity:1">${x.p}</p></div>
  <div class="rv" style="animation-delay:1.2s;width:100%">${say(x.q)}</div>
@@ -745,7 +761,17 @@ all:()=>{const mine=S.born?[{name:S.born.name,x:243,y:150,f:0,me:true}]:[];const
 };
 
 /* ===== 동작 ===== */
+let ISL=null;
+function mountIsland(stage,tries){
+ if(ISL){ISL.dispose();ISL=null}
+ const el=document.getElementById('i3d');if(!el)return;
+ if(!window.Island3D||!window.THREE){if((tries||0)<20)setTimeout(()=>mountIsland(stage,(tries||0)+1),300);return}
+ ISL=Island3D.mount(el,stage);
+ if(ISL){const fb=document.getElementById('isleFb');if(fb)fb.style.display='none'}
+}
 const AFTER={
+ intro(){mountIsland(2)},
+ prologue(a){mountIsland(Math.max(0,Math.min(4,+a||0)))},
  tasteRes(){if(AIH.st==='idle')aiAskH()},
  door(){
   const d=$('#door'),ring=$('#ringP');let t0=0,raf=0,done=false;
