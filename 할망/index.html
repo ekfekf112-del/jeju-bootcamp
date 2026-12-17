@@ -322,7 +322,7 @@ async function aiMyth(from,mine){
  if(!TasteAI.on()){MYAI.st='off';return}
  MYAI.st='loading';
  const input={mine,from:from.map(o=>({id:o.id,name:o.name,world:(MYTH[o.id]||{}).world||'',imag:(MYTH[o.id]||{}).imag||'',story:o.story}))};
- const d=await TasteAI.call(input,window.JJ_CONFIG.ai.mythSystemPromptUrl,mythCheck);
+ const d=await TasteAI.call(input,window.JJ_CONFIG.ai.mythSystemPromptUrl,j=>{const r=mythCheck(j);return r&&(!mine.wish||r.myth.includes(mine.wish))?r:null}) /* 소원이 빠진 신화는 쓰지 않고 고정 신화로 대신해요 */;
  if(d&&S.born){S.born.myth=d.myth;S.born.say=d.say;S.born.ai=true;save();MYAI.st='ok'}else MYAI.st='fail';
  if(['birth','card'].includes(stack[stack.length-1].name))render()}
 /* 할망에게 물어보기: 질문 칩 → (연결되면 AI, 아니면 오름 정보로 만든 고정 답) */
@@ -354,7 +354,7 @@ function aiFill(){
  else if(n==='walking'){const o=O(S.cur);if(!o)return;kind='walk';sel='[data-ai=walk]';input={kind,oreum:{name:o.name},step:S.step+1,total:halSteps(o)};key=[kind,o.id,S.step].join()}
  else if(n==='myth'&&!cur.arg&&S.step===1){const o=O(S.cur),m=MYTH[o&&o.id];if(!o)return;kind='rest';sel='.story.imag p';input={kind,oreum:{name:o.name,story:o.story,world:m?m.world:'',imag:m?m.imag:''}};key=[kind,o.id].join()}
  else return;
- const put=t=>{const el=document.querySelector(sel);if(!el||stack[stack.length-1]!==cur)return;el.textContent=t;el.dataset.aiDone='1';el.insertAdjacentHTML('afterend','<span class="small" style="display:block">✨ AI 할망이 지은 말 · 확인 필요</span>')};
+ const put=t=>{const el=document.querySelector(sel);if(!el||stack[stack.length-1]!==cur)return;el.textContent=t;el.dataset.aiDone='1';const tg=document.createElement('span');tg.className='small';tg.style.display='block';tg.textContent='✨ AI 할망이 지은 말 · 확인 필요';el.appendChild(tg)};
  if(SAYC[key]){if(SAYC[key]!=='fail')put(SAYC[key]);return}
  SAYC[key]='fail';
  TasteAI.call(input,window.JJ_CONFIG.ai.saySystemPromptUrl,j=>j&&typeof j.say==='string'&&j.say.trim().length>=5?{say:j.say.trim().slice(0,kind==='rest'?220:100)}:null).then(d=>{if(d){SAYC[key]=d.say;put(d.say)}})}
