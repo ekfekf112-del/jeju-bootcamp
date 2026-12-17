@@ -198,6 +198,7 @@ button.cd:active{transform:scale(.99)}
  <div class="toast" id="toast" role="status"></div>
 </div>
 
+<script src="config.js"></script>
 <script>
 /* ===== 데이터 =====
    오름 정보: ../oreums.json (이름·위치·높이·걷는 시간·계절·이야기·주의)
@@ -308,17 +309,74 @@ const TASTE_Q=[
  {k:'view',t:'어떤 풍경을 보고 싶나요?',say:'눈에 담고 싶은 풍경을 하나만 골라 보세요.',o:[['sunrise','🌅','일출'],['sunset','🌇','노을'],['eok','🌾','억새'],['forest','🌲','숲길'],['sea','🌊','바다 전망']]}
 ];
 const TIME_L={t60:'1시간 안',t120:'1~2시간',t999:'반나절 이상'};
-function tasteRank(){
- const T=S.taste,lv={easy:['쉬움'],mid:['쉬움','보통'],hard:['쉬움','보통','어려움']}[T.walk]||[],lim={t60:60,t120:120,t999:9999}[T.time]||9999,
+function tasteRank(T0){
+ const T=T0||S.taste,lv={easy:['쉬움'],mid:['쉬움','보통'],hard:['쉬움','보통','어려움']}[T.walk]||[],lim={t60:60,t120:120,t999:9999}[T.time]||9999,
   W={solo:'혼자',couple:'커플',family:'가족',friends:'친구'}[T.who],V={sunrise:'일출',sunset:'노을',eok:'억새',forest:'숲길',sea:'바다 전망'}[T.view];
- return OREUMS.filter(o=>o.difficulty&&lv.includes(o.difficulty)&&o.walk.roundTripMin<=lim).map(o=>{
-  let sc=0;const why=[];
-  if((o.companions||[]).includes(W)){sc+=3;why.push({'혼자':'혼자 가기 좋아요','커플':'커플에게 어울려요','가족':'가족에게 어울려요','친구':'친구와 가기 좋아요'}[W])}
-  if((o.moods||[]).some(m=>m.includes(V))||o.seasons.some(x=>(x.season+x.reason).includes(V))){sc+=4;why.push(V+' 좋아요')}
-  if(o.difficulty===lv[lv.length-1]){sc+=1}
+ const WHY={'혼자':'혼자 가기 좋아요','커플':'커플에게 어울려요','가족':'가족에게 어울려요','친구':'친구와 가기 좋아요'};
+ /* 점수 규칙: 풍경이 맞는 오름을 먼저 보여 줘요 (분위기 태그 4점 · 계절 설명에만 있으면 2점) + 동행 3점 + 걷는 힘에 딱 맞으면 1점(오래 걸을 수 있는 사람은 어려운 오름 1.5점).
+    걷는 힘·시간은 점수가 아니라 조건이라, 안 맞는 오름은 아예 빼요. 풍경이 안 맞는 오름은 3곳이 안 채워질 때만 뒤에 붙여요. */
+ const all=OREUMS.filter(o=>o.difficulty&&lv.includes(o.difficulty)&&o.walk.roundTripMin<=lim).map(o=>{
+  let sc=0,view=0;const why=[];
+  if((o.moods||[]).some(m=>m.includes(V))){view=4;why.push(V+' 좋아요')}
+  else if(o.seasons.some(x=>(x.season+x.reason).includes(V))){view=2;why.push(V+'도 볼 수 있어요')}
+  sc+=view;
+  if((o.companions||[]).includes(W)){sc+=3;why.push(WHY[W])}
+  sc+=({easy:{'쉬움':1},mid:{'보통':1},hard:{'어려움':1.5,'보통':.5}}[T.walk]||{})[o.difficulty]||0;
   if(o.rain&&o.rain.possible)sc+=.2;
+  if(!view)why.unshift('풍경은 조금 달라요');
   why.push(o.difficulty+' · 오르기 '+o.walk.toTopMin+'분');
-  return {o,sc,why}}).filter(r=>r.sc>=4).sort((a,b)=>b.sc-a.sc).slice(0,3)}
+  return {o,sc,view,why}}).sort((a,b)=>b.sc-a.sc);
+ const hit=all.filter(r=>r.view),rest=all.filter(r=>!r.view&&r.sc>=3);
+ return hit.concat(rest).slice(0,3)}
+
+/* ===== AI 추천 자리 (연결 설정은 config.js, 고정 지시는 ../prompts/system-prompt.md) =====
+   보내는 것: { system, model?, input:{ taste, oreums } }   받는 것: { summary, recommendations:[{id,reason,course}] }
+   연결 안 함·실패·시간 초과·형식 오류면 규칙 추천(tasteRank)만 보여 줘요. */
+const AICFG=(window.JJ_CONFIG&&window.JJ_CONFIG.ai)||{};
+const aiOn=()=>!!(AICFG.enabled&&AICFG.endpoint);
+const AI={st:'off',data:null,msg:''};
+const aiReset=()=>{AI.st=aiOn()?'idle':'off';AI.data=null;AI.msg=''};
+aiReset();
+const TASTE_LABEL=T=>({who:{solo:'혼자',couple:'커플',family:'가족',friends:'친구'}[T.who],walk:{easy:'가볍게',mid:'적당히',hard:'오래 걸어도 좋게'}[T.walk],time:TIME_L[T.time],view:{sunrise:'일출',sunset:'노을',eok:'억새',forest:'숲길',sea:'바다 전망'}[T.view]});
+function aiInput(T){
+ const pick=o=>{const r={};(AICFG.sendFields||['id','name']).forEach(k=>{if(k in o)r[k]=o[k]});return r};
+ return {taste:Object.assign({who:T.who,walk:T.walk,time:T.time,view:T.view},{labels:TASTE_LABEL(T)}),oreums:OREUMS.map(pick)}}
+/* 답 검사: 목록에 없는 id, 중복, 이상한 길이는 모두 버려요. 쓸 게 없으면 null */
+function aiParse(txt){
+ let j;try{j=JSON.parse(String(txt).replace(/^\s*```(?:json)?\s*|\s*```\s*$/g,''))}catch(e){return null}
+ if(!j||!Array.isArray(j.recommendations))return null;
+ const seen={},max=AICFG.maxRecommendations||3,recs=[];
+ for(const r of j.recommendations){
+  if(!r||typeof r.id!=='string'||!O(r.id)||seen[r.id])continue;
+  if(typeof r.reason!=='string'||typeof r.course!=='string')continue;
+  seen[r.id]=1;recs.push({id:r.id,reason:r.reason.slice(0,120),course:r.course.slice(0,200)});if(recs.length>=max)break}
+ if(!recs.length)return null;
+ return {summary:typeof j.summary==='string'?j.summary.slice(0,100):'',recommendations:recs}}
+async function aiAsk(){
+ if(!aiOn()){AI.st='off';return}
+ AI.st='loading';if(stack[stack.length-1].name==='tasteRes')render();
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),AICFG.timeoutMs||12000);
+ try{
+  const sp=await fetch(AICFG.systemPromptUrl).then(r=>{if(!r.ok)throw 0;return r.text()});
+  const system=sp.includes('\n---\n')?sp.slice(sp.indexOf('\n---\n')+5).trim():sp;
+  const res=await fetch(AICFG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+   body:JSON.stringify({system,model:AICFG.model||undefined,input:aiInput(S.taste)})});
+  if(!res.ok)throw 0;
+  const body=await res.json(),txt=typeof body==='string'?body:(body.text||body.output||JSON.stringify(body));
+  const out=aiParse(typeof body==='object'&&body.recommendations?JSON.stringify(body):txt);
+  if(!out)throw 0;
+  AI.data=out;AI.st='ok'
+ }catch(e){AI.st='fail';AI.msg='AI가 답하지 못해서 규칙으로 골랐어요.'}
+ finally{clearTimeout(tm)}
+ if(stack[stack.length-1].name==='tasteRes')render()}
+function aiCard(){
+ const head=(tag)=>`<div class="top"><span>✨ AI 삼춘 추천</span><span class="tag">${tag}</span></div>`;
+ if(AI.st==='off')return `<div class="cd" style="background:#F6F1E8">${head('연결 안 함')}<div style="font-size:13px;color:var(--basalt-2)">지금은 규칙으로 골라 드려요. AI를 연결하면 추천 이유와 코스 설명이 여기에 나와요.</div></div>`;
+ if(AI.st==='idle')return `<button class="btn pri full" data-do="askAI">✨ AI 삼춘에게 물어보기</button>`;
+ if(AI.st==='loading')return `<div class="cd" role="status">${head('생각 중')}<div style="font-size:13px;color:var(--basalt-2)">삼춘이 오름을 고르고 있어요. 조금만 기다려 주세요.</div></div>`;
+ if(AI.st==='fail')return `<div class="cd" role="status" style="background:#FFF4DC">${head('규칙으로 대신')}<div style="font-size:13px">${AI.msg}</div><button class="btn line sm" data-do="askAI">다시 물어보기</button></div>`;
+ const d=AI.data;
+ return `${d.summary?sam(d.summary):''}${d.recommendations.map((r,n)=>{const o=O(r.id),nw=nowOf(o.id);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>✨ AI ${n+1}순위 · ${o.region}쪽 · ${o.difficulty}</span>${bd(nw.st)}</div><div class="name">${o.name}</div><div style="font-size:13.5px;font-weight:700">${r.reason}</div><div style="font-size:12.5px;color:var(--basalt-2)">🥾 ${r.course}</div></button>`}).join('')}`}
 
 const SCREENS={
 /* 0-1 첫 인사 */
@@ -393,6 +451,8 @@ tasteRes:()=>{
  return `
  <div class="nav">${backBtn}<h1>삼춘이 골라 봤어요</h1></div>
  <div class="wx" style="padding:10px 13px"><div class="s"><b>${W} · ${WK} · ${TIME_L[T.time]||''} · ${V}</b><br>이 조건에 맞는 오름이에요 (예시 추천)</div></div>
+ ${aiCard()}
+ ${AI.st==='ok'?'<div class="h2">규칙으로 고른 결과</div>':''}
  ${sam(list.length?'이 중에서 마음 가는 곳을 눌러 보세요. 지금 붐비는지도 같이 알려 드릴게요.':'딱 맞는 곳이 없네요. 조건을 조금 바꿔 볼까요?')}
  ${list.map((r,n)=>{const o=r.o,nw=nowOf(o.id);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>${n+1}순위 · ${o.region}쪽 · ${o.difficulty}</span>${bd(nw.st)}</div><div class="row"><div class="name">${o.name}</div><span class="sp"></span><span class="tag">왕복 ${o.walk.roundTripMin}분</span></div><div style="font-size:13px;color:var(--basalt-2)">${o.tagline||''}</div><div style="font-size:12.5px;color:var(--gyul-d);font-weight:700">${r.why.join(' · ')}</div></button>`}).join('')}
  <button class="btn line full" data-do="tasteAgain">다시 고를게요</button>
@@ -497,6 +557,7 @@ me:()=>`
  <button class="btn ghost" data-do="reset">처음부터 다시 보기</button>`
 };
 const AFTER={};
+AFTER.tasteRes=()=>{if(AI.st==='idle')aiAsk()};
 
 /* ===== 코스 도우미 ===== */
 function itemName(c){return c.kind==='oreum'?(O(c.id)?.name||'오름'):c.kind==='food'?F(c.id)?.name:c.name}
@@ -523,8 +584,9 @@ const ACTIONS={
  tasteAns(v){const [k,val]=v.split(':'),T=S.taste,i=TASTE_Q.findIndex(q=>q.k===k);T[k]=val;save();
   render();if(i<TASTE_Q.length-1)setTimeout(()=>{if(stack[stack.length-1].name==='taste'&&T.step===i){T.step=i+1;save();render()}},220)},
  tasteBack(){const T=S.taste;if(T.step>0){T.step--;save();render(true)}else back()},
- tasteGo(){if(!S.taste.view)return;go('tasteRes',null,{})},
- tasteAgain(){S.taste={step:0,who:'',walk:'',time:'',view:''};save();go('taste',null,{replace:true})},
+ tasteGo(){if(!S.taste.view)return;aiReset();go('tasteRes',null,{})},
+ askAI(){aiAsk()},
+ tasteAgain(){S.taste={step:0,who:'',walk:'',time:'',view:''};aiReset();save();go('taste',null,{replace:true})},
  pick(v,el){const [k,val]=v.split(':');S[k]=val;save();el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))},
  start(){S.started=true;save();go('home',null,{tab:true});toast('삼춘이 오늘 길을 짜 뒀어요')},
  cond(v){if(v==='car'||v==='bus')S.ride=v;else if(v==='family')S.who=S.who==='family'?'friends':'family';else S.slow=!S.slow;save();render();toast(v==='family'?(S.who==='family'?'아이랑 가시면 화장실 가까운 곳으로 바꿔 드릴게요.':'아이 동반을 껐어요'):v==='slow'?(S.slow?'천천히 걷는 길로 바꿨어요':'보통 속도로 돌렸어요'):v==='bus'?'버스 시간에 맞춰 다시 짰어요':'렌터카 길로 짰어요')},
