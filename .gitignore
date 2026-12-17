@@ -1,3 +1,21 @@
 __pycache__/
 *.pyc
 ~$*.xlsx
+
+# ===== 비밀 정보: 절대 GitHub에 올리지 않아요 =====
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets/
+*.secret
+*.secret.*
+secret*.json
+credentials*.json
+service-account*.json
+# AI 연결 설정을 내 컴퓨터에서만 따로 쓰고 싶을 때
+config.local.js
+*.local.js
