@@ -455,6 +455,12 @@ function restAi(){
  const ids=rk.map(r=>r.o.id);
  TasteAI.call(input,window.JJ_CONFIG.ai.restSystemPromptUrl,j=>j&&ids.includes(j.pick)&&typeof j.advice==='string'&&j.advice.trim().length>=5&&typeof j.reason==='string'&&j.reason.trim()?{pick:j.pick,reason:j.reason.trim().slice(0,80),advice:j.advice.trim().slice(0,240)}:null).then(d=>{
   RAIC[key]=d||'fail';if(RAI.key!==key)return;RAI=d?{key,st:'ok',d}:{key,st:'fail',d:null};if(stack[stack.length-1]===cur)restAiPaint()})}
+/* 추천 카드 그림: images/<오름id>.png 가 있으면 보여 주고(AI로 만든 이미지), 없으면 콘셉트 색 기본 그림 */
+const OIMG_BAD=new Set();
+const oimgDef=(o,h)=>`<svg viewBox="0 0 330 ${h}" width="100%" height="${h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${o.name} 기본 그림" style="display:block;border-radius:14px"><rect width="330" height="${h}" fill="#FFFFFF"/><rect y="${h*.62}" width="330" height="${h*.38}" fill="#2F86B5" opacity=".28"/><circle cx="250" cy="${h*.3}" r="${h*.14}" fill="#FF8A1F"/><path d="M-10 ${h*.8}Q70 ${h*.28} 150 ${h*.5}T340 ${h*.74}V${h}H-10Z" fill="#6E6A72"/><path d="M-10 ${h*.9}Q90 ${h*.55} 190 ${h*.7}T340 ${h*.86}V${h}H-10Z" fill="#8A8590"/></svg>`;
+const oimg=(o,h)=>{h=h||110;const bad=!o.image||OIMG_BAD.has(o.id);
+ return `<figure class="oimg" data-id="${o.id}" data-h="${h}" style="margin:0;display:grid;gap:2px">${bad?oimgDef(o,h):`<img src="../${o.image}" alt="${o.name} 그림" loading="lazy" onerror="oimgFail(this)" style="width:100%;height:${h}px;object-fit:cover;border-radius:14px;display:block;background:#FFF4E5">`}<figcaption class="small" style="font-size:10.5px;text-align:right;color:#8A7F98">${bad?'기본 그림':'AI로 만든 이미지'}</figcaption></figure>`};
+function oimgFail(el){const f=el.closest('.oimg');if(!f)return;const o=O(f.dataset.id);OIMG_BAD.add(f.dataset.id);if(o)f.innerHTML=oimgDef(o,+f.dataset.h)+'<figcaption class="small" style="font-size:10.5px;text-align:right;color:#8A7F98">기본 그림</figcaption>'}
 const SAYC={};
 function aiFill(){
  if(stack[stack.length-1].name==='restRes'){if(TasteAI.on())restAi();return}
@@ -781,7 +787,7 @@ restRes:()=>{
    <div class="small">✨ ${m[1]}</div></div>
   <div class="cd" id="restai" style="gap:8px">${restAiInner()}</div>
   <div class="h2">🧭 이 쉼에 어울리는 오름 3곳</div>
-  ${restRank().map((r,i)=>`<button class="cd" data-go="oreum:${r.o.id}" data-push="1"><div class="top"><span>${i+1}. ${r.o.name}</span><span class="tag">점수 ${r.sc}</span></div><div class="small" style="font-size:13.5px">${r.why.length?r.why.slice(0,2).join(' · '):'조건이 딱 맞진 않지만 가까운 후보예요'}</div></button>`).join('')}
+  ${restRank().map((r,i)=>`<button class="cd" data-go="oreum:${r.o.id}" data-push="1"><div class="top"><span>${i+1}. ${r.o.name}</span><span class="tag">점수 ${r.sc}</span></div>${oimg(r.o,110)}<div class="small" style="font-size:13.5px">${r.why.length?r.why.slice(0,2).join(' · '):'조건이 딱 맞진 않지만 가까운 후보예요'}</div></button>`).join('')}
   <div class="cd" style="gap:6px"><div class="top"><span>📊 점수 규칙</span></div>
    <table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr style="text-align:left;color:#655B74"><th style="padding:3px 4px">내가 고른 것</th><th style="padding:3px 4px">점수</th></tr>${REST_RULES.map(r=>`<tr style="border-top:1px solid var(--line)"><td style="padding:4px">${r[0]}</td><td style="padding:4px">${r[1]}</td></tr>`).join('')}</table>
    <span class="small">조건이 맞을 때마다 더하고, 높은 순서로 3곳을 골라요. 같으면 왕복이 짧은 곳이 먼저예요. 시간·난이도·분위기는 대략값이에요(확인 필요).</span></div>
@@ -796,7 +802,7 @@ tasteRes:()=>{
  ${aiCardH()}
  ${AIH.st==='ok'?'<p class="small" style="margin:2px 0 -4px;font-weight:800">규칙으로 고른 결과</p>':''}
  ${say(list.length?'이 중에서 마음 가는 곳을 눌러 보렴. 쉬는 곳마다 이야기를 들려주마.':'딱 맞는 곳이 없구나. 조건을 조금 바꿔 볼까?')}
- ${list.map((r,n)=>{const o=r.o,sf=safety(o);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>${n+1}순위 · ${o.region}쪽 · ${o.difficulty}</span><span class="bd ${sf}">${SAFE[sf]}</span></div><div class="name">${o.name}</div><div class="small">${o.tagline||''}</div><div style="font-size:12.5px;color:#9A4A00;font-weight:700">${r.why.join(' · ')}</div><div class="small">할망 걸음 ${halSteps(o)} · 왕복 약 ${o.walk.roundTripMin}분(대략)</div></button>`}).join('')}
+ ${list.map((r,n)=>{const o=r.o,sf=safety(o);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>${n+1}순위 · ${o.region}쪽 · ${o.difficulty}</span><span class="bd ${sf}">${SAFE[sf]}</span></div>${oimg(o,120)}<div class="name">${o.name}</div><div class="small">${o.tagline||''}</div><div style="font-size:12.5px;color:#9A4A00;font-weight:700">${r.why.join(' · ')}</div><div class="small">할망 걸음 ${halSteps(o)} · 왕복 약 ${o.walk.roundTripMin}분(대략)</div></button>`}).join('')}
  <button class="btn line full" data-do="tasteAgain">다시 고를게요</button>
  <p class="note">추천은 예시예요. 신화 이야기는 전해지는 이야기가 아니라 이 앱의 상상이에요. ${DISC}</p>`},
 
