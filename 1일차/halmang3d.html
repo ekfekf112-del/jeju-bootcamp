@@ -216,7 +216,8 @@ body.free[data-stage=play] .note{display:none}
  <div id="compass" aria-live="off"><i id="cArrow">↑</i><span><span id="cText">다음 쉬는 곳</span><small id="cSub">가까워요</small></span></div>
  <div id="stam" aria-hidden="true">숨<div><b id="stamB"></b></div></div>
  <div id="minimap" aria-hidden="true"><canvas id="mmap" width="288" height="192"></canvas><small id="orbT">꽃씨 0</small></div>
- <div id="hint">W·A·S·D 이동 · Shift 빨리 · Space 점프(두 번 = 공중제비) · F 꽃 심기 · 화면 끌면 시점 회전</div>
+ <button id="offpath" class="mini" type="button" hidden style="position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:9;background:#f0c060;color:#241805;border-color:#c8902a;font-weight:800;min-height:44px">🧭 길에서 멀어졌어요 · 길로 돌아가기</button>
+ <div id="hint">W·A·S·D 이동 · Shift 빨리 · Space 점프(두 번 = 공중제비) · F 꽃 심기 · 화면 끌면 시점 회전 · 폰은 왼쪽 아래 동그란 조이스틱 · 길에서 멀어지면 돌아가기 버튼이 나와요</div>
 </div>
 <div id="pop" aria-hidden="true"></div>
 <div class="chap" id="chap" aria-hidden="true"><small id="chapK"></small><b id="chapT"></b><span id="chapS"></span></div>
@@ -635,7 +636,7 @@ let C=COURSES.A,cg=null,curve=null,L=1,LM=new T.Vector3();
 let soils=[],flies=[],markers=[],evs=[],creOrder=[0,1,2];
 let t=0.012,speed=0,moving=false,auto=false,fast=false,pace='walk',stage='intro',pauseIdx=0,myth=0,mythTarget=0,phase=0,camMode='orbit',camT=0,newOreum=null,sampleRef=null,restT=0,birthId=0,selSeed=null;
 const spawned=[],others=[],anims=[];
-let PZ=null,pzHome=new T.Vector3(),pzHole=new T.Vector3(),pzDrop=0,pzK=0,view=0,free=true,fp=new T.Vector3(),heading=0,fspd=0,jy=0,vy=0,CP=[],nightT=0,nightV=0,season=0;const K={},joy={x:0,y:0};
+var offT=0;let PZ=null,pzHome=new T.Vector3(),pzHole=new T.Vector3(),pzDrop=0,pzK=0,view=0,free=true,fp=new T.Vector3(),heading=0,fspd=0,jy=0,vy=0,CP=[],nightT=0,nightV=0,season=0;const K={},joy={x:0,y:0};
 let PLAY='run',runPaused=false,pocketOn=false,voiceOn=true,pkT=0,perfAcc=0,perfN=0,perfLow=false;
 /* 달려서 모은 흙·꽃씨·심은 꽃은 다음에도 남아요 */
 const bag=(()=>{try{return Object.assign({soil:0,seeds:0,flowers:[]},JSON.parse(localStorage.getItem('halmang3d-bag')||'{}'))}catch(e){return{soil:0,seeds:0,flowers:[]}}})();
@@ -1133,7 +1134,10 @@ function freeStep(dt){
    pop(`+${g} 꽃씨 🌱${combo>1?' · 콤보 '+combo:''}`);if(combo===5)toast('🔥 콤보 5! 이제 하나에 꽃씨 2개씩 모여요');if(orbGot===orbs.length)toast('🏆 꽃씨를 모두 찾았어요! F키(🌷)로 섬에 심어 보세요')}}
  hintT+=dt;if(hintT>9)$('hint').style.opacity=0;
  let best=1e9,bu=t;for(let i=0;i<CP.length;i++){const q=CP[i],d=(q.x-fp.x)**2+(q.z-fp.z)**2;if(d<best){best=d;bu=i/(CP.length-1)}}
- const nx2=markers[pauseIdx],cap=nx2?nx2.t:.95;if(best<12&&bu>t&&bu<=cap+.03)t=Math.min(bu,cap)}
+ const nx2=markers[pauseIdx],cap=nx2?nx2.t:.95;if(best<36&&bu>t&&bu<=cap+.03)t=Math.min(bu,cap)
+  /* 길에서 멀어지면(약 8칸 이상 3초) 돌아가기 버튼을 보여 줘요. 이야기는 길 위에서 이어져요 */
+  offT=best>64?offT+dt:0;const ob=$('offpath');if(ob)ob.hidden=!(offT>3&&stage==='play')}
+(()=>{const ob=$('offpath');if(!ob)return;ob.addEventListener('click',()=>{if(!(free&&stage==='play'))return;let best=1e9,bi=0;for(let i=0;i<CP.length;i++){const q=CP[i],d=(q.x-fp.x)**2+(q.z-fp.z)**2;if(d<best){best=d;bi=i}}const q=CP[bi];fp.x=q.x;fp.z=q.z;fspd=0;offT=0;ob.hidden=true;toast('🧭 길로 돌아왔어요. 이야기는 길을 따라 이어져요')})})();
 const clock=new T.Clock();const tmpC=new T.Color();
 function drawMini(){const c=$('mmap'),x=c.getContext('2d'),W=c.width,Hh=c.height,mx=v=>W/2+v/60*W*.46,mz=v=>Hh/2+v/38*Hh*.46;x.clearRect(0,0,W,Hh);
  x.fillStyle='#2f86b5';x.globalAlpha=.55;x.fillRect(0,0,W,Hh);x.globalAlpha=1;x.fillStyle='#8fc77a';x.beginPath();x.ellipse(W/2,Hh/2,W*.46,Hh*.46,0,0,7);x.fill();
