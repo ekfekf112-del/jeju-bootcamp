@@ -10,10 +10,12 @@ raw = sys.stdin.buffer.read().decode('utf-8', 'replace')  # Windows 에서도 �
 try: d = json.loads(raw.strip().strip('`').removeprefix('json').strip())
 except Exception as e: print('ERROR: JSON이 아니에요', str(e).encode('ascii','replace').decode()); sys.exit(1)
 errs = []
-if 'myth' in d or 'answer' in d:  # 할망 앱의 신화·물어보기 답
+if 'myth' in d or 'answer' in d or ('say' in d and 'recommendations' not in d):  # 할망 앱의 신화·물어보기 답
     if 'myth' in d:
         if not isinstance(d.get('myth'), str) or not 10 <= len(d['myth']) <= 200: errs.append('myth 는 10~200자 글자여야 해요')
         if not isinstance(d.get('say', ''), str) or len(d.get('say', '')) > 80: errs.append('say 는 80자 이내')
+    elif 'answer' not in d:  # 한마디: {say}
+        if not isinstance(d.get('say'), str) or not 5 <= len(d['say']) <= 220: errs.append('say 는 5~220자 글자여야 해요')
     else:
         if not isinstance(d.get('answer'), str) or not 5 <= len(d['answer']) <= 200: errs.append('answer 는 5~200자 글자여야 해요')
     if errs: print('ERROR:\n' + '\n'.join(errs)); sys.exit(1)
