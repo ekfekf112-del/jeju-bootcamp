@@ -385,20 +385,20 @@ const REST_RULES=[
  ['쉴 시간 3분','왕복 30분 이하 +3 · 60분 이하 +1'],
  ['쉴 시간 10분','왕복 60분 이하 +3 · 90분 이하 +1'],
  ['쉴 시간 30분','왕복 120분 이하 +3'],
- ['다리가 무겁거나 숨이 참','난이도 쉬움 +3 · 어려움 −3'],
+ ['다리가 무겁거나 숨이 참','난이도 쉬움 +3 · 어려움 −3 · 해발 300m 초과 −2'],
  ['덥거나 추움','해발 200m 이하 +2 (오르내림이 적어요)'],
- ['지쳤어요','난이도 쉬움 +2'],
+ ['지쳤어요','난이도 쉬움 +2 (몸 상태 점수와 겹치면 한 번만)'],
  ['답답해요','바다·한라산 전망, 탁 트인 곳 +3'],
  ['설레요','일출·노을·사진 명소·분화구 +3'],
  ['평온해요','한적함·숲길·산책길·능선 산책 +3']];
 function restRank(){
  const t=RS.time,[a,b]=RT[t]||[60,90];
  return OREUMS.map(o=>{let sc=0;const why=[],rt=o.walk.roundTripMin;
-  if(rt<=a){sc+=3;why.push(`왕복 ${rt}분이라 짧게 쉬며 다녀오기 좋아요`)}else if(rt<=b){sc+=1;why.push(`왕복 ${rt}분으로 조금 걸려요`)}
-  if(RS.body==='legs'||RS.body==='breath'){if(o.difficulty==='쉬움'){sc+=3;why.push('난이도 쉬움이라 몸에 덜 부담돼요')}else if(o.difficulty==='어려움'){sc-=3}}
-  if(RS.body==='hot'&&o.height.elevationM<=200){sc+=2;why.push(`해발 ${o.height.elevationM}m로 낮아서 오르내림이 적어요`)}
-  if(RS.mood==='tired'&&o.difficulty==='쉬움'){sc+=2;why.push('쉬움 난이도라 지친 날에 좋아요')}
   const mt=(MD[RS.mood]||[]).find(m=>o.moods.includes(m));if(mt){sc+=3;why.push(`'${mt}' 분위기가 지금 기분에 어울려요`)}
+  if(rt<=a){sc+=3;why.push(`왕복 ${rt}분이라 부담 없이 다녀와요`)}else if(rt<=b){sc+=1;why.push(`왕복 ${rt}분으로 조금 걸려요`)}
+  if(RS.body==='legs'||RS.body==='breath'){if(o.difficulty==='쉬움'){sc+=3;why.push('난이도 쉬움이라 몸에 덜 부담돼요')}else if(o.difficulty==='어려움'){sc-=3}if(o.height.elevationM>300){sc-=2;why.push(`해발 ${o.height.elevationM}m라 오르막이 부담될 수 있어요`)}}
+  if(RS.body==='hot'&&o.height.elevationM<=200){sc+=2;why.push(`해발 ${o.height.elevationM}m로 낮아서 오르내림이 적어요`)}
+  if(RS.mood==='tired'&&o.difficulty==='쉬움'&&RS.body!=='legs'&&RS.body!=='breath'){sc+=2;why.push('쉬움 난이도라 지친 날에 좋아요')}
   return {o,sc,why}}).sort((x,y)=>y.sc-x.sc||x.o.walk.roundTripMin-y.o.walk.roundTripMin).slice(0,3)}
 let RS={step:0,mood:'',time:'',body:''};
 const TASTE_Q=[
