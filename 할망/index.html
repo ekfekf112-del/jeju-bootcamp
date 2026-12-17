@@ -618,6 +618,7 @@ launch:()=>`
  <div class="rv" style="animation-delay:.25s;width:100%">${say('저 길을 따라 걸으며 숨을 고르는 자리마다 흙이 내려앉는단다. <b>빈 조각</b>을 함께 채워 보자꾸나.')}</div>
  <span class="sp"></span>
  <button class="btn pri full" data-do="startRun">🏃 섬을 달리러 갈게요</button>
+ <button class="btn line full" data-do="tasteStart" style="border-color:#FF8A1F;color:#9A4A00;background:#FFF4E5">🧭 나에게 맞는 오름 먼저 찾기 (질문 4개 · 1분)</button>
  <button class="btn line full" data-do="startHome">🏡 할망의 집부터 볼래요</button>
  <p class="note">걸을 땐 길을 보고, 날씨가 나쁜 날엔 쉬어요.</p>`,
 
@@ -651,12 +652,12 @@ home:()=>{
  ${say(S.born?`네 <b>${S.born.name}</b>에 오늘도 바람이 머물다 갔단다.`:p>=100?'흙이 다 모였구나! 이제 씨앗을 심으러 가자.':pl?`${TIMES[S.plan.when][1]}에 <b>${pl.name}</b> 가기로 했지? 할망이 부를게.`:S.weather==='good'?'오늘은 바람이 순하구나. 오름 하나 <b>천천히</b> 다녀오렴.':S.weather==='rain'?'비 오는 동안엔 집에서 <b>이야기</b> 듣고, 그치면 나가자꾸나.':'오늘은 바람이 세구나. 능선 말고 짧은 길로 가자.')}
  ${pl&&!S.born&&p<100?`<div class="cd" style="gap:8px;border-color:#F3D9B5;background:#FFF9F0"><div class="top"><span>📅 오늘의 길</span><span>${S.plan.notify?'🔔 비 그치면 알림':''}</span></div><div class="row"><div class="thumb" style="width:52px;height:52px">${art(pl,52,52)}</div><div style="flex:1"><div class="name">${pl.name}</div><div class="small">${TIMES[S.plan.when][2]} · 할망 걸음 ${halSteps(pl)} · 왕복 약 ${pl.walk.roundTripMin}분</div></div></div><div class="two"><button class="btn pri sm" data-do="startWalk" data-v="${pl.id}">지금 출발할게요</button><button class="btn line sm" data-go="later:${pl.id}" data-push="1">시간 바꾸기</button></div></div>`:''}
  ${pl&&!S.born&&p<100?'':p>=100&&!S.born?`<button class="btn pri full" data-go="seed" data-push="1">씨앗 심으러 갈게요 🌱</button>`:next&&!S.born?(badDay()?`<button class="btn pri full" data-go="gate">🏠 숙소에서 할망 이야기 들을게요</button>`:`<button class="btn pri full" data-go="oreum:${next.id}" data-push="1">오늘은 ${next.name}에서 흙 모을게요</button>`):`<button class="btn pri full" data-go="${S.born?'all':'soil'}">${S.born?'모두의 제주 보러 갈게요':'흙 모으러 갈게요'}</button>`}
+ <button class="cd" data-do="tasteStart" style="flex-direction:row;gap:12px;align-items:center;border-color:var(--tang);background:var(--tang-l)"><div style="font-size:30px" aria-hidden="true">🧭</div><div style="flex:1"><b style="font-size:16px">내게 맞는 오름 찾기</b><div class="small">질문 4개 · 1분이면 된단다</div></div><span style="color:#9A4A00;font-weight:800">시작 →</span></button>
  <button class="cd" data-go="mine" style="gap:8px"><div class="top"><span>🧩 제주의 마지막 한 조각</span><b style="color:#9A4A00;font-size:15px">${p}%</b></div>
   <div class="row" style="gap:8px">${soilDots()}<span class="small">${S.born?'빈 조각에 네 오름이 태어났어요':'쉬어 갈 때마다 바구니가 차요'}</span></div></button>
  ${dolCard()}
  ${chapCard()}
  ${bridgeCard()}
- <button class="cd" data-do="tasteStart" style="flex-direction:row;gap:12px;align-items:center;border-color:var(--tang);background:var(--tang-l)"><div style="font-size:30px" aria-hidden="true">🧭</div><div style="flex:1"><b style="font-size:16px">내게 맞는 오름 찾기</b><div class="small">질문 4개 · 1분이면 된단다</div></div><span style="color:#9A4A00;font-weight:800">시작 →</span></button>
  <button class="wx" data-go="weather" data-push="1" style="border:0;cursor:pointer;text-align:left;width:100%"><span class="n">${w[0]}</span><span style="flex:1"><b>오늘 걸어도 될까? · ${w[1]}</b><span class="small">${w[2]} · 예시</span></span><span class="bd ${w[3]}">${SAFE[w[3]]}</span></button>
  <div class="cd"><div class="top"><span>📜 오늘의 할망 미션</span><span>${ms.filter(m=>m[0]).length}/3</span></div>${ms.map(([d,t])=>`<div class="mission ${d?'done':''}"><i>${d?'✓':''}</i>${t}</div>`).join('')}</div>
   <p class="note">내 걸음: ${WALKS[S.walk][0]} ${WALKS[S.walk][1]}</p>
@@ -701,6 +702,7 @@ resume:()=>`
  <div class="cd rv" style="animation-delay:.5s;width:100%"><div class="top"><span>🧩 지난번 기록</span><span class="tag">${pct()}%</span></div><div class="small">흙 ${S.soil}줌${S.born?' · 내 오름이 태어났어요':''} · ${chapNow().t}</div></div>
  <span class="sp"></span>
  <button class="btn pri full" data-do="resume">▶ 이어서 여행하기</button>
+ <button class="btn line full" data-do="tasteStart" style="border-color:#FF8A1F;color:#9A4A00;background:#FFF4E5">🧭 나에게 맞는 오름 먼저 찾기 (질문 4개 · 1분)</button>
  <button class="btn line full" data-do="newStart">↺ 처음부터 시작하기</button>
  <p class="note">처음부터 하면 지금까지의 기록이 지워져요.</p>`,
 
@@ -832,6 +834,7 @@ trip:()=>{const first=!S.visited.length;return `
  <div class="nav"><h1>신화 여행</h1></div>
  ${dolCard()}
  ${say(first?'처음이면 <b>세 곳 중 하나</b>만 골라 보렴. 나머지는 천천히 가도 된단다.':'오늘은 어느 신화를 따라가 볼까? 움직여서 길을 열고, <b>멈춰서</b> 흙을 받자꾸나.')}
+ <button class="btn pri full" data-do="tasteStart">🧭 나에게 맞는 오름 찾기 (질문 4개 · 1분)</button>
  <div class="cd" style="gap:8px"><div class="top"><span>이 여행은 이렇게 흘러요</span></div>
   <div style="display:grid;gap:6px;font-size:14px">
    <div><b>🏃 RUN</b> 달리기 · 3D 섬을 마음껏 달려요 (게임)</div>
@@ -843,7 +846,6 @@ trip:()=>{const first=!S.visited.length;return `
  ${COURSES.map(c=>{const o=c.id&&O(c.id),done=o&&S.visited.includes(o.id);return `<button class="cd" data-go="${o?'oreum:'+o.id:'course:'+c.key}" data-push="1"><div class="top"><span>${c.icon} ${c.tag}</span>${done?'<span class="bd safe">다녀왔어요</span>':''}</div><div class="name">${c.name}</div><div style="font-size:14px">${c.line}</div><span class="small">이 앱의 상상 · 실제 시간·거리·출입은 가기 전에 확인하세요</span></button>`}).join('')}
  <button class="btn pri full" data-go="run">🏃 3D 섬 달리기 (게임)</button>
  <button class="btn line full" data-go="gate">⏸ 멈춤의 문</button>
- <button class="btn line full" data-do="tasteStart">🧭 내게 맞는 오름 골라 주렴 (질문 4개)</button>
  <button class="btn line full" data-do="restStartQ">🌿 지금 마음에 맞는 쉼 처방 (질문 3개)</button>
  <button class="btn ghost" data-go="soil">추가 탐험 · 나머지 오름 보기</button>
  <div class="cd" style="gap:8px"><div class="top"><span>게임과 실제 여행은 달라요</span></div><div style="display:grid;gap:6px;font-size:13.5px"><div>🎮 <b>가상 게임 탐험</b> · 3D 섬을 달리는 게임이에요. 실제 길이나 거리와 상관없고, 집에서도 해요.</div><div>🥾 <b>실제 여행</b> · 안전이 먼저예요. 걷는 동안 화면을 만지지 않고, <b>안전한 쉼터에 멈춘 뒤에만</b> 앱을 봐요.</div></div></div>
