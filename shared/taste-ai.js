@@ -64,5 +64,20 @@ window.TasteAI = (function () {
       return parse(body && body.recommendations ? body : (typeof body === 'string' ? body : (body.text || body.output || '')), oreums);
     } catch (e) { return null; } finally { clearTimeout(tm); }
   }
-  return { rank, parse, ask, on, labels, WHO, VIEW, WALK, TIME };
+  /* 범용 호출: 고정 지시 + 입력 → 답(JSON 객체). 연결 안 함·실패·시간 초과면 null */
+  async function call(input, systemUrl, check) {
+    if (!on()) return null;
+    const c = cfg(), ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), c.timeoutMs || 12000);
+    try {
+      const sp = await fetch(systemUrl).then(r => { if (!r.ok) throw 0; return r.text(); });
+      const system = sp.includes('\n---\n') ? sp.slice(sp.indexOf('\n---\n') + 5).trim() : sp;
+      const res = await fetch(c.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
+        body: JSON.stringify({ system, model: c.model || undefined, input }) });
+      if (!res.ok) throw 0;
+      let b = await res.json(); if (b && typeof b.text === 'string') b = b.text;
+      if (typeof b === 'string') b = JSON.parse(b.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, ''));
+      return check(b);
+    } catch (e) { return null; } finally { clearTimeout(tm); }
+  }
+  return { rank, parse, ask, call, on, labels, WHO, VIEW, WALK, TIME };
 })();

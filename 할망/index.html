@@ -316,6 +316,15 @@ const TASTE_Q=[
  {k:'time',t:'시간은 얼마나 있나요?',say:'다녀오는 시간까지 헤아려서 골라 주마.',o:[['t60','⏱️','1시간 안에','왕복 60분 이하'],['t120','🕑','1~2시간','왕복 120분 이하'],['t999','🌤️','반나절 이상','시간은 넉넉해요']]},
  {k:'view',t:'어떤 풍경을 보고 싶나요?',say:'눈에 담고 싶은 풍경을 하나만 골라 보렴.',o:[['sunrise','🌅','일출'],['sunset','🌇','노을'],['eok','🌾','억새'],['forest','🌲','숲길'],['sea','🌊','바다 전망']]}
 ];
+const MYAI={st:'off'}; // 나만의 오름 신화: off(연결 안 함)|loading|ok|fail
+const mythCheck=j=>j&&typeof j.myth==='string'&&j.myth.trim().length>=10?{myth:j.myth.trim().slice(0,200),say:typeof j.say==='string'?j.say.trim().slice(0,80):''}:null;
+async function aiMyth(from,mine){
+ if(!TasteAI.on()){MYAI.st='off';return}
+ MYAI.st='loading';
+ const input={mine,from:from.map(o=>({id:o.id,name:o.name,world:(MYTH[o.id]||{}).world||'',imag:(MYTH[o.id]||{}).imag||'',story:o.story}))};
+ const d=await TasteAI.call(input,window.JJ_CONFIG.ai.mythSystemPromptUrl,mythCheck);
+ if(d&&S.born){S.born.myth=d.myth;S.born.say=d.say;S.born.ai=true;save();MYAI.st='ok'}else MYAI.st='fail';
+ if(['birth','card'].includes(stack[stack.length-1].name))render()}
 const AIH={st:'off',data:null};
 const aiReset=()=>{AIH.st=TasteAI.on()?'idle':'off';AIH.data=null};aiReset();
 async function aiAskH(){
@@ -603,6 +612,7 @@ card:()=>{const b=S.born;return `
   <div class="pic">${art({id:'mine-'+b.seed,height:{relativeM:120,elevationM:300},seasons:b.seed==='wind'?[{season:'가을'}]:[]},354,170,b.seed==='moon')}</div>
   <div class="row"><h2>${b.name}</h2><span class="sp"></span><span class="tag myth">할망의 상상</span></div>
   <p style="margin:0;font-size:14.5px">${b.myth}</p>
+  ${MYAI.st==="loading"?'<p class="small" role="status" style="margin:0">✨ AI 할망이 네 오름의 신화를 쓰는 중이란다…</p>':b.ai?'<p class="small" style="margin:0">✨ AI 할망이 지은 신화 (이 앱의 상상 · 확인 필요)</p>':MYAI.st==="fail"?'<p class="small" style="margin:0">AI가 답하지 못해 기본 신화를 보여 드려요.</p>':''}
   <div class="meta"><span>🌱 ${b.date} 태어남</span><span>🧺 흙 ${b.soil}줌</span><span>🫧 ${b.rests}번 쉼</span><span>${SEEDS[b.seed][0]} ${SEEDS[b.seed][1]}</span></div>
  </div>
  ${say('이 이름, 할망이 <b>오래 기억하마.</b>')}
@@ -677,9 +687,10 @@ const ACT={
   const from=S.visited.map(O).filter(Boolean),last=from[from.length-1];
   const suf=S.firefly>=3?'반딧불':S.rests>=5?'쉼표':S.walk==='runner'?'바람길':S.walk==='family'?'꼬마':'';
   const name=SEEDS[S.seed][2]+suf+'오름';
-  const myth=`${from.map(o=>o.name).join(', ')}에서 모은 흙 ${S.soil}줌에 '${SEEDS[S.seed][1]}'${S.seed==='wish'&&S.wish?`("${S.wish}")`:''}을 담아 태어난 오름. ${S.rests}번 쉬어 간 걸음이 굼부리가 되었고, ${last?MYTH[last.id]?.world+'의 빛이 꼭대기에 남았단다.':''}`;
+  const myth=`${from.map(o=>o.name).join(', ')}에서 모은 흙 ${S.soil}줌에 '${SEEDS[S.seed][1]}'${S.seed==='wish'&&S.wish?`("${S.wish}")`:''}을 담아 태어난 오름. ${S.rests}번 쉬어 간 걸음이 굼부리가 되었고, ${last&&MYTH[last.id]?MYTH[last.id].world+'의 빛이 꼭대기에 남았단다.':''}`;
   S.born={name,myth,seed:S.seed,soil:S.soil,rests:S.rests,date:new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric'})};
   save();go('birth',null,{replace:true});
+  aiMyth(from,{name,seed:S.seed,seedLabel:SEEDS[S.seed][1],wish:S.seed==='wish'?S.wish:'',soil:S.soil,rests:S.rests,walk:S.walk});
  },
  share(){const b=S.born,t=`⛰️ ${b.name}\n${b.myth}\n— 할망의 미완성 제주에서 태어난 나만의 오름`;
   if(navigator.share)navigator.share({title:b.name,text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('📋 오름 카드 글을 복사했어요'),()=>toast('오름 카드를 나눌 준비가 됐어요'));else toast('오름 카드를 나눌 준비가 됐어요')},
@@ -693,7 +704,7 @@ function tick(){const d=new Date();$('#clock').textContent=d.getHours()+':'+Stri
 tick();setInterval(tick,30000);applyPrefs();
 function load(again){
  LOADING=true;if(!again){stack=[{name:'loading'}];render()}
- fetch('../oreums.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{OREUMS=d.oreums;DISC=d.disclaimer||'';LOADERR=false}).catch(()=>{LOADERR=true}).finally(()=>{
+ fetch('../shared/halmang-extra.json').then(r=>r.ok?r.json():null).then(x=>{if(x)x.myths.forEach(m=>{if(!MYTH[m.id])MYTH[m.id]={world:m.world,glow:'#FFD3A0',icon:'✨',imag:m.imag}})}).catch(()=>{}).then(()=>fetch('../oreums.json').then(r=>{if(!r.ok)throw 0;return r.json()})).then(d=>{OREUMS=d.oreums;DISC=d.disclaimer||'';LOADERR=false}).catch(()=>{LOADERR=true}).finally(()=>{
   LOADING=false;if(S.cur&&!O(S.cur))S.cur=null;
   if(again){render();toast(LOADERR?'아직 못 찾았어요. 조금 뒤에 다시 해 보세요':'흙자리를 찾았어요');return}
   stack=[{name:S.started?'home':'intro'}];history.replaceState({},'');render();
