@@ -43,6 +43,10 @@ button.cd:active{transform:translateY(2px)}
 .tabbar button.on{transform:translateY(-3px)}
 .i3d{width:calc(100% + 36px);margin:-28px -18px 0;height:260px;position:relative;display:grid;place-items:center;font-size:78px;background:linear-gradient(180deg,#7fd6ff 0%,#bdeeff 70%,#e8fbff 100%);border-radius:0 0 40px 40px;box-shadow:0 10px 24px -14px rgba(40,120,180,.6);overflow:hidden}
 .screen.run{padding:0;gap:0;position:relative}.runhud .say[hidden]{display:none}.runhud{position:absolute;left:10px;right:10px;bottom:10px;flex-direction:column-reverse;z-index:5;pointer-events:none;display:flex;gap:6px;align-items:flex-start}#runchip{background:#FFF6E8e6;color:#9A4A00;font-weight:800;font-size:13px;border-radius:999px;padding:5px 11px;box-shadow:0 2px 8px #0003}.runhud .say{pointer-events:none;box-shadow:0 4px 14px #0004}.screen.run iframe{flex:1;width:100%;min-height:560px;border:0;display:block;background:#1a1a2e}
+.pcard{background:#fff;border-radius:16px;padding:8px 8px 12px;box-shadow:0 10px 24px -10px rgba(60,40,20,.45);transform:rotate(-1deg)}.pcard .pic{border-radius:10px;overflow:hidden;line-height:0}.pcard .pcm{padding:10px 6px 0;display:grid;gap:6px;font-size:14px}.pcard .stamp{justify-self:end;border:2px dashed #C9885A;color:#9A4A00;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:800;transform:rotate(3deg)}
+.mw svg{display:block}@keyframes m-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}@keyframes m-fly{0%{transform:translate(-40px,8px)}100%{transform:translate(400px,-10px)}}@keyframes m-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes m-rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-120px);opacity:0}}@keyframes m-tw{0%,100%{opacity:.25}50%{opacity:1}}@keyframes m-wave{0%{transform:translateX(0)}100%{transform:translateX(-44px)}}@keyframes m-flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.35)}}
+.m-sway{transform-box:fill-box;transform-origin:50% 100%;animation:m-sway 2.6s ease-in-out infinite}.m-fly{animation:m-fly 9s linear infinite}.m-bob{animation:m-bob 2.4s ease-in-out infinite}.m-rise{transform-box:fill-box;animation:m-rise 6s ease-in infinite}.m-tw{animation:m-tw 2.2s ease-in-out infinite}.m-wave{animation:m-wave 3.5s linear infinite}.m-flap{transform-box:fill-box;transform-origin:50% 50%;animation:m-flap .7s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.m-sway,.m-fly,.m-bob,.m-rise,.m-tw,.m-wave,.m-flap{animation:none}}
 .rv{opacity:0;animation:rv .4s ease forwards}@keyframes rv{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .screen{padding:6px 18px 22px;display:flex;flex-direction:column;gap:12px;min-height:100%;animation:in .18s ease}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -273,6 +277,27 @@ const dolCard=(mood,extra)=>{mood=mood||dolMood();const t=(DOLTXT[mood]||DOLTXT.
 /* 쉼터에서 만나는 무작위 신화 사건 (모두 이 앱의 상상) */
 const EVENTS=[['🌬️','바람이 잠깐 멈췄어요','바람이 숨을 고르는 순간, 풀잎 소리가 노래처럼 들린대요.','surprised'],['🐚','숨비소리가 들려요','멀리서 해녀의 휘파람 같은 숨소리가 들린 것 같아요.','surprised'],['🌕','달빛 조각이 내려앉았어요','할망이 흘린 달빛 한 조각이 돌 위에 반짝여요.','surprised'],['🪨','돌 하나가 따뜻해요','돌콩이가 앉은 돌이 햇볕을 머금어 따뜻해졌어요.','happy'],['🦋','나비가 돌콩이 머리에 앉았어요','가만히 있는 자에게만 나비가 내려앉는다고 해요.','surprised'],['🍊','귤 향기가 스쳐요','어디선가 감귤 향기가 바람에 실려 왔어요.','happy']];
 let CURREV=null;
+const MOMENTS=[['sunset','🌅','노을이나 일출을 본 순간'],['wind','🌬️','바람이 잠깐 멈춘 순간'],['rest','🫧','쉬면서 숨을 고른 순간'],['together','🧑‍🤝‍🧑','함께한 사람과 웃은 순간'],['small','🍊','길에서 만난 작은 것']];
+const MOMLINE={sunset:'하늘이 물들던 그 순간이 꼭대기에 노을빛으로 남았단다.',wind:'바람이 멈춘 그 순간이 이 오름의 고요가 되었단다.',rest:'숨을 고르던 그 순간이 굼부리 깊은 곳에 고였단다.',together:'함께 웃던 소리가 오름 기슭에 꽃으로 피었단다.',small:'길에서 만난 작은 것이 이 오름의 첫 손님이 되었단다.'};
+const momentLine=m=>m&&MOMLINE[m.key]?MOMLINE[m.key]+(m.text?` "${m.text}"`:''):'';
+/* 나만의 오름 그림: 바람·바다·달빛·소원마다 지형, 색, 식물, 생명체, 움직임이 달라요 (이 앱의 상상) */
+function mineArt(b,w,h){const k=(b&&b.seed)||'wind',m=b&&b.moment&&b.moment.key;
+ const T={wind:['#C9F0EA','#EEF9E2','#86D39A','#3E9B6A'],sea:['#A9E0FF','#E6F8FF','#5FC7B5','#2F8F8A'],moon:['#1C2658','#6A6AA8','#9FB3E6','#5A6FB5'],wish:['#FFC9A0','#FFE6EF','#FFB05A','#E8703A']}[k];
+ const land={wind:'M-10 160 Q70 150 140 96 Q200 46 364 122 L364 180 L-10 180Z',sea:'M-10 142 Q110 62 240 98 L364 118 L364 180 L-10 180Z',moon:'M50 160 Q177 14 304 160Z',wish:'M84 160 Q150 96 177 22 Q204 96 270 160Z'}[k];
+ let o=`<svg viewBox="0 0 354 170" width="${w||354}" height="${h||170}" role="img" aria-label="${b?b.name:'나만의 오름'}" style="display:block"><defs><linearGradient id="mg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T[0]}"/><stop offset="1" stop-color="${T[1]}"/></linearGradient><linearGradient id="ml${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T[2]}"/><stop offset="1" stop-color="${T[3]}"/></linearGradient></defs><rect width="354" height="170" fill="url(#mg${k})"/>`;
+ if(k==='moon'){o+=`<circle cx="270" cy="38" r="22" fill="#FFFBE6" class="m-tw" style="animation-duration:4s"/><circle cx="262" cy="34" r="22" fill="#1C2658" opacity=".0"/>`+[[30,24],[70,50],[120,18],[160,40],[220,22],[320,60],[300,18]].map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="1.8" fill="#fff" class="m-tw" style="animation-delay:${i*.3}s"/>`).join('')}
+ if(m==='sunset')o+=`<circle cx="60" cy="118" r="26" fill="#FFB347" opacity=".85"/>`;
+ if(m==='wind')o+=[30,52,74].map((y,i)=>`<path d="M${20+i*30} ${y}q20-8 40 0t40 0" stroke="#fff" stroke-width="2.2" fill="none" opacity=".75" stroke-linecap="round" class="m-tw" style="animation-delay:${i*.4}s"/>`).join('');
+ if(m==='rest')o+=[[40,140],[58,128],[48,112]].map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${5-i}" fill="#fff" opacity=".7" class="m-rise" style="animation-delay:${i*1.4}s"/>`).join('');
+ if(m==='together')o+=`<path d="M300 40c-6-10-18 0-8 10l8 8 8-8c10-10-2-20-8-10Z" fill="#FF8FA3" class="m-bob"/><path d="M322 56c-4-7-12 0-5 7l5 5 5-5c7-7-1-14-5-7Z" fill="#FFB3C0" class="m-bob" style="animation-delay:.5s"/>`;
+ if(m==='small')o+=`<circle cx="40" cy="150" r="7" fill="#FF8A1F"/><path d="M40 143q2-6 7-6" stroke="#4E8F3A" stroke-width="2" fill="none"/>`;
+ if(k==='sea'){o+=`<rect y="128" width="354" height="42" fill="#3FB6D8"/><g class="m-wave" opacity=".85">${Array.from({length:12},(_,i)=>`<path d="M${i*44-44} 142q11-9 22 0t22 0" stroke="#fff" stroke-width="2.4" fill="none"/>`).join('')}</g>`}
+ o+=`<path d="${land}" fill="url(#ml${k})"/>`;
+ if(k==='sea')o+=`<path d="M240 98L364 118V180H250Z" fill="#2A6F73" opacity=".55"/>`+[[30,138],[70,142],[300,126]].map(q=>`<ellipse cx="${q[0]}" cy="${q[1]}" rx="9" ry="6" fill="#2B2B31"/>`).join('')+`<ellipse cx="206" cy="134" rx="14" ry="7" fill="#7BB86F" class="m-bob"/><circle cx="222" cy="130" r="5" fill="#8CC97E" class="m-bob"/>`+[[110,98],[150,92],[190,100]].map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="#FFE27A"/>`).join('');
+ if(k==='wind')o+=[[120,110],[150,98],[180,86],[210,94],[240,104],[270,116]].map((q,i)=>`<path d="M${q[0]} ${q[1]+14}q2-12 8-16-1 9 3 16Z" fill="#2F8A55" class="m-sway" style="animation-delay:${i*.25}s"/>`).join('')+`<g class="m-fly"><path d="M0 30q6-8 12 0M12 30q6-8 12 0" stroke="#2B4F6B" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`;
+ if(k==='moon')o+=`<ellipse cx="177" cy="70" rx="30" ry="9" fill="#BFD4FF"/><ellipse cx="170" cy="69" rx="9" ry="3" fill="#FFFBE6" opacity=".9"/>`+[[110,120],[140,132],[220,128],[250,140]].map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="#FFFBE6" class="m-tw" style="animation-delay:${i*.4}s"/>`).join('')+`<g class="m-bob"><ellipse cx="205" cy="60" rx="9" ry="11" fill="#CDBF9C"/><circle cx="201" cy="56" r="3" fill="#fff"/><circle cx="209" cy="56" r="3" fill="#fff"/><circle cx="201" cy="56" r="1.4" fill="#222"/><circle cx="209" cy="56" r="1.4" fill="#222"/><path d="M197 49l-2-6 6 3M213 49l2-6-6 3" fill="#CDBF9C"/></g>`;
+ if(k==='wish'){o+=`<g class="m-bob"><rect x="170" y="8" width="14" height="18" rx="4" fill="#FF5A3C"/><rect x="173" y="12" width="8" height="8" rx="2" fill="#FFE27A"/></g>`+[[110,130,'#FF7AA8'],[140,118,'#FFD84A'],[220,120,'#FF7AA8'],[250,134,'#FFD84A'],[190,100,'#FF7AA8']].map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="4.5" fill="${q[2]}"/><circle cx="${q[0]}" cy="${q[1]}" r="1.6" fill="#fff"/>`).join('')+[40,300,330].map((x,i)=>`<g class="m-rise" style="animation-delay:${i*1.8}s"><rect x="${x}" y="140" width="9" height="12" rx="3" fill="#FFB347"/></g>`).join('')+`<g class="m-fly" style="animation-duration:12s"><g class="m-flap"><path d="M0 60q8-10 12 0-4 8-12 0M12 60q8-10 12 0-4 8-12 0" fill="#FF8FD0"/></g></g>`}
+ return o+'</svg>'}
 const SECRETS=[['✨','반딧불 흙','천천히 걸은 사람 발밑에서만 반짝이는 흙이란다. 바구니에 한 줌 더 담아 두마.'],['🐦','숨비새','해녀의 숨비소리를 따라 우는 작은 새란다. 네가 쉬어 가는 걸 보고 날아왔구나.'],['🐢','테왁거북','해녀의 테왁처럼 둥근 등딱지를 가진 거북이야. 느린 걸음을 좋아한단다.'],['🪨','작은 오백장군','오백장군 바위의 막내란다. 오래 앉아 있던 너를 친구로 여기는구나.']];
 const WALKS={beginner:['🌱','처음 걸어요','짧은 길과 숨은 보물부터'],runner:['🏃','달리러 왔어요','화면 끄고 목소리 안내'],family:['👨‍👩‍👧','아이와 함께','짧은 길, 보물찾기'],slow:['🌿','천천히 이야기 따라','쉬며 듣는 깊은 이야기']};
 const SEEDS={wind:['🌬️','제주의 바람','바람품은'],sea:['🌊','바다의 기억','물결안은'],moon:['🌕','보름달의 빛','달빛내린'],wish:['💌','나의 소원','소원담은']};
@@ -460,7 +485,7 @@ function aiCardH(){
 const view=$('#view'),tabbar=$('#tabbar'),dev=$('#device');
 let stack=[];
 const TABS=['home','trip','run','soil','gate','mine','all'];
-const TABOF={trip:'trip',course:'trip',run:'trip',taste:'trip',tasteRes:'trip',home:'home',weather:'home',settings:'home',soil:'trip',oreum:'trip',later:'trip',gate:'trip',arrive:'trip',door:'trip',myth:'trip',mine:'mine',seed:'mine',birth:'mine',card:'mine',all:'all'};
+const TABOF={trip:'trip',course:'trip',run:'trip',taste:'trip',tasteRes:'trip',home:'home',weather:'home',settings:'home',soil:'trip',oreum:'trip',later:'trip',gate:'trip',arrive:'trip',door:'trip',myth:'trip',mine:'mine',seed:'mine',birth:'mine',card:'mine',postcard:'mine',all:'all'};
 const DARK=['walking','door'];
 function go(name,arg,opt={}){if(opt.tab)stack=[{name,arg}];else if(opt.replace)stack[stack.length-1]={name,arg};else stack.push({name,arg});history.pushState({},'');render()}
 function back(){if(stack.length>1){stack.pop();render()}}
@@ -804,6 +829,11 @@ seed:()=>`
  ${say('정답은 없단다. <b>네 마음 가는 대로.</b>')}
  <div class="seed">${Object.entries(SEEDS).map(([k,[i,t]])=>`<button class="${S.seed===k?'on':''}" data-do="seed" data-v="${k}"><i>${i}</i>${t}</button>`).join('')}</div>
  ${S.seed==='wish'?`<textarea id="wish" rows="2" maxlength="40" placeholder="예: 내년엔 엄마랑 다시 오기">${S.wish||''}</textarea><p class="note">🔒 AI를 연결하면 이 소원 글이 신화를 짓는 데 쓰여요. 이름·연락처는 쓰지 마세요.</p>`:''}
+ <div class="h2">오늘 가장 기억에 남는 순간은?</div>
+ <p class="small" style="margin:-4px 0 0">고르면 오름 이야기와 엽서에 담겨요. 건너뛰어도 돼요.</p>
+ <div class="pick">${MOMENTS.map(([k,i,t])=>`<button class="${S.moment&&S.moment.key===k?'on':''}" data-do="moment" data-v="${k}"><i>${i}</i>${t}</button>`).join('')}</div>
+ <textarea id="momtxt" rows="2" maxlength="40" placeholder="한 줄로 남겨도 좋아요 (예: 아이가 처음 쉬자고 말했어요)">${(S.moment&&S.moment.text)||''}</textarea>
+ <p class="note">🔒 이 글은 AI를 연결했을 때만 신화를 짓는 데 쓰여요. 이름·연락처는 쓰지 마세요.</p>
  <button class="btn pri full" data-do="plant" ${S.seed?'':'disabled'}>이걸 담을게요</button>`,
 
 /* 4-2 마지막 조각이 맞춰지다 */
@@ -822,7 +852,7 @@ birth:()=>`
 card:()=>{const b=S.born;return `
  <div class="nav"><h1>나만의 오름</h1></div>
  <div class="cardO">
-  <div class="pic">${art({id:'mine-'+b.seed,height:{relativeM:120,elevationM:300},seasons:b.seed==='wind'?[{season:'가을'}]:[]},354,170,b.seed==='moon')}</div>
+  <div class="pic mw">${mineArt(b,354,170)}</div>
   <div class="row"><h2>${b.name}</h2><span class="sp"></span><span class="tag myth">할망의 상상</span></div>
   <p style="margin:0;font-size:14.5px">${b.myth}</p>
   ${MYAI.st==="loading"?'<p class="small" role="status" style="margin:0">✨ AI 할망이 네 오름의 신화를 쓰는 중이란다…</p>':b.ai?'<p class="small" style="margin:0">✨ AI 할망이 지은 신화 (이 앱의 상상 · 확인 필요)</p>':MYAI.st==="fail"?'<p class="small" style="margin:0">AI가 답하지 못해 기본 신화를 보여 드려요.</p>':''}
@@ -830,8 +860,17 @@ card:()=>{const b=S.born;return `
  </div>
  ${growBox(b)}
  ${say('이 이름, 할망이 <b>오래 기억하마.</b>')}
- <button class="btn pri full" data-do="share">오름 카드 나누기</button>
+ <button class="btn pri full" data-go="postcard" data-push="1">💌 디지털 엽서 만들기</button>
+ <button class="btn line full" data-do="share">오름 카드 나누기</button>
  <div class="two"><button class="btn line" data-do="rename">이름 바꾸기</button><button class="btn line" data-go="all">모두의 제주 🌏</button></div>`},
+
+/* 4-4 디지털 엽서 */
+postcard:()=>{const b=S.born;if(!b)return SCREENS.mine();return `
+ <div class="nav">${backBtn}<h1>디지털 엽서</h1></div>
+ <div class="pcard"><div class="pic mw">${mineArt(b,354,170)}</div><div class="pcm"><b style="font-size:17px">${b.name}</b>${momentLine(b.moment)&&!b.myth.includes(MOMLINE[b.moment.key])?`<p style="margin:0">${momentLine(b.moment)}</p>`:''}<p style="margin:0;color:#4A4060">${b.myth}</p><div class="stamp">제주 · ${b.date}</div></div></div>
+ <p class="small" style="margin:0">${b.ai?'✨ AI 할망이 지은 글이에요 (이 앱의 상상 · 확인 필요)':'🧪 <b>개인화 시뮬레이션</b>이에요. 실제 생성형 AI가 쓴 글이 아니라, 네가 고른 씨앗과 순간으로 규칙에 따라 만든 글이에요.'}</p>
+ <button class="btn pri full" data-do="sharePost">엽서 글 나누기</button>
+ <p class="note">그림까지 저장하려면 화면을 캡처해 보세요.</p>`},
 
 /* 5 모두의 제주 */
 all:()=>{const mine=S.born?[{name:S.born.name,x:243,y:150,f:0,me:true}]:[];const list=[...OTHERS,...mine],total=128+(S.born?1:0);return `
@@ -924,15 +963,19 @@ const ACT={
  savePlan(id){const sel=document.querySelector('[data-do="pickTime"][aria-checked="true"]');const when=sel?sel.dataset.v:'after';const notify=document.getElementById('pn').getAttribute('aria-checked')==='true';S.plan={id,when,notify};if(notify)S.rainAlert=true;save();go('home',null,{tab:true});toast(`📅 ${TIMES[when][1]}에 ${O(id).name}, 할망이 부를게`)},
  homeSoil(){S.homeStory=true;S.soil+=1;save();toast('🧺 흙 한 줌을 받았어요. 날이 개면 오름에서 더 모아요');back()},
  seed(v){S.seed=v;save();render()},
+ moment(v){const t=($('#momtxt')?.value||'').trim();S.moment={key:v,text:t};save();render()},
+ sharePost(){const b=S.born,t=`💌 ${b.name}\n${momentLine(b.moment)}\n${b.myth}\n— 할망의 미완성 제주 · 디지털 엽서 (${b.ai?'AI가 지은 글':'개인화 시뮬레이션'})`;if(navigator.share)navigator.share({title:b.name,text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('📋 엽서 글을 복사했어요'),()=>toast('엽서를 나눌 준비가 됐어요'));else toast('엽서를 나눌 준비가 됐어요')},
  plant(){
   if(S.seed==='wish'){S.wish=($('#wish')?.value||'').trim()}
+  if(S.moment){S.moment.text=($('#momtxt')?.value||S.moment.text||'').trim()}else if(($('#momtxt')?.value||'').trim()){S.moment={key:'small',text:$('#momtxt').value.trim()}}
   const from=S.visited.map(O).filter(Boolean),last=from[from.length-1];
   const suf=S.firefly>=3?'반딧불':S.rests>=5?'쉼표':S.walk==='runner'?'바람길':S.walk==='family'?'꼬마':'';
   const name=SEEDS[S.seed][2]+suf+'오름';
   const myth=`${from.map(o=>o.name).join(', ')}에서 모은 흙 ${S.soil}줌에 '${SEEDS[S.seed][1]}'${S.seed==='wish'&&S.wish?`("${S.wish}")`:''}을 담아 태어난 오름. ${S.rests}번 쉬어 간 걸음이 굼부리가 되었고, ${last&&MYTH[last.id]?MYTH[last.id].world+'의 빛이 꼭대기에 남았단다.':''}`;
-  S.born={name,myth,seed:S.seed,soil:S.soil,rests:S.rests,date:new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric'})};
+  const mom=S.moment&&MOMLINE[S.moment.key]?{key:S.moment.key,text:(S.moment.text||'').slice(0,40)}:null;
+  S.born={name,moment:mom,myth:myth+(mom?' '+momentLine(mom):''),seed:S.seed,soil:S.soil,rests:S.rests,date:new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric'})};
   save();go('birth',null,{replace:true});
-  aiMyth(from,{name,seed:S.seed,seedLabel:SEEDS[S.seed][1],wish:S.seed==='wish'?S.wish:'',soil:S.soil,rests:S.rests,walk:S.walk});
+  aiMyth(from,{name,seed:S.seed,seedLabel:SEEDS[S.seed][1],wish:S.seed==='wish'?S.wish:'',moment:S.moment&&MOMLINE[S.moment.key]?{label:(MOMENTS.find(x=>x[0]===S.moment.key)||[])[2],text:S.moment.text||''}:undefined,soil:S.soil,rests:S.rests,walk:S.walk});
  },
  share(){const b=S.born,t=`⛰️ ${b.name}\n${b.myth}\n— 할망의 미완성 제주에서 태어난 나만의 오름`;
   if(navigator.share)navigator.share({title:b.name,text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('📋 오름 카드 글을 복사했어요'),()=>toast('오름 카드를 나눌 준비가 됐어요'));else toast('오름 카드를 나눌 준비가 됐어요')},
