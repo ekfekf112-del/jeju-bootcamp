@@ -10,6 +10,16 @@ raw = sys.stdin.buffer.read().decode('utf-8', 'replace')  # Windows 에서도 �
 try: d = json.loads(raw.strip().strip('`').removeprefix('json').strip())
 except Exception as e: print('ERROR: JSON이 아니에요', str(e).encode('ascii','replace').decode()); sys.exit(1)
 errs = []
+if 'myth' in d or 'answer' in d:  # 할망 앱의 신화·물어보기 답
+    if 'myth' in d:
+        if not isinstance(d.get('myth'), str) or not 10 <= len(d['myth']) <= 200: errs.append('myth 는 10~200자 글자여야 해요')
+        if not isinstance(d.get('say', ''), str) or len(d.get('say', '')) > 80: errs.append('say 는 80자 이내')
+    else:
+        if not isinstance(d.get('answer'), str) or not 5 <= len(d['answer']) <= 200: errs.append('answer 는 5~200자 글자여야 해요')
+    if errs: print('ERROR:\n' + '\n'.join(errs)); sys.exit(1)
+    tmp = os.path.join(OUT, rid + '.tmp')
+    open(tmp, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False))
+    os.replace(tmp, os.path.join(OUT, rid + '.json')); print('OK 답을 보냈어요'); sys.exit(0)
 recs = d.get('recommendations')
 if not isinstance(recs, list) or len(recs) > 3: errs.append('recommendations 는 0~3개 목록이어야 해요')
 else:
