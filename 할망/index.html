@@ -273,7 +273,10 @@ const HOME_STORY={id:'halmang-start',name:'설문대할망',location:{area:'어�
 
 /* ===== 상태 (이 기기에 저장) ===== */
 const KEY='halmang-piece';
-const S=Object.assign({taste:{step:0,who:'',walk:'',time:'',view:''},plan:null,rainAlert:false,homeStory:false,started:false,walk:'beginner',soil:0,visited:[],rests:0,firefly:0,cur:null,step:0,seed:null,wish:'',born:null,flowers:{},big:false,lang:'ko',weather:'good'},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}})());
+/* 시작 주소 옵션: ?demo=1 = 심사·발표용(기록 싹 지우고 제1장부터), ?start=new = 처음부터 */
+const QS=new URLSearchParams(location.search),DEMO=QS.get('demo')==='1',FORCE_NEW=DEMO||QS.get('start')==='new';
+if(FORCE_NEW){try{localStorage.removeItem(KEY);if(DEMO)localStorage.removeItem('halmang3d-bag')}catch(e){}try{history.replaceState({},'',location.pathname)}catch(e){}}
+const S=Object.assign({taste:{step:0,who:'',walk:'',time:'',view:''},plan:null,rainAlert:false,homeStory:false,started:false,walk:'beginner',soil:0,visited:[],rests:0,firefly:0,cur:null,step:0,seed:null,wish:'',born:null,flowers:{},demo:false,big:false,lang:'ko',weather:'good'},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}})());
 let SAVE_WARNED=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!SAVE_WARNED){SAVE_WARNED=true;setTimeout(()=>toast('이 브라우저에서는 이번 기록이 남지 않아요'),300)}}};
 
@@ -420,7 +423,8 @@ const CHAP=[ // 이야기가 흙과 함께 이어져요 (이 앱의 상상)
  {at:GOAL,t:'제5장 · 나만의 오름이 태어나다',p:'조각이 다 모였어요. 씨앗을 심어 나만의 오름을 태어나게 해 주세요.'}
 ];
 const chapNow=()=>{if(S.born)return{t:'제6장 · 자라나는 나만의 오름',p:'오름은 네가 쉬어 갈 때마다 자라요. 새 손님이 올 때마다 이야기가 이어져요.'};let c=CHAP[0];for(const x of CHAP)if(S.soil>=x.at)c=x;return c};
-const chapCard=()=>{const c=chapNow();return `<div class="cd" style="gap:6px;background:var(--rest-l);border-color:#DCD1FA"><div class="top"><span>📖 지금 이야기</span><button class="btn ghost" style="min-height:32px;padding:0 6px;font-size:12px" data-go="prologue:0" data-push="1">처음부터 다시 듣기</button></div><b style="font-size:15px">${c.t}</b><div style="font-size:14px">${c.p}</div><span class="small">이 앱의 상상이에요</span></div>`};
+const demoBtn=()=>S.demo?'<button class="btn line sm" data-do="demoSoil">🎬 심사용 · 흙 +1줌 (다음 장으로)</button>':'';
+const chapCard=()=>{const c=chapNow();return `<div class="cd" style="gap:6px;background:var(--rest-l);border-color:#DCD1FA"><div class="top"><span>📖 지금 이야기</span><button class="btn ghost" style="min-height:32px;padding:0 6px;font-size:12px" data-go="prologue:0" data-push="1">처음부터 다시 듣기</button></div><b style="font-size:15px">${c.t}</b><div style="font-size:14px">${c.p}</div><span class="small">이 앱의 상상이에요</span>${demoBtn()}</div>`};
 const AIH={st:'off',data:null};
 const aiReset=()=>{AIH.st=TasteAI.on()?'idle':'off';AIH.data=null};aiReset();
 async function aiAskH(){
@@ -460,15 +464,15 @@ function render(){
  if(LASTSCR==='run'&&cur.name!=='run'){const k=bagPending();if(k>0){S.runUsed=(S.runUsed||0)+k*RUNPER;if(S.born)S.rests+=k;else S.soil+=k;save();setTimeout(()=>toast(S.born?`🏃 달린 흙 ${k}줌! 오름을 키울 수 있어요`:`🏃 달린 흙 ${k}줌이 바구니에 담겼어요`),300)}}
  if(LASTSCR==='run'&&cur.name==='run'){}
  LASTSCR=cur.name;
- view.innerHTML='<section class="screen '+(cur.name==='intro'||cur.name==='prologue'||cur.name==='launch'?'intro':cur.name==='walking'?'walking':cur.name==='run'?'run':'')+'">'+SCREENS[cur.name](cur.arg)+'</section>';
+ view.innerHTML='<section class="screen '+(cur.name==='intro'||cur.name==='prologue'||cur.name==='launch'||cur.name==='resume'?'intro':cur.name==='walking'?'walking':cur.name==='run'?'run':'')+'">'+SCREENS[cur.name](cur.arg)+'</section>';
  view.scrollTop=0;
  const tab=TABOF[cur.name];
  tabbar.classList.toggle('on',!!tab&&cur.name!=='door');
  tabbar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
  dev.classList.toggle('dark',DARK.includes(cur.name));
- $('#gauge').classList.toggle('on',S.started&&!['intro','prologue','launch','home','loading','mine','run'].includes(cur.name));
+ $('#gauge').classList.toggle('on',S.started&&!['intro','prologue','launch','resume','home','loading','mine','run'].includes(cur.name));
  piece();
- if(ISL&&cur.name!=='intro'&&cur.name!=='prologue'&&cur.name!=='launch'&&cur.name!=='home'){ISL.dispose();ISL=null}
+ if(ISL&&cur.name!=='intro'&&cur.name!=='prologue'&&cur.name!=='launch'&&cur.name!=='resume'&&cur.name!=='home'){ISL.dispose();ISL=null}
  if(AFTER[cur.name])AFTER[cur.name](cur.arg);
  aiFill();
 }
@@ -579,7 +583,19 @@ settings:()=>`
  <button class="toggle" role="switch" aria-checked="${S.big}" data-do="big"><div><b>글자 크게</b><small>모든 글자를 조금 크게</small></div><span class="sw"></span></button>
  <div class="seg"><button class="${S.lang==='ko'?'on':''}" data-do="lang" data-v="ko">한국어</button><button class="${S.lang==='en'?'on':''}" data-do="lang" data-v="en">English</button></div>
  ${S.lang==='en'?say("Welcome, dear! One piece of Jeju is still missing. (English screens are coming soon.)"):''}
- <button class="btn ghost" data-do="reset">처음부터 다시 하기</button>`,
+ <div class="h2">진행 기록</div>
+ <button class="btn line full" data-do="demo">🎬 심사·발표용: 처음부터 모든 이야기 보기</button>
+ <button class="btn ghost" data-do="reset" style="color:#B3261E">🗑 전체 진행 기록 초기화</button>`,
+
+/* 다시 왔을 때: 이어서 / 처음부터 */
+resume:()=>`
+ <div class="i3d" id="i3d" aria-hidden="true" style="height:300px;margin:-28px -18px 0">🏝️</div>
+ <h1 class="rv" style="animation-delay:.2s;font-size:25px">다시 왔구나, 우리 손주</h1>
+ <div class="cd rv" style="animation-delay:.5s;width:100%"><div class="top"><span>🧩 지난번 기록</span><span class="tag">${pct()}%</span></div><div class="small">흙 ${S.soil}줌${S.born?' · 내 오름이 태어났어요':''} · ${chapNow().t}</div></div>
+ <span class="sp"></span>
+ <button class="btn pri full" data-do="resume">▶ 이어서 여행하기</button>
+ <button class="btn line full" data-do="newStart">↺ 처음부터 시작하기</button>
+ <p class="note">처음부터 하면 지금까지의 기록이 지워져요.</p>`,
 
 /* 불러오는 중 */
 loading:()=>`<div class="empty" style="margin:auto;display:grid;gap:10px;justify-items:center">${HAL.replace('<svg','<svg class="float" style="width:110px;height:110px"')}<b style="font-size:17px;color:var(--night)">할망이 흙자리를 펼치는 중…</b><span class="small">잠깐만 기다려 주렴</span></div>`,
@@ -785,6 +801,7 @@ function mountIsland(stage,tries){
 const AFTER={
  intro(){mountIsland(2)},
  launch(){mountIsland(3)},
+ resume(){mountIsland(S.born||S.soil>=GOAL?4:S.soil>0?3:2)},
  home(){mountIsland(S.born||S.soil>=GOAL?4:S.soil>0?3:2)},
  prologue(a){mountIsland(Math.max(0,Math.min(4,+a||0)))},
  tasteRes(){if(AIH.st==='idle')aiAskH()},
@@ -820,7 +837,11 @@ const ACT={
  weather(v){S.weather=v;save();render()},
  big(){S.big=!S.big;save();applyPrefs();render()},
  lang(v){S.lang=v;save();render()},
- reset(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()},
+ reset(){if(!confirm('전체 진행 기록(흙·오름·모은 3D 흙)을 모두 지우고 처음부터 시작할까요? 되돌릴 수 없어요.'))return;try{localStorage.removeItem(KEY);localStorage.removeItem('halmang3d-bag')}catch(e){}location.href=location.pathname},
+ resume(){go('home',null,{tab:true})},
+ newStart(){if(!confirm('지금까지의 진행 기록을 지우고 이야기 제1장부터 다시 시작할까요?'))return;try{localStorage.removeItem(KEY)}catch(e){}location.href=location.pathname},
+ demo(){location.href=location.pathname+'?demo=1'},
+ demoSoil(){if(S.born||S.soil>=GOAL)return toast('흙이 다 모였어요. 이제 오름을 심어 보세요');S.soil++;save();render();toast('🎬 심사용: 흙 +1줌')},
  reload(){LOADERR=false;load(true)},
  startWalk(id){S.cur=id;S.step=0;if(S.plan&&S.plan.id===id)S.plan=null;save();go('walking',null,{replace:true});toast('🔕 화면을 끄고 걸어요. 쉬는 곳에서 부를게요')},
  stopWalk(){S.cur=null;S.step=0;save();go('home',null,{tab:true});toast('오늘은 여기까지도 잘했단다')},
@@ -868,7 +889,10 @@ function load(again){
  fetch('../shared/halmang-extra.json').then(r=>r.ok?r.json():null).then(x=>{if(x)x.myths.forEach(m=>{if(!MYTH[m.id])MYTH[m.id]={world:m.world,glow:'#FFD3A0',icon:'✨',imag:m.imag}})}).catch(()=>{}).then(()=>fetch('../oreums.json').then(r=>{if(!r.ok)throw 0;return r.json()})).then(d=>{OREUMS=d.oreums;DISC=d.disclaimer||'';LOADERR=false}).catch(()=>{LOADERR=true}).finally(()=>{
   LOADING=false;if(S.cur&&!O(S.cur))S.cur=null;
   if(again){render();toast(LOADERR?'아직 못 찾았어요. 조금 뒤에 다시 해 보세요':'흙자리를 찾았어요');return}
-  stack=[{name:S.started?'home':'intro'}];history.replaceState({},'');render();
+  if(!S.started&&S.runUsed==null){S.runUsed=bagRead().soil} /* 처음 온 사람이 예전 3D 흙을 받지 않게 */
+  if(DEMO&&!S.demo){S.demo=true}
+  save();
+  stack=[{name:S.started&&!DEMO?'resume':'intro'}];history.replaceState({},'');render();
  });
 }
 load();
