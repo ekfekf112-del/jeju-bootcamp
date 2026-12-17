@@ -345,6 +345,19 @@ async function askHalmang(id,k){
 const askBox=o=>{const sel=window.__ask&&window.__ask[0]===o.id?window.__ask[1]:null,a=sel&&ASKST[o.id+':'+sel];
  const tag=!a?'':a.st==='loading'?'AI 할망이 생각하는 중…':a.st==='ok'?'✨ AI 할망의 답 · 확인 필요':a.st==='fail'?'AI가 답하지 못해 기본 답을 보여 드려요':'';
  return `<div class="cd"><div class="top"><span>💬 할망에게 물어보기</span></div><div class="row" style="flex-wrap:wrap;gap:8px">${ASKQ.map(([k,t])=>`<button class="btn line sm" style="${sel===k?'border-color:var(--tang);background:var(--tang-l)':''}" data-do="ask" data-v="${o.id}:${k}">${t}</button>`).join('')}</div>${a?`<div role="status">${a.st==='loading'?'':say(a.text)}<div class="small">${tag}</div></div>`:'<div class="small">궁금한 걸 눌러 보렴. 이 오름 정보 안에서만 답해 주마.</div>'}</div>`};
+/* 할망의 한마디: 화면의 고정 문구를 먼저 보여 주고, AI 답이 오면 그 자리만 바꿔요 (실패하면 고정 문구 그대로) */
+const SAYC={};
+function aiFill(){
+ if(!TasteAI.on())return;
+ const cur=stack[stack.length-1],n=cur.name;let kind,sel,input,key;
+ if(n==='home'){kind='home';sel='.screen .say p';input={kind,state:{weather:S.weather,percent:pct(),visited:S.visited.map(i=>(O(i)||{}).name).filter(Boolean),rests:S.rests,walk:S.walk,born:!!S.born}};key=[kind,S.weather,pct(),S.rests,!!S.born].join()}
+ else if(n==='walking'){const o=O(S.cur);if(!o)return;kind='walk';sel='[data-ai=walk]';input={kind,oreum:{name:o.name},step:S.step+1,total:halSteps(o)};key=[kind,o.id,S.step].join()}
+ else if(n==='myth'&&!cur.arg&&S.step===1){const o=O(S.cur),m=MYTH[o&&o.id];if(!o)return;kind='rest';sel='.story.imag p';input={kind,oreum:{name:o.name,story:o.story,world:m?m.world:'',imag:m?m.imag:''}};key=[kind,o.id].join()}
+ else return;
+ const put=t=>{const el=document.querySelector(sel);if(!el||stack[stack.length-1]!==cur)return;el.textContent=t;el.dataset.aiDone='1';el.insertAdjacentHTML('afterend','<span class="small" style="display:block">✨ AI 할망이 지은 말 · 확인 필요</span>')};
+ if(SAYC[key]){if(SAYC[key]!=='fail')put(SAYC[key]);return}
+ SAYC[key]='fail';
+ TasteAI.call(input,window.JJ_CONFIG.ai.saySystemPromptUrl,j=>j&&typeof j.say==='string'&&j.say.trim().length>=5?{say:j.say.trim().slice(0,kind==='rest'?220:100)}:null).then(d=>{if(d){SAYC[key]=d.say;put(d.say)}})}
 const AIH={st:'off',data:null};
 const aiReset=()=>{AIH.st=TasteAI.on()?'idle':'off';AIH.data=null};aiReset();
 async function aiAskH(){
@@ -382,6 +395,7 @@ function render(){
  $('#gauge').classList.toggle('on',S.started&&!['intro','home','loading','mine'].includes(cur.name));
  piece();
  if(AFTER[cur.name])AFTER[cur.name](cur.arg);
+ aiFill();
 }
 tabbar.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab,null,{tab:true})});
 view.addEventListener('click',e=>{
@@ -509,7 +523,7 @@ walking:()=>{const o=O(S.cur),n=halSteps(o);return `
  <div class="dust">${Array.from({length:16},(_,i)=>`<i style="left:${8+i*5.6}%;top:${40+(i*37)%50}%;animation-delay:${(i*.37)%3}s"></i>`).join('')}
   <svg viewBox="0 0 120 120" width="120" height="120" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.9" aria-hidden="true"><use href="#halmang"/></svg></div>
  <div class="stepline">${Array.from({length:n},(_,i)=>`<span class="${i<S.step?'done':i===S.step?'now':''}"><b>${i<S.step?'✓':i+1}</b>쉬는 곳 ${i+1}</span>`).join('')}</div>
- <p style="margin:0;color:#CFC6E0">🔊 "잘 걷고 있구나. 다음 쉬는 곳까지 조금만."</p>
+ <p data-ai="walk" style="margin:0;color:#CFC6E0">🔊 "잘 걷고 있구나. 다음 쉬는 곳까지 조금만."</p>
  <div style="display:grid;gap:6px"><button class="btn pri full" data-do="arrive">쉬는 곳 ${S.step+1}에 닿았어요</button>
  <button class="btn ghost" style="color:#CFC6E0" data-do="stopWalk">오늘은 여기까지</button>
  <p class="note">시연용 버튼이에요. 실제 앱에서는 쉬는 곳에 닿으면 저절로 알려요.</p></div>`},
