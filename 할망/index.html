@@ -312,8 +312,8 @@ const HOME_STORY={id:'halmang-start',name:'설문대할망',location:{area:'어�
 
 /* ===== 상태 (이 기기에 저장) ===== */
 const KEY='halmang-piece';
-/* 시작 주소 옵션: ?demo=1 = 심사·발표용(기록 싹 지우고 제1장부터), ?start=new = 처음부터 */
-const QS=new URLSearchParams(location.search),DEMO=QS.get('demo')==='1',FORCE_NEW=DEMO||QS.get('start')==='new';
+/* 시작 주소 옵션: ?taste=1 = 랜딩페이지에서 바로 취향 질문으로, ?demo=1 = 심사·발표용(기록 싹 지우고 제1장부터), ?start=new = 처음부터 */
+const QS=new URLSearchParams(location.search),DEMO=QS.get('demo')==='1',FORCE_NEW=DEMO||QS.get('start')==='new',TASTE_START=QS.get('taste')==='1';
 if(FORCE_NEW){try{localStorage.removeItem(KEY);if(DEMO)localStorage.removeItem('halmang3d-bag')}catch(e){}try{history.replaceState({},'',location.pathname)}catch(e){}}
 const S=Object.assign({taste:{step:0,who:'',walk:'',time:'',view:''},plan:null,rainAlert:false,homeStory:false,started:false,walk:'beginner',soil:0,visited:[],rests:0,firefly:0,cur:null,step:0,seed:null,wish:'',born:null,flowers:{},demo:false,big:false,lang:'ko',weather:'good'},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}})());
 let SAVE_WARNED=false;
@@ -1113,7 +1113,9 @@ function load(again){
   if(!S.started&&S.runUsed==null){S.runUsed=bagRead().soil} /* 처음 온 사람이 예전 3D 흙을 받지 않게 */
   if(DEMO&&!S.demo){S.demo=true}
   save();
-  stack=[{name:S.started&&!DEMO?'resume':'intro'}];history.replaceState({},'');render();
+  if(TASTE_START&&!DEMO){S.taste={step:0,who:'',walk:'',time:'',view:''};aiReset();save();stack=[{name:'trip'},{name:'taste'}]}
+  else stack=[{name:S.started&&!DEMO?'resume':'intro'}];
+  history.replaceState({},'');render();
  });
 }
 load();

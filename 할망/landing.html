@@ -27,7 +27,7 @@ header.top nav a{text-decoration:none;color:var(--rock)}header.top nav a:hover{c
 .art .hill{position:absolute;left:-10%;right:-10%;bottom:36%;height:34%;background:var(--rock);border-radius:50% 50% 0 0/100% 100% 0 0}
 .art .hill.b{left:30%;right:-30%;bottom:36%;height:24%;background:#6c6c76}
 .art .kong{position:absolute;left:12%;bottom:12%;font-size:15vmin;max-width:120px;filter:drop-shadow(0 6px 6px #0003)}
-section{padding:44px 0}section h2{font-size:clamp(24px,3.4vw,32px);margin:0 0 6px;letter-spacing:-.02em}
+section{padding:44px 0;scroll-margin-top:64px}section h2{font-size:clamp(24px,3.4vw,32px);margin:0 0 6px;letter-spacing:-.02em}
 .sub{color:#6b6070;margin:0 0 24px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .card{background:#fff;border-radius:20px;padding:22px;border:1px solid #F3E3CC;box-shadow:0 6px 16px #9a4a0010}
@@ -42,6 +42,7 @@ section{padding:44px 0}section h2{font-size:clamp(24px,3.4vw,32px);margin:0 0 6p
 .note{background:#fff;border-left:6px solid var(--sea);border-radius:12px;padding:18px 20px}
 .note li{margin:4px 0}
 footer{padding:36px 0 56px;text-align:center;color:#7a6f80;font-size:14px}
+.shots{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}.shots figure{margin:0;max-width:300px;text-align:center}.shots img{width:100%;height:auto;border-radius:46px;box-shadow:0 16px 36px #9a4a0030;display:block}.shots figcaption{margin-top:14px;font-size:14.5px;color:#5a4f60}.shots figcaption b{color:var(--tang-d);font-size:16px}
 .final{text-align:center;background:linear-gradient(135deg,#FFE7C7,#DCEEFA);border-radius:28px;padding:44px 20px}
 .final h2{margin-bottom:10px}
 @media(max-width:760px){.hero,.ex{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}header.top nav{display:none}.art{max-width:340px;margin:auto}}
@@ -49,7 +50,7 @@ footer{padding:36px 0 56px;text-align:center;color:#7a6f80;font-size:14px}
 </style>
 </head>
 <body>
-<header class="top"><div class="w"><b>🌋 할망의 미완성 제주</b><nav><a href="#features">기능</a><a href="#how">사용 방법</a><a href="#sample">추천 예시</a><a href="#honest">알아 두세요</a></nav><a class="btn pri" style="padding:8px 16px;font-size:14px" href="./">시작하기</a></div></header>
+<header class="top"><div class="w"><b>🌋 할망의 미완성 제주</b><nav><a href="#new">새 기능</a><a href="#features">기능</a><a href="#how">사용 방법</a><a href="#sample">추천 예시</a><a href="#honest">알아 두세요</a></nav><a class="btn pri" style="padding:8px 16px;font-size:14px" href="./?taste=1">지금 써 보기</a></div></header>
 
 <main>
 <div class="w hero">
@@ -57,10 +58,21 @@ footer{padding:36px 0 56px;text-align:center;color:#7a6f80;font-size:14px}
   <span class="tag">설문대할망 신화 × 오름 여행</span>
   <h1>제주에는 아직<br><em>빈 조각</em> 하나가 남아 있어요</h1>
   <p>할망이 남긴 흙 한 줌으로 나만의 오름을 키우고, 질문 4개로 <b>나에게 맞는 오름</b>을 찾아 보세요. 걷고, 쉬고, 이야기를 듣는 여행이에요.</p>
-  <div class="cta"><a class="btn pri" href="./">🌿 앱 열어 보기</a><a class="btn line" href="#sample">추천 예시 보기</a></div>
+  <div class="cta"><a class="btn pri" href="./?taste=1">🌿 지금 써 보기</a><a class="btn line" href="#sample">추천 예시 보기</a></div>
  </div>
  <div class="art" role="img" aria-label="주황 해가 뜬 오름과 바다 일러스트"><div class="sun"></div><div class="hill b"></div><div class="hill"></div><div class="kong">🪨</div></div>
 </div>
+
+<section id="new" style="background:#FFF1DD"><div class="w">
+ <span class="tag">새 기능</span>
+ <h2>취향만 고르면 오름 3곳을 추천해 드려요</h2>
+ <p class="sub">버튼으로 질문 4개에 답하면, 할망이 이유와 함께 골라 줘요.</p>
+ <div class="shots">
+  <figure><img src="landing/taste.jpg" alt="취향 입력 화면: 시간은 얼마나 있나요? 질문 3/4" loading="lazy"><figcaption><b>① 취향 고르기</b><br>누구와 · 걷는 힘 · 시간 · 풍경. 한 화면에 질문 하나, 진행 표시와 이전 버튼이 있어요.</figcaption></figure>
+  <figure><img src="landing/result.jpg" alt="추천 결과 화면: 새별오름 1순위, 난이도 보통, 추천 이유와 오르는 시간" loading="lazy"><figcaption><b>② 추천 결과 받기</b><br>이미지·이름·추천 이유·오르는 시간·난이도가 한 카드에. 결과는 친구에게 복사해 보낼 수 있어요.</figcaption></figure>
+ </div>
+ <div style="text-align:center;margin-top:24px"><a class="btn pri" href="./?taste=1">🧭 취향 고르러 가기</a></div>
+</div></section>
 
 <section id="features"><div class="w">
  <h2>이런 걸 할 수 있어요</h2><p class="sub">하나씩 짧게, 한 화면에 한 가지씩.</p>
@@ -110,7 +122,7 @@ footer{padding:36px 0 56px;text-align:center;color:#7a6f80;font-size:14px}
 
 <section><div class="w"><div class="final">
  <h2>빈 조각, 같이 채워 볼까요?</h2><p class="sub" style="margin-bottom:20px">설치 없이 브라우저에서 바로 열려요. 폰에서도 잘 보여요.</p>
- <a class="btn pri" href="./">🌿 지금 시작하기</a>
+ <a class="btn pri" href="./?taste=1">🌿 지금 써 보기</a>
 </div></div></section>
 </main>
 <footer><div class="w">제주대 2차 부트캠프 프로젝트 · 설문대할망 이야기에 앱의 상상을 더했어요</div></footer>
