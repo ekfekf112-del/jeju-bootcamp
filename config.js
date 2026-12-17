@@ -1,5 +1,5 @@
 /* ============================================================
-   지금제주 · AI 연결 설정 (이 파일 한 곳에서만 바꿔요)
+   지금제주·할망의 미완성 제주 · AI 연결 설정 (두 앱이 이 파일 한 곳을 같이 써요)
    ------------------------------------------------------------
    지금은 '연결 안 함' 상태예요. 앱은 규칙 추천으로만 동작해요.
 
@@ -17,6 +17,7 @@ window.JJ_CONFIG = {
     testEndpoint: "http://127.0.0.1:8787/recommend",  // 내 컴퓨터 테스트 서버 (주소 끝에 ?ai=test 를 붙이면 이걸 써요)
     maxRecommendations: 3,   // AI가 줄 수 있는 추천 개수
     systemPromptUrl: "../prompts/system-prompt.md",  // 매번 똑같이 보낼 고정 지시
+    halmangSystemPromptUrl: "../prompts/halmang-system-prompt.md",  // 할망의 미완성 제주 앱의 고정 지시 (말투·세계관 포함)
     oreumsUrl: "../oreums.json",                      // AI가 고를 수 있는 목록
     sendFields: [            // AI에게 보내는 오름 정보 (개인정보 없음, 이 목록만 보내요)
       "id", "name", "region", "difficulty", "walk", "companions", "moods", "rain", "tagline", "notice"

@@ -94,6 +94,14 @@ button.cd{cursor:pointer}
 .info div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #F3EADC}
 .info div:last-child{border-bottom:0}
 .info span{color:var(--night-2);flex:none}.info b{font-weight:700;text-align:right}
+.tprog{display:flex;align-items:center;gap:10px}
+.tbar{flex:1;height:8px;border-radius:8px;background:#EADFF0;overflow:hidden}.tbar b{display:block;height:100%;background:var(--tang);border-radius:8px;transition:width .3s}
+.tcnt{font-weight:800;font-size:14px;color:#9A4A00;min-width:34px;text-align:right}
+.topt{display:grid;gap:10px;margin-top:4px}
+.topt button{border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:14px 16px;font-weight:800;font-size:16px;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left;min-height:56px}
+.topt button i{font-style:normal;font-size:26px}.topt button small{display:block;font-weight:600;font-size:12.5px;color:var(--night-2)}
+.topt button.on{border-color:var(--tang);background:var(--tang-l)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .pick button{border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:14px 8px;font-weight:800;cursor:pointer;display:grid;gap:3px;justify-items:center;text-align:center}
 .pick button i{font-style:normal;font-size:28px}
@@ -218,6 +226,8 @@ textarea{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:14
  <div class="toast" id="toast" role="status"></div>
 </div>
 
+<script src="../config.js"></script>
+<script src="../shared/taste-ai.js"></script>
 <script>
 /* ===== 데이터 =====
    오름 정보: ../oreums.json (이름·위치·높이·걷는 시간·계절·이야기·주의)
@@ -246,7 +256,7 @@ const HOME_STORY={id:'halmang-start',name:'설문대할망',location:{area:'어�
 
 /* ===== 상태 (이 기기에 저장) ===== */
 const KEY='halmang-piece';
-const S=Object.assign({plan:null,rainAlert:false,homeStory:false,started:false,walk:'beginner',soil:0,visited:[],rests:0,firefly:0,cur:null,step:0,seed:null,wish:'',born:null,flowers:{},big:false,lang:'ko',weather:'good'},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}})());
+const S=Object.assign({taste:{step:0,who:'',walk:'',time:'',view:''},plan:null,rainAlert:false,homeStory:false,started:false,walk:'beginner',soil:0,visited:[],rests:0,firefly:0,cur:null,step:0,seed:null,wish:'',born:null,flowers:{},big:false,lang:'ko',weather:'good'},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}})());
 let SAVE_WARNED=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!SAVE_WARNED){SAVE_WARNED=true;setTimeout(()=>toast('이 브라우저에서는 이번 기록이 남지 않아요'),300)}}};
 
@@ -299,11 +309,35 @@ function isle(w,h,opt={}){
  </svg>`;
 }
 
+/* ===== 취향 입력 (질문 4개) · 추천 ===== */
+const TASTE_Q=[
+ {k:'who',t:'누구와 가나요?',say:'함께 오는 사람에 따라 좋은 오름이 달라진단다.',o:[['solo','🙋','혼자'],['couple','💑','커플'],['family','👨‍👩‍👧','가족'],['friends','👫','친구']]},
+ {k:'walk',t:'얼마나 걸을 수 있나요?',say:'무리하지 말고 <b>네 걸음</b>만큼만 고르렴.',o:[['easy','🚶','가볍게','계단 몇 개, 산책 정도'],['mid','🥾','적당히','숨이 조금 차도 괜찮아요'],['hard','⛰️','오래 걸어도 좋아요','가파른 길도 문제없어요']]},
+ {k:'time',t:'시간은 얼마나 있나요?',say:'다녀오는 시간까지 헤아려서 골라 주마.',o:[['t60','⏱️','1시간 안에','왕복 60분 이하'],['t120','🕑','1~2시간','왕복 120분 이하'],['t999','🌤️','반나절 이상','시간은 넉넉해요']]},
+ {k:'view',t:'어떤 풍경을 보고 싶나요?',say:'눈에 담고 싶은 풍경을 하나만 골라 보렴.',o:[['sunrise','🌅','일출'],['sunset','🌇','노을'],['eok','🌾','억새'],['forest','🌲','숲길'],['sea','🌊','바다 전망']]}
+];
+const AIH={st:'off',data:null};
+const aiReset=()=>{AIH.st=TasteAI.on()?'idle':'off';AIH.data=null};aiReset();
+async function aiAskH(){
+ if(!TasteAI.on()){AIH.st='off';return}
+ AIH.st='loading';if(stack[stack.length-1].name==='tasteRes')render();
+ const d=await TasteAI.ask(S.taste,OREUMS,(window.JJ_CONFIG.ai.halmangSystemPromptUrl));
+ if(d){AIH.data=d;AIH.st='ok'}else AIH.st='fail';
+ if(stack[stack.length-1].name==='tasteRes')render()}
+function aiCardH(){
+ const head=t=>`<div class="top"><span>✨ AI 할망 추천</span><span class="tag">${t}</span></div>`;
+ if(AIH.st==='off')return `<div class="cd" style="background:#F6EFE3">${head('연결 안 함')}<div class="small">지금은 할망이 규칙으로 골라 주고 있단다. AI를 연결하면 추천 이유와 코스 이야기가 여기에 나와.</div></div>`;
+ if(AIH.st==='idle')return `<button class="btn pri full" data-do="askAI">✨ AI 할망에게 물어보기</button>`;
+ if(AIH.st==='loading')return `<div class="cd" role="status">${head('고르는 중')}<div style="font-weight:800;font-size:17px">추천을 고르는 중…</div><div class="small">할망이 네 취향에 맞는 오름을 살펴보고 있단다. 조금만 기다려 주렴.</div></div>`;
+ if(AIH.st==='fail')return `<div class="cd" role="status" style="background:#FFF4DC">${head('규칙으로 대신')}<div class="small" style="color:#5A3A00">AI가 답하지 못해서 규칙으로 골랐단다.</div><button class="btn line sm" data-do="askAI">다시 물어보기</button></div>`;
+ const d=AIH.data;
+ return `${d.summary?say(d.summary):''}${d.recommendations.map((r,n)=>{const o=O(r.id),sf=safety(o);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>✨ AI ${n+1}순위 · ${o.region}쪽 · ${o.difficulty}</span><span class="bd ${sf}">${SAFE[sf]}</span></div><div class="name">${o.name}</div><div style="font-size:14px;font-weight:700">${r.reason}</div><div class="small">🥾 ${r.course}</div></button>`}).join('')}`}
+
 /* ===== 화면 이동 ===== */
 const view=$('#view'),tabbar=$('#tabbar'),dev=$('#device');
 let stack=[];
 const TABS=['home','soil','gate','mine','all'];
-const TABOF={home:'home',weather:'home',settings:'home',soil:'soil',oreum:'soil',later:'soil',gate:'gate',arrive:'gate',door:'gate',myth:'gate',mine:'mine',seed:'mine',birth:'mine',card:'mine',all:'all'};
+const TABOF={taste:'soil',tasteRes:'soil',home:'home',weather:'home',settings:'home',soil:'soil',oreum:'soil',later:'soil',gate:'gate',arrive:'gate',door:'gate',myth:'gate',mine:'mine',seed:'mine',birth:'mine',card:'mine',all:'all'};
 const DARK=['intro','walking','door'];
 function go(name,arg,opt={}){if(opt.tab)stack=[{name,arg}];else if(opt.replace)stack[stack.length-1]={name,arg};else stack.push({name,arg});history.pushState({},'');render()}
 function back(){if(stack.length>1){stack.pop();render()}}
@@ -370,6 +404,7 @@ home:()=>{
  <button class="cd" data-go="mine" style="gap:8px"><div class="top"><span>🧩 제주의 마지막 한 조각</span><b style="color:#9A4A00;font-size:15px">${p}%</b></div>
   <div style="height:110px;margin:0 -4px">${isle(330,110,{filled:!!S.born,sea:true,extra:S.born?`<text x="198" y="56" font-size="20">⛰️</text>`:''})}</div>
   <div class="row" style="gap:8px">${soilDots()}<span class="small">${S.born?'빈 조각에 네 오름이 태어났어요':'쉬어 갈 때마다 바구니가 차요'}</span></div></button>
+ <button class="cd" data-do="tasteStart" style="flex-direction:row;gap:12px;align-items:center;border-color:var(--tang);background:var(--tang-l)"><div style="font-size:30px" aria-hidden="true">🧭</div><div style="flex:1"><b style="font-size:16px">내게 맞는 오름 찾기</b><div class="small">질문 4개 · 1분이면 된단다</div></div><span style="color:#9A4A00;font-weight:800">시작 →</span></button>
  <button class="wx" data-go="weather" data-push="1" style="border:0;cursor:pointer;text-align:left;width:100%"><span class="n">${w[0]}</span><span style="flex:1"><b>오늘 걸어도 될까? · ${w[1]}</b><span class="small">${w[2]} · 예시</span></span><span class="bd ${w[3]}">${SAFE[w[3]]}</span></button>
  <div class="cd"><div class="top"><span>📜 오늘의 할망 미션</span><span>${ms.filter(m=>m[0]).length}/3</span></div>${ms.map(([d,t])=>`<div class="mission ${d?'done':''}"><i>${d?'✓':''}</i>${t}</div>`).join('')}</div>
   <p class="note">내 걸음: ${WALKS[S.walk][0]} ${WALKS[S.walk][1]}</p>
@@ -407,6 +442,7 @@ oops:()=>`<div class="cd empty" style="display:grid;gap:8px;justify-items:center
 soil:()=>LOADERR?`<div class="nav"><h1>할망이 흙을 흘린 자리</h1></div>${SCREENS.oops()}`:`
  <div class="nav"><h1>할망이 흙을 흘린 자리</h1></div>
  ${say(S.walk==='family'?'아이랑이면 <b>짧은 길</b>부터 가 보렴. 보물이 숨어 있단다.':S.walk==='runner'?'달리는 동안엔 화면 끄렴. 쉬는 곳에서 <b>목소리로</b> 부를게.':'처음이면 짧은 데부터 가 보렴. 흙은 <b>천천히</b> 걸어야 잘 보인단다.')}
+ <button class="btn line full" data-do="tasteStart">🧭 내게 맞는 오름 골라 주렴 (질문 4개)</button>
  <p class="small" style="margin:-4px 0 0">전해지는 이야기: 할망 치마폭 구멍으로 흘러내린 흙이 오름이 되었대요.</p>
  ${OREUMS.map(o=>{const v=S.visited.includes(o.id),n=halSteps(o),sf=safety(o);return `<button class="cd" data-go="oreum:${o.id}" data-push="1" style="flex-direction:row;gap:12px;align-items:center">
   <div class="thumb" style="width:84px;height:84px">${art(o,84,84)}</div>
@@ -447,6 +483,32 @@ walking:()=>{const o=O(S.cur),n=halSteps(o);return `
  <div style="display:grid;gap:6px"><button class="btn pri full" data-do="arrive">쉬는 곳 ${S.step+1}에 닿았어요</button>
  <button class="btn ghost" style="color:#CFC6E0" data-do="stopWalk">오늘은 여기까지</button>
  <p class="note">시연용 버튼이에요. 실제 앱에서는 쉬는 곳에 닿으면 저절로 알려요.</p></div>`},
+
+/* 취향 입력: 질문 4개, 한 화면에 하나씩 */
+taste:()=>{
+ const T=S.taste,Q=TASTE_Q,i=Math.min(T.step||0,Q.length-1),q=Q[i],last=i===Q.length-1;
+ return `
+ <div class="nav"><button class="ic" data-do="tasteBack" aria-label="이전 질문">←</button><span class="r">취향 알려 주기</span></div>
+ <div class="tprog" role="progressbar" aria-valuemin="1" aria-valuemax="${Q.length}" aria-valuenow="${i+1}" aria-label="질문 ${i+1} / ${Q.length}"><div class="tbar"><b style="width:${(i+1)/Q.length*100}%"></b></div><span class="tcnt">${i+1} / ${Q.length}</span></div>
+ ${say(q.say)}
+ <h2 style="margin:4px 0 0;font-size:23px;letter-spacing:-.03em">${q.t}</h2>
+ <div class="topt" role="group" aria-label="${q.t}">${q.o.map(([v,ic,t,sub])=>`<button type="button" class="${T[q.k]===v?'on':''}" aria-pressed="${T[q.k]===v}" data-do="tasteAns" data-v="${q.k}:${v}"><i>${ic}</i><span>${t}${sub?`<small>${sub}</small>`:''}</span></button>`).join('')}</div>
+ <span class="sp"></span>
+ ${last?`<button class="btn pri full" data-do="tasteGo" ${T[q.k]?'':'disabled'}>추천 받기</button>`:''}
+ <button class="btn line full" data-do="tasteBack">${i===0?'그만둘게요':'← 이전 질문'}</button>`},
+
+/* 취향 추천 결과: AI 자리 + 규칙 추천 */
+tasteRes:()=>{
+ const T=S.taste,L=TasteAI.labels(T),list=TasteAI.rank(T,OREUMS);
+ return `
+ <div class="nav">${backBtn}<h1>할망이 골라 봤단다</h1></div>
+ <div class="wx" style="padding:10px 13px"><span style="flex:1"><b>${L.who} · ${L.walk} · ${L.time} · ${L.view}</b><span class="small" style="display:block">이 조건에 맞는 오름이란다 (예시 추천)</span></span></div>
+ ${aiCardH()}
+ ${AIH.st==='ok'?'<p class="small" style="margin:2px 0 -4px;font-weight:800">규칙으로 고른 결과</p>':''}
+ ${say(list.length?'이 중에서 마음 가는 곳을 눌러 보렴. 쉬는 곳마다 이야기를 들려주마.':'딱 맞는 곳이 없구나. 조건을 조금 바꿔 볼까?')}
+ ${list.map((r,n)=>{const o=r.o,sf=safety(o);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>${n+1}순위 · ${o.region}쪽 · ${o.difficulty}</span><span class="bd ${sf}">${SAFE[sf]}</span></div><div class="name">${o.name}</div><div class="small">${o.tagline||''}</div><div style="font-size:12.5px;color:#9A4A00;font-weight:700">${r.why.join(' · ')}</div><div class="small">할망 걸음 ${halSteps(o)} · 왕복 약 ${o.walk.roundTripMin}분</div></button>`}).join('')}
+ <button class="btn line full" data-do="tasteAgain">다시 고를게요</button>
+ <p class="note">추천은 예시예요. 신화 이야기는 전해지는 이야기가 아니라 이 앱의 상상이에요. ${DISC}</p>`},
 
 /* 3 멈춤의 문 탭 */
 gate:()=>{const vis=S.visited.map(O).filter(Boolean);return `
@@ -560,6 +622,7 @@ all:()=>{const mine=S.born?[{name:S.born.name,x:243,y:150,f:0,me:true}]:[];const
 
 /* ===== 동작 ===== */
 const AFTER={
+ tasteRes(){if(AIH.st==='idle')aiAskH()},
  door(){
   const d=$('#door'),ring=$('#ringP');let t0=0,raf=0,done=false;
   const step=now=>{const p=Math.min(1,(now-t0)/1600);ring.style.strokeDashoffset=289*(1-p);if(p>=1){done=true;d.classList.add('open');setTimeout(()=>go('myth',null,{replace:true}),700);return}raf=requestAnimationFrame(step)};
@@ -574,6 +637,13 @@ const AFTER={
 };
 const ACT={
  back,
+ tasteStart(){S.taste={step:0,who:'',walk:'',time:'',view:''};save();go('taste',null,{})},
+ tasteAns(v){const [k,val]=v.split(':'),T=S.taste,i=TASTE_Q.findIndex(q=>q.k===k);T[k]=val;save();
+  render();if(i<TASTE_Q.length-1)setTimeout(()=>{if(stack[stack.length-1].name==='taste'&&T.step===i){T.step=i+1;save();render()}},220)},
+ tasteBack(){const T=S.taste;if(T.step>0){T.step--;save();render()}else back()},
+ tasteGo(){if(!S.taste.view)return;aiReset();go('tasteRes',null,{})},
+ tasteAgain(){S.taste={step:0,who:'',walk:'',time:'',view:''};aiReset();save();go('taste',null,{replace:true})},
+ askAI(){aiAskH()},
  walk(v,el){S.walk=v;save();el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))},
  start(){S.started=true;save();go('home',null,{tab:true});toast('🧩 제주의 빈 조각을 함께 채워 봐요')},
  weather(v){S.weather=v;save();render()},
