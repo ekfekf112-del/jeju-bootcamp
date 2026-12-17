@@ -6,8 +6,9 @@ base = os.path.dirname(os.path.abspath(__file__))
 R = os.path.join(base, '..', '.ai-test'); OUT = os.path.join(R, 'outbox')
 rid = sys.argv[1]
 ids = {o['id'] for o in json.load(open(os.path.join(base, '..', 'oreums.json'), encoding='utf-8'))['oreums']}
-try: d = json.loads(sys.stdin.read().strip().strip('`').removeprefix('json').strip())
-except Exception as e: print('ERROR: JSON이 아니에요', e); sys.exit(1)
+raw = sys.stdin.buffer.read().decode('utf-8', 'replace')  # Windows 에서도 한글이 깨지지 않게 UTF-8 로 읽어요
+try: d = json.loads(raw.strip().strip('`').removeprefix('json').strip())
+except Exception as e: print('ERROR: JSON이 아니에요', str(e).encode('ascii','replace').decode()); sys.exit(1)
 errs = []
 recs = d.get('recommendations')
 if not isinstance(recs, list) or len(recs) > 3: errs.append('recommendations 는 0~3개 목록이어야 해요')
