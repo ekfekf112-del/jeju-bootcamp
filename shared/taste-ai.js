@@ -49,12 +49,25 @@ window.TasteAI = (function () {
   const on = () => !!(cfg().enabled && cfg().endpoint);
 
   /* AI 호출. 연결 안 함·실패·시간 초과·형식 오류면 null → 앱이 규칙 추천을 대신 보여 줘요 */
+  /* 말투 선택: 1 정보 전달형 / 2 친근한 친구형 / 3 캐릭터형(기본, 지시문에 적힌 캐릭터 그대로) — 내 폰(localStorage)에만 저장돼요 */
+  const TONES = {
+    1: ['정보 전달형', '핵심만 또박또박 알려 줘요', '노을 명소이며 커플 동행에 적합합니다. 왕복 50분입니다.'],
+    2: ['친근한 친구형', '친구가 말해 주듯 편하게 말해 줘요', '노을 보고 싶다며? 해 질 때 억새가 금빛이라 둘이 가면 예뻐.'],
+    3: ['캐릭터형', '앱의 안내 캐릭터가 말해 줘요', '노을 보러 오셨군요! 해 질 무렵 억새가 금빛 돼요.']
+  };
+  const TONE_RULE = {
+    1: '\n\n## 이번 사용자가 고른 말투 (위의 말투 규칙보다 우선해요)\n정보 전달형으로 써요. 존댓말 "~입니다/~해요" 로 핵심만 간결하고 또렷하게, 감탄·사투리·캐릭터 말투는 쓰지 않아요. 시간·난이도 같은 숫자를 먼저 말해요. 답의 형식(JSON 키)·글자 수 제한·사실·안전 규칙은 그대로 지켜요.',
+    2: '\n\n## 이번 사용자가 고른 말투 (위의 말투 규칙보다 우선해요)\n친근한 친구형으로 써요. 친구가 말하듯 편한 **반말**("~야", "~해", "~거든")로, 따뜻하고 가볍게 말해요. 사투리·캐릭터 말투는 쓰지 않아요. 답의 형식(JSON 키)·글자 수 제한·사실·안전 규칙은 그대로 지켜요.'
+  };
+  function getTone() { try { const n = +localStorage.getItem('jj-tone'); return TONES[n] ? n : 3; } catch (e) { return 3; } }
+  function setTone(n) { try { localStorage.setItem('jj-tone', String(TONES[n] ? n : 3)); } catch (e) { } }
+  const withTone = system => system + (TONE_RULE[getTone()] || '');
   async function ask(T, oreums, systemUrl) {
     if (!on()) return null;
     const c = cfg(), ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), c.timeoutMs || 12000);
     try {
       const sp = await fetch(systemUrl).then(r => { if (!r.ok) throw 0; return r.text(); });
-      const system = sp.includes('\n---\n') ? sp.slice(sp.indexOf('\n---\n') + 5).trim() : sp;
+      const system = withTone(sp.includes('\n---\n') ? sp.slice(sp.indexOf('\n---\n') + 5).trim() : sp);
       const pick = o => { const r = {}; (c.sendFields || ['id', 'name']).forEach(k => { if (k in o) r[k] = o[k]; }); return r; };
       const input = { taste: Object.assign({ who: T.who, walk: T.walk, time: T.time, view: T.view }, { labels: labels(T) }), oreums: oreums.map(pick) };
       const res = await fetch(c.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
@@ -70,7 +83,7 @@ window.TasteAI = (function () {
     const c = cfg(), ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), c.timeoutMs || 12000);
     try {
       const sp = await fetch(systemUrl).then(r => { if (!r.ok) throw 0; return r.text(); });
-      const system = sp.includes('\n---\n') ? sp.slice(sp.indexOf('\n---\n') + 5).trim() : sp;
+      const system = withTone(sp.includes('\n---\n') ? sp.slice(sp.indexOf('\n---\n') + 5).trim() : sp);
       const res = await fetch(c.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
         body: JSON.stringify({ system, model: c.model || undefined, input }) });
       if (!res.ok) throw 0;
@@ -79,5 +92,5 @@ window.TasteAI = (function () {
       return check(b);
     } catch (e) { return null; } finally { clearTimeout(tm); }
   }
-  return { rank, parse, ask, call, on, labels, WHO, VIEW, WALK, TIME };
+  return { rank, parse, ask, call, on, labels, TONES, getTone, setTone, WHO, VIEW, WALK, TIME };
 })();

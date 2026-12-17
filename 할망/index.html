@@ -572,6 +572,9 @@ settings:()=>`
  ${say('글씨가 작으면 말하렴. <b>크게</b> 써 주마.')}
  <div class="h2">내 걸음</div>
  <div class="pick">${Object.entries(WALKS).map(([k,[i,t]])=>`<button class="${S.walk===k?'on':''}" data-do="walk" data-v="${k}"><i>${i}</i>${t}</button>`).join('')}</div>
+ <div class="h2">AI가 말하는 방식</div>
+ <p class="small" style="margin:-4px 0 6px">AI가 만든 글(추천·한마디·답)에만 적용돼요. 고정 문구는 그대로예요.</p>
+ <div class="pick">${Object.entries(TasteAI.TONES).map(([k,[t,d,ex]])=>`<button class="${TasteAI.getTone()==k?'on':''}" data-do="tone" data-v="${k}"><i>${k==1?'📋':k==2?'😊':'🧓'}</i>${k}번 ${t}<small style="display:block;font-weight:400;opacity:.75">${ex}</small></button>`).join('')}</div>
  <div class="h2">보기 편하게</div>
  <button class="toggle" role="switch" aria-checked="${S.big}" data-do="big"><div><b>글자 크게</b><small>모든 글자를 조금 크게</small></div><span class="sw"></span></button>
  <div class="seg"><button class="${S.lang==='ko'?'on':''}" data-do="lang" data-v="ko">한국어</button><button class="${S.lang==='en'?'on':''}" data-do="lang" data-v="en">English</button></div>
@@ -809,6 +812,7 @@ const ACT={
  tasteGo(){if(!S.taste.view)return;aiReset();go('tasteRes',null,{})},
  tasteAgain(){S.taste={step:0,who:'',walk:'',time:'',view:''};aiReset();save();go('taste',null,{replace:true})},
  askAI(){aiAskH()},
+ tone(v){TasteAI.setTone(+v);Object.keys(SAYC).forEach(k=>delete SAYC[k]);aiReset();render();toast('말투를 바꿨어요: '+TasteAI.TONES[v][0])},
  walk(v,el){S.walk=v;save();el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))},
  startHome(){S.started=true;save();go('home',null,{tab:true})},
  startRun(){S.started=true;save();go('run',null,{tab:true});toast('🏃 이야기 끝! 이제 섬을 달려 흙을 모아 보렴')},
