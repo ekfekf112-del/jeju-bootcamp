@@ -14,6 +14,7 @@ window.JJ_CONFIG = {
     endpoint: "",            // 예: "https://내-프록시.example.com/recommend"  (비어 있으면 연결 안 함)
     model: "",               // 프록시가 쓸 모델 이름. 비워 두면 프록시 기본값
     timeoutMs: 12000,        // 이 시간 안에 답이 없으면 규칙 추천으로 대신 보여 줘요
+    testEndpoint: "http://127.0.0.1:8787/recommend",  // 내 컴퓨터 테스트 서버 (주소 끝에 ?ai=test 를 붙이면 이걸 써요)
     maxRecommendations: 3,   // AI가 줄 수 있는 추천 개수
     systemPromptUrl: "../prompts/system-prompt.md",  // 매번 똑같이 보낼 고정 지시
     oreumsUrl: "../oreums.json",                      // AI가 고를 수 있는 목록
@@ -22,3 +23,9 @@ window.JJ_CONFIG = {
     ]
   }
 };
+
+/* 테스트 모드: 주소 끝에 ?ai=test 를 붙여 열면, 이 컴퓨터의 테스트 서버(tools/ai-test-server.py)로 요청을 보내요.
+   평소(주소에 ?ai=test 없음)에는 위 설정(연결 안 함) 그대로예요. */
+if (/[?&]ai=test\b/.test(location.search)) {
+  Object.assign(window.JJ_CONFIG.ai, { enabled: true, endpoint: window.JJ_CONFIG.ai.testEndpoint, timeoutMs: 120000 });
+}

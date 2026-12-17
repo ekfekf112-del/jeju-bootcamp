@@ -4,14 +4,33 @@
     {
       "name": "site",
       "runtimeExecutable": "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
-      "runtimeArgs": ["-m", "http.server", "8000", "--bind", "127.0.0.1"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8000",
+        "--bind",
+        "127.0.0.1"
+      ],
       "port": 8000
     },
     {
       "name": "day1-lan",
       "runtimeExecutable": "C:\\Program Files\\Git\\usr\\bin\\perl.exe",
-      "runtimeArgs": ["1일차/serve-lan.pl", "8080", "1일차/lan-site"],
+      "runtimeArgs": [
+        "1일차/serve-lan.pl",
+        "8080",
+        "1일차/lan-site"
+      ],
       "port": 8080
+    },
+    {
+      "name": "ai-test",
+      "runtimeExecutable": "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "runtimeArgs": [
+        "tools/ai-test-server.py",
+        "8787"
+      ],
+      "port": 8787
     }
   ]
 }

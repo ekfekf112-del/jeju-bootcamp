@@ -373,7 +373,7 @@ function aiCard(){
  const head=(tag)=>`<div class="top"><span>✨ AI 삼춘 추천</span><span class="tag">${tag}</span></div>`;
  if(AI.st==='off')return `<div class="cd" style="background:#F6F1E8">${head('연결 안 함')}<div style="font-size:13px;color:var(--basalt-2)">지금은 규칙으로 골라 드려요. AI를 연결하면 추천 이유와 코스 설명이 여기에 나와요.</div></div>`;
  if(AI.st==='idle')return `<button class="btn pri full" data-do="askAI">✨ AI 삼춘에게 물어보기</button>`;
- if(AI.st==='loading')return `<div class="cd" role="status">${head('생각 중')}<div style="font-size:13px;color:var(--basalt-2)">삼춘이 오름을 고르고 있어요. 조금만 기다려 주세요.</div></div>`;
+ if(AI.st==='loading')return `<div class="cd" role="status">${head('고르는 중')}<div style="font-weight:800;font-size:calc(17px*var(--fs))">추천을 고르는 중…</div><div style="font-size:13px;color:var(--basalt-2)">삼춘이 취향에 맞는 오름을 살펴보고 있어요. 조금만 기다려 주세요.</div></div>`;
  if(AI.st==='fail')return `<div class="cd" role="status" style="background:#FFF4DC">${head('규칙으로 대신')}<div style="font-size:13px">${AI.msg}</div><button class="btn line sm" data-do="askAI">다시 물어보기</button></div>`;
  const d=AI.data;
  return `${d.summary?sam(d.summary):''}${d.recommendations.map((r,n)=>{const o=O(r.id),nw=nowOf(o.id);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>✨ AI ${n+1}순위 · ${o.region}쪽 · ${o.difficulty}</span>${bd(nw.st)}</div><div class="name">${o.name}</div><div style="font-size:13.5px;font-weight:700">${r.reason}</div><div style="font-size:12.5px;color:var(--basalt-2)">🥾 ${r.course}</div></button>`}).join('')}`}

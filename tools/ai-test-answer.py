@@ -1,0 +1,26 @@
+"""(하위 에이전트용) 답을 검사하고 outbox 에 써요.
+사용: python tools/ai-test-answer.py <요청ID>   (표준입력으로 답 JSON 한 덩어리)
+검사: JSON 형식, id 가 oreums.json 에 있는지, 중복, 글자 수. 틀리면 이유를 출력하고 쓰지 않아요."""
+import os, sys, json
+base = os.path.dirname(os.path.abspath(__file__))
+R = os.path.join(base, '..', '.ai-test'); OUT = os.path.join(R, 'outbox')
+rid = sys.argv[1]
+ids = {o['id'] for o in json.load(open(os.path.join(base, '..', 'oreums.json'), encoding='utf-8'))['oreums']}
+try: d = json.loads(sys.stdin.read().strip().strip('`').removeprefix('json').strip())
+except Exception as e: print('ERROR: JSON이 아니에요', e); sys.exit(1)
+errs = []
+recs = d.get('recommendations')
+if not isinstance(recs, list) or len(recs) > 3: errs.append('recommendations 는 0~3개 목록이어야 해요')
+else:
+    seen = set()
+    for r in recs:
+        if r.get('id') not in ids: errs.append(f"목록에 없는 id: {r.get('id')}")
+        if r.get('id') in seen: errs.append('id 중복: ' + str(r.get('id')))
+        seen.add(r.get('id'))
+        if not isinstance(r.get('reason'), str) or not r['reason'] or len(r['reason']) > 80: errs.append(f"reason 은 1~80자: {r.get('id')}")
+        if not isinstance(r.get('course'), str) or not r['course'] or len(r['course']) > 120: errs.append(f"course 는 1~120자: {r.get('id')}")
+if not isinstance(d.get('summary'), str) or len(d['summary']) > 60: errs.append('summary 는 60자 이내 글자여야 해요')
+if errs: print('ERROR:\n' + '\n'.join(errs)); sys.exit(1)
+tmp = os.path.join(OUT, rid + '.tmp')
+open(tmp, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False))
+os.replace(tmp, os.path.join(OUT, rid + '.json')); print('OK 답을 보냈어요')
