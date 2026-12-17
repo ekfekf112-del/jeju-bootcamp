@@ -19,6 +19,7 @@ window.JJ_CONFIG = {
     systemPromptUrl: "../prompts/system-prompt.md",  // 매번 똑같이 보낼 고정 지시
     halmangSystemPromptUrl: "../prompts/halmang-system-prompt.md",  // 할망의 미완성 제주 앱의 고정 지시 (말투·세계관 포함)
     mythSystemPromptUrl: "../prompts/halmang-myth-prompt.md",  // 나만의 오름 신화 짓기용 고정 지시
+    askSystemPromptUrl: "../prompts/halmang-ask-prompt.md",  // 할망에게 물어보기용 고정 지시
     oreumsUrl: "../oreums.json",                      // AI가 고를 수 있는 목록
     sendFields: [            // AI에게 보내는 오름 정보 (개인정보 없음, 이 목록만 보내요)
       "id", "name", "region", "difficulty", "walk", "companions", "moods", "rain", "tagline", "notice"
