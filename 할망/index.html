@@ -30,7 +30,7 @@ button{font:inherit;color:inherit}
 .device.dark #gauge .bar{background:#3C3350}
 #view{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative}
 #view::-webkit-scrollbar{display:none}
-.screen.run{padding:0;gap:0}.screen.run iframe{flex:1;width:100%;min-height:560px;border:0;display:block;background:#1a1a2e}
+.screen.run{padding:0;gap:0;position:relative}.runhud .say[hidden]{display:none}.runhud{position:absolute;left:10px;right:10px;bottom:10px;flex-direction:column-reverse;z-index:5;pointer-events:none;display:flex;gap:6px;align-items:flex-start}#runchip{background:#FFF6E8e6;color:#9A4A00;font-weight:800;font-size:13px;border-radius:999px;padding:5px 11px;box-shadow:0 2px 8px #0003}.runhud .say{pointer-events:none;box-shadow:0 4px 14px #0004}.screen.run iframe{flex:1;width:100%;min-height:560px;border:0;display:block;background:#1a1a2e}
 .rv{opacity:0;animation:rv .9s ease forwards}@keyframes rv{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .screen{padding:6px 18px 22px;display:flex;flex-direction:column;gap:12px;min-height:100%;animation:in .3s ease}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -415,10 +415,18 @@ const DARK=['intro','walking','door'];
 function go(name,arg,opt={}){if(opt.tab)stack=[{name,arg}];else if(opt.replace)stack[stack.length-1]={name,arg};else stack.push({name,arg});history.pushState({},'');render()}
 function back(){if(stack.length>1){stack.pop();render()}}
 window.addEventListener('popstate',()=>{if(stack.length>1){stack.pop();render()}});
+/* 3D에서 흙이 생길 때마다 바로 할망 흙으로 (바꾸기 버튼 없이 한 바구니) */
+function runSay(t){const b=$('#runbub'),p=$('#runsay');if(!b||!p)return;p.innerHTML=t;b.hidden=false;clearTimeout(runSay.k);runSay.k=setTimeout(()=>{b.hidden=true},3500)}
+function runChip(){const c=$('#runchip');if(c)c.textContent=`🧩 ${pct()}% · 흙 ${S.soil}줌${S.born?' · 오름 자랄 횟수 '+growPending():''}`}
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.t!=='halmang3d')return;
+ const k=bagPending();if(k>0){S.runUsed=(S.runUsed||0)+k*RUNPER;if(S.born)S.rests+=k;else S.soil+=k;save();piece();
+  runSay(S.born?`잘 달리는구나! 흙 ${k}줌, 오름이 자랄 횟수가 늘었단다.`:S.soil>=GOAL?'흙이 다 모였구나! 이제 씨앗을 심으러 가자.':`잘 달리는구나! 흙 ${k}줌을 바구니에 담았단다.`)}
+ runChip()});
 let LASTSCR='';
 function render(){
  const cur=stack[stack.length-1];
  if(LASTSCR==='run'&&cur.name!=='run'){const k=bagPending();if(k>0){S.runUsed=(S.runUsed||0)+k*RUNPER;if(S.born)S.rests+=k;else S.soil+=k;save();setTimeout(()=>toast(S.born?`🏃 달린 흙 ${k}줌! 오름을 키울 수 있어요`:`🏃 달린 흙 ${k}줌이 바구니에 담겼어요`),300)}}
+ if(LASTSCR==='run'&&cur.name==='run'){}
  LASTSCR=cur.name;
  view.innerHTML='<section class="screen '+(cur.name==='intro'?'intro':cur.name==='walking'?'walking':cur.name==='run'?'run':'')+'">'+SCREENS[cur.name](cur.arg)+'</section>';
  view.scrollTop=0;
@@ -591,7 +599,7 @@ tasteRes:()=>{
  <p class="note">추천은 예시예요. 신화 이야기는 전해지는 이야기가 아니라 이 앱의 상상이에요. ${DISC}</p>`},
 
 /* 3D 달리기 섬: 앱 안에서 바로 뛰어다녀요 (같은 주소라 흙이 저절로 이어져요) */
-run:()=>`<iframe src="../1일차/halmang3d.html" title="3D 달리기 섬" allow="fullscreen; accelerometer; gyroscope" loading="eager"></iframe>`,
+run:()=>`<div class="runhud" aria-live="polite"><span id="runchip">🧩 ${pct()}% · 흙 ${S.soil}줌</span><div class="say" id="runbub" hidden>${HAL}<p id="runsay"></p></div></div><iframe src="../1일차/halmang3d.html" title="3D 달리기 섬" allow="fullscreen; accelerometer; gyroscope" loading="eager"></iframe>`,
 
 /* 3 멈춤의 문 탭 */
 gate:()=>{const vis=S.visited.map(O).filter(Boolean);return `

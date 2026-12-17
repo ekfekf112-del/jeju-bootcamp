@@ -634,7 +634,9 @@ let PZ=null,pzHome=new T.Vector3(),pzHole=new T.Vector3(),pzDrop=0,pzK=0,view=0,
 let PLAY='run',runPaused=false,pocketOn=false,voiceOn=true,pkT=0,perfAcc=0,perfN=0,perfLow=false;
 /* 달려서 모은 흙·꽃씨·심은 꽃은 다음에도 남아요 */
 const bag=(()=>{try{return Object.assign({soil:0,seeds:0,flowers:[]},JSON.parse(localStorage.getItem('halmang3d-bag')||'{}'))}catch(e){return{soil:0,seeds:0,flowers:[]}}})();
-const saveBag=()=>{try{localStorage.setItem('halmang3d-bag',JSON.stringify(bag))}catch(e){}};
+const EMBED=window.top!==window; // 할망 앱 안에서 열렸을 때
+const tell=()=>{if(EMBED)try{parent.postMessage({t:'halmang3d',soil:bag.soil,flowers:bag.flowers.length},location.origin)}catch(e){}};
+const saveBag=()=>{try{localStorage.setItem('halmang3d-bag',JSON.stringify(bag))}catch(e){}tell()};
 function speak(m){if(!voiceOn||PLAY!=='run'||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m.replace(/[^\p{L}\p{N}\s.,!?~·]/gu,''));u.lang='ko-KR';u.rate=1.02;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
 let camYaw=0,camPitch=.42,camDist=9.5,lastDrag=-9,stam=1,airJ=0,combo=0,comboT=0,lean=0,squash=0,airT=0,flipT=-1,idleT=0,dustT=0,orbs=[],orbGot=0,mmT=0,hintT=0;
 let MODE=MODES.walk,modePicked=false,dreamN=6000,storyI=0,storyShot=0,trail=null,trailMat=null,drawn=false,fliesGot=0,fullBreaths=0,seedSent=false,missDone={},missT=0,missHtml='',drawC=new T.Vector3(),drawR=30,consG=null,giantVis=0;
@@ -1241,6 +1243,7 @@ bag.flowers.forEach(f=>addFlower(f,false));
 /* 각진 면을 매끈하게: 몽글몽글한 느낌 (현무암 돌담은 그대로 거칠게) */
 scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.flatShading&&o.material!==stoneMat){o.material.flatShading=false;o.material.needsUpdate=true}});
 requestAnimationFrame(loop);
+if(EMBED){document.getElementById('modeBack').hidden=true;setTimeout(()=>$('quick').click(),0);tell()} /* 앱 안에서는 이야기를 다시 하지 않고 바로 여행 방식 고르기 */
 if(window.claude&&claude.use)claude.use('sample').then(s=>{sampleRef=s}).catch(()=>{});
 }
 }
