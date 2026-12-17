@@ -378,6 +378,28 @@ const REST_MOOD={tired:['지쳤구나. 오늘은 <b>덜어 내는 쉼</b>이 좋
  stuffy:['마음이 갑갑하구나. <b>멀리 보는 쉼</b>이 약이란다.','답답할 땐 바다 쪽을 보라고, 할망이 치마폭으로 바다를 펼쳐 보였대요.',{3:['가장 먼 곳을 바라봐요','4초 들이쉬고 6초 내쉬어요'],10:['탁 트인 쪽을 보고 앉아요','소리 세 가지를 찾아봐요(바람, 새, 발소리)'],30:['안전한 쉼터에서 아무것도 하지 않고 앉아 있어요','먼 풍경과 가까운 풀잎을 번갈아 봐요']},'surprised'],
  calm:['평온하구나. 그 <b>고요를 오래 가져가렴.</b>','고요한 사람 곁에서는 돌도 말없이 따뜻해진다고 해요(이 앱의 상상).',{3:['걸음을 멈추고 발소리를 들어요','바람이 지나가는 걸 느껴요'],10:['앉아서 숨 쉬는 소리를 들어요','주변 색 세 가지를 찾아봐요'],30:['쉼터에서 풍경을 천천히 바라봐요','남은 길은 같은 속도로 이어 가요']},'happy']};
 const REST_BODY={ok:'',legs:'다리가 무거우면 발을 조금 높이 두고 쉬어요. 내리막은 천천히 가요.',breath:'숨이 찰 땐 말을 멈추고 천천히 숨을 골라요. 가라앉지 않으면 걷지 말고 도움을 청하세요.',hot:'덥거나 추우면 그늘·바람막이를 먼저 찾고, 물을 마시거나 겉옷을 더해요.'};
+/* 쉼 처방 → 오름 규칙 추천: 조건이 맞을 때마다 점수를 더해요 */
+const RT={'3':[30,60],'10':[60,90],'30':[120,120]};
+const MD={stuffy:['바다 전망','탁 트인 전망','한라산 전망','서쪽 바다 전망'],excited:['일출','노을','일몰','사진 명소','분화구'],calm:['한적함','숲길','산책길','능선 산책','부드러운 능선']};
+const REST_RULES=[
+ ['쉴 시간 3분','왕복 30분 이하 +3 · 60분 이하 +1'],
+ ['쉴 시간 10분','왕복 60분 이하 +3 · 90분 이하 +1'],
+ ['쉴 시간 30분','왕복 120분 이하 +3'],
+ ['다리가 무겁거나 숨이 참','난이도 쉬움 +3 · 어려움 −3'],
+ ['덥거나 추움','해발 200m 이하 +2 (오르내림이 적어요)'],
+ ['지쳤어요','난이도 쉬움 +2'],
+ ['답답해요','바다·한라산 전망, 탁 트인 곳 +3'],
+ ['설레요','일출·노을·사진 명소·분화구 +3'],
+ ['평온해요','한적함·숲길·산책길·능선 산책 +3']];
+function restRank(){
+ const t=RS.time,[a,b]=RT[t]||[60,90];
+ return OREUMS.map(o=>{let sc=0;const why=[],rt=o.walk.roundTripMin;
+  if(rt<=a){sc+=3;why.push(`왕복 ${rt}분이라 짧게 쉬며 다녀오기 좋아요`)}else if(rt<=b){sc+=1;why.push(`왕복 ${rt}분으로 조금 걸려요`)}
+  if(RS.body==='legs'||RS.body==='breath'){if(o.difficulty==='쉬움'){sc+=3;why.push('난이도 쉬움이라 몸에 덜 부담돼요')}else if(o.difficulty==='어려움'){sc-=3}}
+  if(RS.body==='hot'&&o.height.elevationM<=200){sc+=2;why.push(`해발 ${o.height.elevationM}m로 낮아서 오르내림이 적어요`)}
+  if(RS.mood==='tired'&&o.difficulty==='쉬움'){sc+=2;why.push('쉬움 난이도라 지친 날에 좋아요')}
+  const mt=(MD[RS.mood]||[]).find(m=>o.moods.includes(m));if(mt){sc+=3;why.push(`'${mt}' 분위기가 지금 기분에 어울려요`)}
+  return {o,sc,why}}).sort((x,y)=>y.sc-x.sc||x.o.walk.roundTripMin-y.o.walk.roundTripMin).slice(0,3)}
 let RS={step:0,mood:'',time:'',body:''};
 const TASTE_Q=[
  {k:'who',t:'누구와 가나요?',say:'함께 오는 사람에 따라 좋은 오름이 달라진단다.',o:[['solo','🙋','혼자'],['couple','💑','커플'],['family','👨‍👩‍👧','가족'],['friends','👫','친구']]},
@@ -738,6 +760,11 @@ restRes:()=>{
    <div style="display:flex;gap:10px;align-items:center">${DOL(m[3],64)}<div style="font-size:14.5px">${m[0]}</div></div>
    <ol style="margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px">${st.map(x=>`<li>${x}</li>`).join('')}${b?`<li>${b}</li>`:''}</ol>
    <div class="small">✨ ${m[1]}</div></div>
+  <div class="h2">🧭 이 쉼에 어울리는 오름 3곳</div>
+  ${restRank().map((r,i)=>`<button class="cd" data-go="oreum:${r.o.id}" data-push="1"><div class="top"><span>${i+1}. ${r.o.name}</span><span class="tag">점수 ${r.sc}</span></div><div class="small" style="font-size:13.5px">${r.why.length?r.why.slice(0,2).join(' · '):'조건이 딱 맞진 않지만 가까운 후보예요'}</div></button>`).join('')}
+  <div class="cd" style="gap:6px"><div class="top"><span>📊 점수 규칙</span></div>
+   <table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr style="text-align:left;color:#655B74"><th style="padding:3px 4px">내가 고른 것</th><th style="padding:3px 4px">점수</th></tr>${REST_RULES.map(r=>`<tr style="border-top:1px solid var(--line)"><td style="padding:4px">${r[0]}</td><td style="padding:4px">${r[1]}</td></tr>`).join('')}</table>
+   <span class="small">조건이 맞을 때마다 더하고, 높은 순서로 3곳을 골라요. 같으면 왕복이 짧은 곳이 먼저예요. 시간·난이도·분위기는 대략값이에요(확인 필요).</span></div>
   <p class="note">몸이 아프거나 어지러우면 쉬지 말고 도움을 청하세요. 의학적 조언이 아니에요. 걷는 길에서는 안전한 곳에 멈춘 뒤에 읽어요.</p>
   <button class="btn pri full" data-do="restAgain">다시 받기</button>
   <button class="btn line full" data-go="trip" data-push="0">신화 여행으로</button>`},
