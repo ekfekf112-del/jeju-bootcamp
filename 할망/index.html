@@ -49,6 +49,7 @@ button.cd:active{transform:translateY(2px)}
 @media (prefers-reduced-motion:reduce){.m-sway,.m-fly,.m-bob,.m-rise,.m-tw,.m-wave,.m-flap{animation:none}}
 .rv{opacity:0;animation:rv .4s ease forwards}@keyframes rv{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .screen{padding:6px 18px 22px;display:flex;flex-direction:column;gap:12px;min-height:100%;animation:in .18s ease}
+@keyframes dotb{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-10px);opacity:1}}.dots{display:flex;gap:8px;justify-content:center}.dots i{width:10px;height:10px;border-radius:50%;background:#FF8A1F;animation:dotb 1.2s infinite}.dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}@media(prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.8}}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .tabbar{display:none;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:7px 2px calc(9px + env(safe-area-inset-bottom));flex:none}
 .tabbar.on{display:flex}
@@ -461,6 +462,11 @@ const oimgDef=(o,h)=>`<svg viewBox="0 0 330 ${h}" width="100%" height="${h}" pre
 const oimg=(o,h)=>{h=h||110;const bad=!o.image||OIMG_BAD.has(o.id);
  return `<figure class="oimg" data-id="${o.id}" data-h="${h}" style="margin:0;display:grid;gap:2px">${bad?oimgDef(o,h):`<img src="../${o.image}" alt="${o.name} 그림" loading="lazy" onerror="oimgFail(this)" style="width:100%;height:${h}px;object-fit:cover;border-radius:14px;display:block;background:#FFF4E5">`}<figcaption class="small" style="font-size:10.5px;text-align:right;color:#8A7F98">${bad?'기본 그림':'AI로 만든 이미지'}</figcaption></figure>`};
 function oimgFail(el){const f=el.closest('.oimg');if(!f)return;const o=O(f.dataset.id);OIMG_BAD.add(f.dataset.id);if(o)f.innerHTML=oimgDef(o,+f.dataset.h)+'<figcaption class="small" style="font-size:10.5px;text-align:right;color:#8A7F98">기본 그림</figcaption>'}
+function tasteCopyOld(t,ok){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-999px';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('복사하지 못했어요. 글을 직접 길게 눌러 복사해 주세요')}a.remove()}
+function tasteShareText(){const T=S.taste,L=TasteAI.labels(T);let rows;
+ if(AIH.st==='ok'&&AIH.data)rows=AIH.data.recommendations.map(r=>({o:O(r.id),why:r.reason})).filter(r=>r.o);
+ else rows=TasteAI.rank(T,OREUMS).map(r=>({o:r.o,why:r.why.slice(0,-1).join(' · ')||'조건에 맞아요'}));
+ return `🌿 할망의 미완성 제주가 골라 준 오름 ${rows.length}곳\n(${L.who} · ${L.walk} · ${L.time} · ${L.view})\n\n`+rows.map((r,i)=>`${i+1}. ${r.o.name} (${r.o.region}쪽 · 난이도 ${r.o.difficulty})\n   💡 ${r.why}\n   ⏱ 꼭대기까지 약 ${r.o.walk.toTopMin}분 · 왕복 약 ${r.o.walk.roundTripMin}분`).join('\n\n')+`\n\n※ 시간은 대략값이에요. 가기 전에 공식 안내를 확인하세요.\n나도 골라 보기 ▶ https://ekfekf112-del.github.io/jeju-bootcamp/%ED%95%A0%EB%A7%9D/`}
 const SAYC={};
 function aiFill(){
  if(stack[stack.length-1].name==='restRes'){if(TasteAI.on())restAi();return}
@@ -537,13 +543,13 @@ function aiCardH(){
  if(AIH.st==='loading')return `<div class="cd" role="status">${head('고르는 중')}<div style="font-weight:800;font-size:17px">추천을 고르는 중…</div><div class="small">할망이 네 취향에 맞는 오름을 살펴보고 있단다. 조금만 기다려 주렴.</div></div>`;
  if(AIH.st==='fail')return `<div class="cd" role="status" style="background:#FFF4DC">${head('규칙으로 대신')}<div class="small" style="color:#5A3A00">AI가 답하지 못해서 규칙으로 골랐단다.</div><button class="btn line sm" data-do="askAI">다시 물어보기</button></div>`;
  const d=AIH.data;
- return `${d.summary?say(d.summary):''}${d.recommendations.map((r,n)=>{const o=O(r.id),sf=safety(o);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>✨ AI ${n+1}순위 · ${o.region}쪽 · ${o.difficulty}</span><span class="bd ${sf}">${SAFE[sf]}</span></div><div class="name">${o.name}</div><div style="font-size:14px;font-weight:700">${r.reason}</div><div class="small">🥾 ${r.course}</div><div class="small" style="color:#B35C00;font-weight:800;margin-top:6px">👉 눌러서 이 오름으로 출발 준비</div></button>`}).join('')}`}
+ return `${d.summary?say(d.summary):''}${d.recommendations.map((r,n)=>{const o=O(r.id),sf=safety(o);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>✨ AI ${n+1}순위 · ${o.region}쪽 · 난이도 ${o.difficulty}</span><span class="bd ${sf}">${SAFE[sf]}</span></div>${oimg(o,120)}<div class="name">${o.name}</div><div style="font-size:14px;font-weight:700">${r.reason}</div><div class="small">⏱ 꼭대기까지 약 ${o.walk.toTopMin}분 · 왕복 약 ${o.walk.roundTripMin}분(대략)</div><div class="small">🥾 ${r.course}</div><div class="small" style="color:#B35C00;font-weight:800;margin-top:6px">👉 눌러서 이 오름으로 출발 준비</div></button>`}).join('')}`}
 
 /* ===== 화면 이동 ===== */
 const view=$('#view'),tabbar=$('#tabbar'),dev=$('#device');
 let stack=[];
 const TABS=['home','trip','run','soil','gate','mine','all'];
-const TABOF={trip:'trip',course:'trip',run:'trip',taste:'trip',tasteRes:'trip',rest:'trip',restRes:'trip',home:'home',weather:'home',settings:'home',soil:'trip',oreum:'trip',later:'trip',gate:'trip',arrive:'trip',door:'trip',myth:'trip',mine:'mine',seed:'mine',birth:'mine',card:'mine',postcard:'mine',all:'all'};
+const TABOF={trip:'trip',course:'trip',run:'trip',taste:'trip',tasteRes:'trip',rest:'trip',restRes:'trip',tasteWait:'trip',home:'home',weather:'home',settings:'home',soil:'trip',oreum:'trip',later:'trip',gate:'trip',arrive:'trip',door:'trip',myth:'trip',mine:'mine',seed:'mine',birth:'mine',card:'mine',postcard:'mine',all:'all'};
 const DARK=['walking','door'];
 function go(name,arg,opt={}){if(opt.tab)stack=[{name,arg}];else if(opt.replace)stack[stack.length-1]={name,arg};else stack.push({name,arg});history.pushState({},'');render()}
 function back(){if(stack.length>1){stack.pop();render()}}
@@ -766,6 +772,7 @@ taste:()=>{
  <button class="btn line full" data-do="tasteBack">${i===0?'그만둘게요':'← 이전 질문'}</button>`},
 
 /* 취향 추천 결과: AI 자리 + 규칙 추천 */
+tasteWait:()=>{const L=TasteAI.labels(S.taste);return `<div class="wait" role="status" aria-live="polite" style="min-height:68vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px">${DOL('happy',104)}<div style="font-size:21px;font-weight:900;letter-spacing:-.03em">할망이 오름을 고르는 중…</div><div class="small" style="max-width:250px">치마폭에 담긴 흙 사이에서 네 걸음에 맞는 오름을 살펴보고 있단다.</div><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="small">${L.who} · ${L.walk} · ${L.time} · ${L.view}</div></div>`},
 rest:()=>{
   const Q=REST_Q,i=Math.min(RS.step,Q.length-1),q=Q[i],last=i===Q.length-1;
   return `
@@ -798,12 +805,13 @@ tasteRes:()=>{
  const T=S.taste,L=TasteAI.labels(T),list=TasteAI.rank(T,OREUMS);
  return `
  <div class="nav">${backBtn}<h1>할망이 골라 봤단다</h1></div>
- <div class="wx" style="padding:10px 13px"><span style="flex:1"><b>${L.who} · ${L.walk} · ${L.time} · ${L.view}</b><span class="small" style="display:block">이 조건에 맞는 오름이란다 (예시 추천)</span></span></div>
- ${aiCardH()}
- ${AIH.st==='ok'?'<p class="small" style="margin:2px 0 -4px;font-weight:800">규칙으로 고른 결과</p>':''}
- ${say(list.length?'이 중에서 마음 가는 곳을 눌러 보렴. 쉬는 곳마다 이야기를 들려주마.':'딱 맞는 곳이 없구나. 조건을 조금 바꿔 볼까?')}
- ${list.map((r,n)=>{const o=r.o,sf=safety(o);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>${n+1}순위 · ${o.region}쪽 · ${o.difficulty}</span><span class="bd ${sf}">${SAFE[sf]}</span></div>${oimg(o,120)}<div class="name">${o.name}</div><div class="small">${o.tagline||''}</div><div style="font-size:12.5px;color:#9A4A00;font-weight:700">${r.why.join(' · ')}</div><div class="small">할망 걸음 ${halSteps(o)} · 왕복 약 ${o.walk.roundTripMin}분(대략)</div></button>`}).join('')}
- <button class="btn line full" data-do="tasteAgain">다시 고를게요</button>
+ <div class="wx" style="padding:10px 13px"><span style="flex:1"><b>${L.who} · ${L.walk} · ${L.time} · ${L.view}</b><span class="small" style="display:block">${list.length?'이 조건에 맞는 오름이란다 (예시 추천)':'이 조건에는 맞는 오름이 아직 없어요'}</span></span></div>
+ ${list.length?aiCardH():''}
+ ${list.length&&AIH.st==='ok'?'<p class="small" style="margin:2px 0 -4px;font-weight:800">규칙으로 고른 결과</p>':''}
+ ${list.length?say('이 중에서 마음 가는 곳을 눌러 보렴. 쉬는 곳마다 이야기를 들려주마.'):''}
+ ${list.length?list.map((r,n)=>{const o=r.o,sf=safety(o),why=r.why.slice(0,-1);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>${n+1}순위 · ${o.region}쪽</span><span class="bd ${sf}">${SAFE[sf]}</span></div>${oimg(o,120)}<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="name">${o.name}</span><span class="tag">난이도 ${o.difficulty}</span></div><div style="font-size:13.5px;font-weight:700;color:#9A4A00">💡 ${why.length?why.join(' · '):'조건에 맞는 오름이에요'}</div><div class="small">⏱ 꼭대기까지 약 ${o.walk.toTopMin}분 · 왕복 약 ${o.walk.roundTripMin}분(대략·확인 필요)</div><div class="small">쉬는 곳 ${halSteps(o)}번 (할망 걸음)</div></button>`}).join(''):`<div class="cd" style="gap:10px;align-items:center;text-align:center">${DOL('sleep',84)}<b style="font-size:17px">딱 맞는 오름을 못 찾았어요</b><div class="small">${L.who} · ${L.walk} · ${L.time} · ${L.view} 조건을 모두 만족하는 오름이 지금 목록에 없어요.</div>${TasteAI.rank({...T,time:'t999'},OREUMS).length&&T.time!=='t999'?'<button class="btn pri full" data-do="tasteRelax">⏱ 시간 조건 풀고 다시 받기</button><span class="small">걷는 힘 조건은 안전을 위해 그대로 둬요.</span>':''}</div>`}
+ ${list.length?'<button class="btn pri full" data-do="tasteCopy">📋 결과 복사하기 (친구에게 보내기)</button>':''}
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${list.length?'<button class="btn line" data-do="tasteRedo">🔄 다시 추천 받기</button>':''}<button class="btn line${list.length?'':' full'}" data-do="tasteEdit" style="${list.length?'':'grid-column:1/-1'}">✏️ 취향 바꾸기</button></div>
  <p class="note">추천은 예시예요. 신화 이야기는 전해지는 이야기가 아니라 이 앱의 상상이에요. ${DISC}</p>`},
 
 /* 3D 달리기 섬: 앱 안에서 바로 뛰어다녀요 (같은 주소라 흙이 저절로 이어져요) */
@@ -999,6 +1007,7 @@ const AFTER={
  home(){mountIsland(S.born||S.soil>=GOAL?4:S.soil>0?3:2)},
  prologue(a){mountIsland(Math.max(0,Math.min(4,+a||0)))},
  tasteRes(){if(AIH.st==='idle')aiAskH()},
+ tasteWait(){const t0=Date.now(),cur=stack[stack.length-1];if(TasteAI.on()&&AIH.st==='idle')aiAskH();const iv=setInterval(()=>{if(stack[stack.length-1]!==cur){clearInterval(iv);return}if(Date.now()-t0>=1100&&AIH.st!=='loading'){clearInterval(iv);go('tasteRes',null,{replace:true})}},150)},
  door(){
   const d=$('#door'),ring=$('#ringP');let t0=0,raf=0,done=false;
   const step=now=>{const p=Math.min(1,(now-t0)/1600);ring.style.strokeDashoffset=289*(1-p);if(p>=1){done=true;d.classList.add('open');setTimeout(()=>go('myth',null,{replace:true}),700);return}raf=requestAnimationFrame(step)};
@@ -1025,7 +1034,11 @@ const ACT={
  restGo(){if(!RS.body)return;go('restRes',null,{})},
  restAgain(){RS={step:0,mood:'',time:'',body:''};go('rest',null,{replace:true})},
  tasteBack(){const T=S.taste;if(T.step>0){T.step--;save();render()}else back()},
- tasteGo(){if(!S.taste.view)return;aiReset();go('tasteRes',null,{})},
+ tasteGo(){if(!S.taste.view)return;aiReset();go('tasteWait',null,{})},
+ tasteRedo(){aiReset();go('tasteWait',null,{replace:true})},
+ tasteEdit(){S.taste.step=0;save();aiReset();go('taste',null,{replace:true})},
+ tasteRelax(){S.taste.time='t999';save();aiReset();go('tasteWait',null,{replace:true})},
+ tasteCopy(){const t=tasteShareText();const ok=()=>toast('📋 복사했어요. 친구에게 붙여 넣어 보내 보세요');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>tasteCopyOld(t,ok))}else tasteCopyOld(t,ok)},
  tasteAgain(){S.taste={step:0,who:'',walk:'',time:'',view:''};aiReset();save();go('taste',null,{replace:true})},
  askAI(){aiAskH()},
  restStart(){const m=document.getElementById('mis');if(!m||m.dataset.run)return;m.dataset.run=1;const btn=document.getElementById('misbtn');let n=10;btn.disabled=true;btn.textContent='쉬는 중… '+n+'초';document.getElementById('dolbox').innerHTML=DOL('sleep',66);document.getElementById('doltxt').textContent=DOLTXT.sleep[0];
