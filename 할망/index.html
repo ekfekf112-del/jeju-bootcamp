@@ -30,11 +30,13 @@ button{font:inherit;color:inherit}
 .device.dark #gauge .bar{background:#3C3350}
 #view{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative}
 #view::-webkit-scrollbar{display:none}
+.screen.run{padding:0;gap:0}.screen.run iframe{flex:1;width:100%;min-height:560px;border:0;display:block;background:#1a1a2e}
+.rv{opacity:0;animation:rv .9s ease forwards}@keyframes rv{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .screen{padding:6px 18px 22px;display:flex;flex-direction:column;gap:12px;min-height:100%;animation:in .3s ease}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .tabbar{display:none;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:7px 2px calc(9px + env(safe-area-inset-bottom));flex:none}
 .tabbar.on{display:flex}
-.tabbar button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--night-2);min-height:48px;cursor:pointer;padding:2px 4px;min-width:62px}
+.tabbar button{min-width:0!important;flex:1;border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--night-2);min-height:48px;cursor:pointer;padding:2px 4px;min-width:62px}
 .tabbar button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button.on{color:#B85A00}.tabbar button.on svg{fill:var(--tang-l)}
 
@@ -218,6 +220,7 @@ textarea{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:14
  <main id="view" aria-live="polite"></main>
  <nav class="tabbar" id="tabbar" aria-label="아래 탭">
   <button data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4.5l8.5 7"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>할망의 집</button>
+  <button data-tab="run"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14.5" cy="5" r="2"/><path d="M6 20l3.5-5 3 1.5 2-4.5 3 1.5M9.5 15l-1-3.5 4-2 2.5 3"/></svg>달리기</button>
   <button data-tab="soil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16l-1.6 9.5H5.6Z"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M9 14.5h6"/></svg>흙 모으기</button>
   <button data-tab="gate"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12.5a1.5 1.5 0 1 1 1.5-1.5 3 3 0 0 1-3 3 4.5 4.5 0 0 1-4.5-4.5"/></svg>멈춤의 문</button>
   <button data-tab="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19.5C6 19.5 8 8 12 8s6 11.5 9.5 11.5Z"/><path d="M10.3 8.6q1.7 1.2 3.4 0"/></svg>나만의 오름</button>
@@ -406,21 +409,24 @@ function aiCardH(){
 /* ===== 화면 이동 ===== */
 const view=$('#view'),tabbar=$('#tabbar'),dev=$('#device');
 let stack=[];
-const TABS=['home','soil','gate','mine','all'];
-const TABOF={taste:'soil',tasteRes:'soil',home:'home',weather:'home',settings:'home',soil:'soil',oreum:'soil',later:'soil',gate:'gate',arrive:'gate',door:'gate',myth:'gate',mine:'mine',seed:'mine',birth:'mine',card:'mine',all:'all'};
+const TABS=['home','run','soil','gate','mine','all'];
+const TABOF={run:'run',taste:'soil',tasteRes:'soil',home:'home',weather:'home',settings:'home',soil:'soil',oreum:'soil',later:'soil',gate:'gate',arrive:'gate',door:'gate',myth:'gate',mine:'mine',seed:'mine',birth:'mine',card:'mine',all:'all'};
 const DARK=['intro','walking','door'];
 function go(name,arg,opt={}){if(opt.tab)stack=[{name,arg}];else if(opt.replace)stack[stack.length-1]={name,arg};else stack.push({name,arg});history.pushState({},'');render()}
 function back(){if(stack.length>1){stack.pop();render()}}
 window.addEventListener('popstate',()=>{if(stack.length>1){stack.pop();render()}});
+let LASTSCR='';
 function render(){
  const cur=stack[stack.length-1];
- view.innerHTML='<section class="screen '+(cur.name==='intro'?'intro':cur.name==='walking'?'walking':'')+'">'+SCREENS[cur.name](cur.arg)+'</section>';
+ if(LASTSCR==='run'&&cur.name!=='run'){const k=bagPending();if(k>0){S.runUsed=(S.runUsed||0)+k*RUNPER;if(S.born)S.rests+=k;else S.soil+=k;save();setTimeout(()=>toast(S.born?`🏃 달린 흙 ${k}줌! 오름을 키울 수 있어요`:`🏃 달린 흙 ${k}줌이 바구니에 담겼어요`),300)}}
+ LASTSCR=cur.name;
+ view.innerHTML='<section class="screen '+(cur.name==='intro'?'intro':cur.name==='walking'?'walking':cur.name==='run'?'run':'')+'">'+SCREENS[cur.name](cur.arg)+'</section>';
  view.scrollTop=0;
  const tab=TABOF[cur.name];
  tabbar.classList.toggle('on',!!tab&&cur.name!=='door');
  tabbar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
  dev.classList.toggle('dark',DARK.includes(cur.name));
- $('#gauge').classList.toggle('on',S.started&&!['intro','home','loading','mine'].includes(cur.name));
+ $('#gauge').classList.toggle('on',S.started&&!['intro','home','loading','mine','run'].includes(cur.name));
  piece();
  if(AFTER[cur.name])AFTER[cur.name](cur.arg);
  aiFill();
@@ -436,11 +442,12 @@ view.addEventListener('click',e=>{
 const SCREENS={
 /* 0-1 할망의 부름 */
 intro:()=>`
- <div class="isle">${isle(300,230,{big:true,extra:`<use href="#halmang" x="-4" y="78" width="140" height="140"/><text x="199" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#FFC46B">비어 있는 한 조각</text>`})}</div>
- <h1>제주는 아직<br>완성되지 않았어요</h1>
- ${say('<b>혼저 옵서</b>(어서 오렴)! 기다리고 있었단다. 제주에 한 조각이 아직 비어 있거든.')}
- <p>할망이 남긴 마지막 흙 한 줌으로<br>빈 조각을 채워 줄래요?</p>
- <button class="btn pri full" data-go="walkpick">할망을 만나러 갈게요</button>
+ <div class="isle rv" style="animation-delay:.1s">${isle(300,230,{big:true,extra:`<use href="#halmang" x="-4" y="78" width="140" height="140"/><text x="199" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#FFC46B">비어 있는 한 조각</text>`})}</div>
+ <h1 class="rv" style="animation-delay:.9s">제주는 아직<br>완성되지 않았어요</h1>
+ <div class="rv" style="animation-delay:2.2s">${say('<b>혼저 옵서</b>(어서 오렴)! 기다리고 있었단다. 제주에 한 조각이 아직 비어 있거든.')}</div>
+ <p class="rv" style="animation-delay:3.6s">할망이 남긴 마지막 흙 한 줌으로<br>빈 조각을 채워 줄래요?</p>
+ <p class="rv small" style="animation-delay:4.6s;margin:0">🏃 달리고 🚶 걷고 🌱 쉬면서, 흙을 모아 나만의 오름을 키워 보렴.</p>
+ <button class="btn pri full rv" style="animation-delay:5.4s" data-go="walkpick">할망을 만나러 갈게요</button>
  <p class="note">전해지는 설문대할망 신화에 이 앱의 상상을 더한 이야기예요.</p>`,
 
 /* 0-2 내 걸음 고르기 */
@@ -582,6 +589,9 @@ tasteRes:()=>{
  ${list.map((r,n)=>{const o=r.o,sf=safety(o);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>${n+1}순위 · ${o.region}쪽 · ${o.difficulty}</span><span class="bd ${sf}">${SAFE[sf]}</span></div><div class="name">${o.name}</div><div class="small">${o.tagline||''}</div><div style="font-size:12.5px;color:#9A4A00;font-weight:700">${r.why.join(' · ')}</div><div class="small">할망 걸음 ${halSteps(o)} · 왕복 약 ${o.walk.roundTripMin}분</div></button>`}).join('')}
  <button class="btn line full" data-do="tasteAgain">다시 고를게요</button>
  <p class="note">추천은 예시예요. 신화 이야기는 전해지는 이야기가 아니라 이 앱의 상상이에요. ${DISC}</p>`},
+
+/* 3D 달리기 섬: 앱 안에서 바로 뛰어다녀요 (같은 주소라 흙이 저절로 이어져요) */
+run:()=>`<iframe src="../1일차/halmang3d.html" title="3D 달리기 섬" allow="fullscreen; accelerometer; gyroscope" loading="eager"></iframe>`,
 
 /* 3 멈춤의 문 탭 */
 gate:()=>{const vis=S.visited.map(O).filter(Boolean);return `
