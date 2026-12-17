@@ -468,7 +468,7 @@ function render(){
  dev.classList.toggle('dark',DARK.includes(cur.name));
  $('#gauge').classList.toggle('on',S.started&&!['intro','prologue','home','loading','mine','run'].includes(cur.name));
  piece();
- if(ISL&&cur.name!=='intro'&&cur.name!=='prologue'){ISL.dispose();ISL=null}
+ if(ISL&&cur.name!=='intro'&&cur.name!=='prologue'&&cur.name!=='home'){ISL.dispose();ISL=null}
  if(AFTER[cur.name])AFTER[cur.name](cur.arg);
  aiFill();
 }
@@ -530,11 +530,11 @@ home:()=>{
  const p=pct(), next=OREUMS.filter(o=>!S.visited.includes(o.id)).sort((a,b)=>a.walk.roundTripMin-b.walk.roundTripMin)[0];
  return `
  <div class="nav"><h1>왔구나, 우리 손주</h1><button class="ic" data-go="settings" data-push="1" aria-label="설정" style="margin-left:auto">⚙️</button></div>
+ <div class="i3d" id="i3d" aria-hidden="true" style="margin:0 -18px;height:250px;border-radius:26px;font-size:60px">🏝️</div>
  ${say(S.born?`네 <b>${S.born.name}</b>에 오늘도 바람이 머물다 갔단다.`:p>=100?'흙이 다 모였구나! 이제 씨앗을 심으러 가자.':pl?`${TIMES[S.plan.when][1]}에 <b>${pl.name}</b> 가기로 했지? 할망이 부를게.`:S.weather==='good'?'오늘은 바람이 순하구나. 오름 하나 <b>천천히</b> 다녀오렴.':S.weather==='rain'?'비 오는 동안엔 집에서 <b>이야기</b> 듣고, 그치면 나가자꾸나.':'오늘은 바람이 세구나. 능선 말고 짧은 길로 가자.')}
  ${pl&&!S.born&&p<100?`<div class="cd" style="gap:8px;border-color:#F3D9B5;background:#FFF9F0"><div class="top"><span>📅 오늘의 길</span><span>${S.plan.notify?'🔔 비 그치면 알림':''}</span></div><div class="row"><div class="thumb" style="width:52px;height:52px">${art(pl,52,52)}</div><div style="flex:1"><div class="name">${pl.name}</div><div class="small">${TIMES[S.plan.when][2]} · 할망 걸음 ${halSteps(pl)} · 왕복 약 ${pl.walk.roundTripMin}분</div></div></div><div class="two"><button class="btn pri sm" data-do="startWalk" data-v="${pl.id}">지금 출발할게요</button><button class="btn line sm" data-go="later:${pl.id}" data-push="1">시간 바꾸기</button></div></div>`:''}
  ${pl&&!S.born&&p<100?'':p>=100&&!S.born?`<button class="btn pri full" data-go="seed" data-push="1">씨앗 심으러 갈게요 🌱</button>`:next&&!S.born?(badDay()?`<button class="btn pri full" data-go="gate">🏠 숙소에서 할망 이야기 들을게요</button>`:`<button class="btn pri full" data-go="oreum:${next.id}" data-push="1">오늘은 ${next.name}에서 흙 모을게요</button>`):`<button class="btn pri full" data-go="${S.born?'all':'soil'}">${S.born?'모두의 제주 보러 갈게요':'흙 모으러 갈게요'}</button>`}
  <button class="cd" data-go="mine" style="gap:8px"><div class="top"><span>🧩 제주의 마지막 한 조각</span><b style="color:#9A4A00;font-size:15px">${p}%</b></div>
-  <div style="height:110px;margin:0 -4px">${isle(330,110,{filled:!!S.born,sea:true,extra:S.born?`<text x="198" y="56" font-size="20">⛰️</text>`:''})}</div>
   <div class="row" style="gap:8px">${soilDots()}<span class="small">${S.born?'빈 조각에 네 오름이 태어났어요':'쉬어 갈 때마다 바구니가 차요'}</span></div></button>
  ${chapCard()}
  ${bridgeCard()}
@@ -771,6 +771,7 @@ function mountIsland(stage,tries){
 }
 const AFTER={
  intro(){mountIsland(2)},
+ home(){mountIsland(S.born||S.soil>=GOAL?4:S.soil>0?3:2)},
  prologue(a){mountIsland(Math.max(0,Math.min(4,+a||0)))},
  tasteRes(){if(AIH.st==='idle')aiAskH()},
  door(){
