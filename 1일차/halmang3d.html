@@ -331,7 +331,12 @@ if(!window.THREE){$('ltext').textContent='3D 도구를 불러오지 못했어요
 else{
 const T=THREE;
 const canvas=$('c');
-const renderer=new T.WebGLRenderer({canvas,antialias:true});
+let renderer;
+try{renderer=new T.WebGLRenderer({canvas,antialias:true})}catch(err){
+ /* 이 기기에서 3D(WebGL)가 안 될 때: 멈추지 않고 앱에 알려서 2D 여행 화면으로 바꿔요 */
+ try{parent.postMessage({t:'halmang3d-fail'},location.origin)}catch(_){}
+ $('ltext').textContent='이 기기에서는 3D를 쓸 수 없어요. 2D 여행 화면으로 바꿀게요…';
+ throw err}
 renderer.setPixelRatio(Math.min(innerWidth<700?1.5:2,window.devicePixelRatio||1));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();
@@ -1243,7 +1248,10 @@ bag.flowers.forEach(f=>addFlower(f,false));
 /* 각진 면을 매끈하게: 몽글몽글한 느낌 (현무암 돌담은 그대로 거칠게) */
 scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.flatShading&&o.material!==stoneMat){o.material.flatShading=false;o.material.needsUpdate=true}});
 requestAnimationFrame(loop);
-if(EMBED){document.getElementById('modeBack').hidden=true;setTimeout(()=>$('quick').click(),0);tell()} /* 앱 안에서는 이야기를 다시 하지 않고 바로 여행 방식 고르기 */
+if(EMBED){const q=document.querySelector('#pMode .muted');if(q)q.textContent='이야기는 앞에서 들었어요. 이제 달려 볼까요?'; /* 이야기 중복 줄이기 */
+ const q2=document.querySelector('#pMode #modes')&&document.querySelector('#pMode #modes').previousElementSibling;if(q2&&q2.classList.contains('muted'))q2.hidden=true;
+ if(/[?&]demo=1/.test(location.search))document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:8px;right:8px;z-index:99;background:#FFC46B;color:#241D30;font:800 11px sans-serif;padding:4px 8px;border-radius:99px">🎬 시연 모드</div>');
+ document.getElementById('modeBack').hidden=true;setTimeout(()=>$('quick').click(),0);tell()} /* 앱 안에서는 이야기를 다시 하지 않고 바로 여행 방식 고르기 */
 if(window.claude&&claude.use)claude.use('sample').then(s=>{sampleRef=s}).catch(()=>{});
 }
 }

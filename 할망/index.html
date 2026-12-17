@@ -43,8 +43,8 @@ button.cd:active{transform:translateY(2px)}
 .tabbar button.on{transform:translateY(-3px)}
 .i3d{width:calc(100% + 36px);margin:-28px -18px 0;height:260px;position:relative;display:grid;place-items:center;font-size:78px;background:linear-gradient(180deg,#7fd6ff 0%,#bdeeff 70%,#e8fbff 100%);border-radius:0 0 40px 40px;box-shadow:0 10px 24px -14px rgba(40,120,180,.6);overflow:hidden}
 .screen.run{padding:0;gap:0;position:relative}.runhud .say[hidden]{display:none}.runhud{position:absolute;left:10px;right:10px;bottom:10px;flex-direction:column-reverse;z-index:5;pointer-events:none;display:flex;gap:6px;align-items:flex-start}#runchip{background:#FFF6E8e6;color:#9A4A00;font-weight:800;font-size:13px;border-radius:999px;padding:5px 11px;box-shadow:0 2px 8px #0003}.runhud .say{pointer-events:none;box-shadow:0 4px 14px #0004}.screen.run iframe{flex:1;width:100%;min-height:560px;border:0;display:block;background:#1a1a2e}
-.rv{opacity:0;animation:rv .9s ease forwards}@keyframes rv{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.screen{padding:6px 18px 22px;display:flex;flex-direction:column;gap:12px;min-height:100%;animation:in .3s ease}
+.rv{opacity:0;animation:rv .4s ease forwards}@keyframes rv{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.screen{padding:6px 18px 22px;display:flex;flex-direction:column;gap:12px;min-height:100%;animation:in .18s ease}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .tabbar{display:none;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:7px 2px calc(9px + env(safe-area-inset-bottom));flex:none}
 .tabbar.on{display:flex}
@@ -454,7 +454,7 @@ window.addEventListener('popstate',()=>{if(stack.length>1){stack.pop();render()}
 /* 3D에서 흙이 생길 때마다 바로 할망 흙으로 (바꾸기 버튼 없이 한 바구니) */
 function runSay(t){const b=$('#runbub'),p=$('#runsay');if(!b||!p)return;p.innerHTML=t;b.hidden=false;clearTimeout(runSay.k);runSay.k=setTimeout(()=>{b.hidden=true},3500)}
 function runChip(){const c=$('#runchip');if(c)c.textContent=`🧩 ${pct()}% · 흙 ${S.soil}줌${S.born?' · 오름 자랄 횟수 '+growPending():''}`}
-window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.t!=='halmang3d')return;
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.t==='halmang3d-fail'){RUNFAIL=true;if(stack[stack.length-1].name==='run')render();return}if(e.data.t!=='halmang3d')return;
  const k=bagPending();if(k>0){S.runUsed=(S.runUsed||0)+k*RUNPER;if(S.born)S.rests+=k;else S.soil+=k;save();piece();
   runSay(S.born?`잘 달리는구나! 흙 ${k}줌, 오름이 자랄 횟수가 늘었단다.`:S.soil>=GOAL?'흙이 다 모였구나! 이제 씨앗을 심으러 가자.':`잘 달리는구나! 흙 ${k}줌을 바구니에 담았단다.`)}
  runChip()});
@@ -489,11 +489,11 @@ const SCREENS={
 intro:()=>`
  <div class="i3d" id="i3d" aria-hidden="true"></div>
  <div class="isle rv" id="isleFb" style="animation-delay:.1s">${isle(300,230,{big:true,extra:`<use href="#halmang" x="-4" y="78" width="140" height="140"/><text x="199" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#FFC46B">비어 있는 한 조각</text>`})}</div>
- <h1 class="rv" style="animation-delay:.9s">제주는 아직<br>완성되지 않았어요</h1>
- <div class="rv" style="animation-delay:2.2s">${say('<b>혼저 옵서</b>(어서 오렴)! 기다리고 있었단다. 제주에 한 조각이 아직 비어 있거든.')}</div>
- <p class="rv" style="animation-delay:3.6s">할망이 남긴 마지막 흙 한 줌으로<br>빈 조각을 채워 줄래요?</p>
- <p class="rv small" style="animation-delay:4.6s;margin:0">🏃 달리고 🚶 걷고 🌱 쉬면서, 흙을 모아 나만의 오름을 키워 보렴.</p>
- <button class="btn pri full rv" style="animation-delay:5.4s" data-go="prologue:0">할망의 이야기 듣기</button>
+ <h1 class="rv" style="animation-delay:.25s">제주는 아직<br>완성되지 않았어요</h1>
+ <div class="rv" style="animation-delay:.45s">${say('<b>혼저 옵서</b>(어서 오렴)! 기다리고 있었단다. 제주에 한 조각이 아직 비어 있거든.')}</div>
+ <p class="rv" style="animation-delay:.65s">할망이 남긴 마지막 흙 한 줌으로<br>빈 조각을 채워 줄래요?</p>
+ <p class="rv small" style="animation-delay:.8s;margin:0">🏃 달리고 🚶 걷고 🌱 쉬면서, 흙을 모아 나만의 오름을 키워 보렴.</p>
+ <button class="btn pri full rv" style="animation-delay:.9s" data-go="prologue:0">할망의 이야기 듣기</button>
  <p class="note">전해지는 설문대할망 신화에 이 앱의 상상을 더한 이야기예요.</p>`,
 
 /* 0-1b 이야기: 왜 걷고 달리고 쉬어야 할까 */
@@ -501,7 +501,7 @@ prologue:(a)=>{const i=Math.max(0,Math.min(PRO.length-1,+a||0)),x=PRO[i],last=i=
  <div class="i3d" id="i3d" aria-hidden="true">${x.i}</div>
  <div class="rv small" style="animation-delay:.1s;color:#7A6A99">${i+1} / ${PRO.length}</div>
  <div class="rv story ${leg?'legend':'imag'}" style="text-align:left;color:${leg?'#241D30':'#2B2340'};animation-delay:.2s"><em>${leg?'📜 전해지는 이야기':'✨ 이 앱의 상상'}</em><h2 style="margin:4px 0 6px;font-size:21px;letter-spacing:-.03em;color:#241D30">${x.t}</h2><p style="margin:0;font-size:15.5px;line-height:1.55;color:#241D30!important;opacity:1">${x.p}</p></div>
- <div class="rv" style="animation-delay:1.2s;width:100%">${say(x.q)}</div>
+ <div class="rv" style="animation-delay:.4s;width:100%">${say(x.q)}</div>
  <div class="row" style="gap:6px;justify-content:center" aria-hidden="true">${PRO.map((_,n)=>`<span style="width:${n===i?22:8}px;height:8px;border-radius:8px;background:${n===i?'#FF9A2E':'#C9B8E6'}"></span>`).join('')}</div>
  <span class="sp"></span>
  <button class="btn pri full" ${last?'data-go="launch" data-push="0"':`data-go="prologue:${i+1}" data-push="0"`}>${last?'약속하고 길 떠나기 🏃':'다음 이야기'}</button>
@@ -511,8 +511,8 @@ prologue:(a)=>{const i=Math.max(0,Math.min(PRO.length-1,+a||0)),x=PRO[i],last=i=
 /* 이야기 뒤: 같은 3D 제주 섬을 크게 보여 주고 길을 떠나요 */
 launch:()=>`
  <div class="i3d" id="i3d" aria-hidden="true" style="height:380px;margin:-28px -18px 0">🏝️</div>
- <h1 class="rv" style="animation-delay:.3s;font-size:25px">이제 네 차례란다</h1>
- <div class="rv" style="animation-delay:.9s;width:100%">${say('저 길을 따라 걸으며 숨을 고르는 자리마다 흙이 내려앉는단다. <b>빈 조각</b>을 함께 채워 보자꾸나.')}</div>
+ <h1 class="rv" style="animation-delay:.1s;font-size:25px">이제 네 차례란다</h1>
+ <div class="rv" style="animation-delay:.25s;width:100%">${say('저 길을 따라 걸으며 숨을 고르는 자리마다 흙이 내려앉는단다. <b>빈 조각</b>을 함께 채워 보자꾸나.')}</div>
  <span class="sp"></span>
  <button class="btn pri full" data-do="startRun">🏃 섬을 달리러 갈게요</button>
  <button class="btn line full" data-do="startHome">🏡 할망의 집부터 볼래요</button>
@@ -675,7 +675,17 @@ tasteRes:()=>{
  <p class="note">추천은 예시예요. 신화 이야기는 전해지는 이야기가 아니라 이 앱의 상상이에요. ${DISC}</p>`},
 
 /* 3D 달리기 섬: 앱 안에서 바로 뛰어다녀요 (같은 주소라 흙이 저절로 이어져요) */
-run:()=>`<div class="runhud" aria-live="polite"><span id="runchip">🧩 ${pct()}% · 흙 ${S.soil}줌</span><div class="say" id="runbub" hidden>${HAL}<p id="runsay"></p></div></div><iframe src="../1일차/halmang3d.html" title="3D 달리기 섬" allow="fullscreen; accelerometer; gyroscope" loading="eager"></iframe>`,
+run:()=>(!GL||RUNFAIL)?SCREENS.run2d():`<div class="runhud" aria-live="polite"><span id="runchip">🧩 ${pct()}% · 흙 ${S.soil}줌</span><div class="say" id="runbub" hidden>${HAL}<p id="runsay"></p></div></div><iframe src="../1일차/halmang3d.html${S.demo?'?demo=1':''}" title="3D 달리기 섬" allow="fullscreen; accelerometer; gyroscope" loading="eager"></iframe>`,
+
+/* 3D가 안 되는 기기: 2D 여행 화면 (기존 걷기·쉬기 흐름으로 이어져요) */
+run2d:()=>`<div style="padding:14px 18px 90px;display:flex;flex-direction:column;gap:12px">
+ <div class="nav"><h1>2D 여행 화면</h1></div>
+ ${say('이 기기에서는 3D 섬이 안 열린단다. 대신 <b>걷고 쉬는 길</b>로 흙을 모으자꾸나.')}
+ <div class="cd" style="padding:0;overflow:hidden">${isle(330,170,{filled:!!S.born,sea:true})}</div>
+ <div class="cd"><div class="top"><span>🧩 제주의 마지막 한 조각</span><span class="tag">${pct()}%</span></div><div class="small">흙 ${S.soil}줌 모였어요. 쉬는 곳에서 숨을 고를 때마다 흙이 내려앉아요.</div></div>
+ <button class="btn pri full" data-go="soil">🌱 흙 모으러 가기</button>
+ <button class="btn line full" data-go="home">🏡 할망의 집</button>
+ <p class="note">3D를 켤 수 있는 최신 브라우저(크롬, 사파리)에서 다시 열면 3D 섬을 달릴 수 있어요.</p></div>`,
 
 /* 3 멈춤의 문 탭 */
 gate:()=>{const vis=S.visited.map(O).filter(Boolean);return `
@@ -791,7 +801,10 @@ all:()=>{const mine=S.born?[{name:S.born.name,x:243,y:150,f:0,me:true}]:[];const
 
 /* ===== 동작 ===== */
 let ISL=null;
+const GL=(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl')||c.getContext('experimental-webgl'))}catch(e){return false}})();
+let RUNFAIL=false;
 function mountIsland(stage,tries){
+ if(!GL)return;
  if(ISL){ISL.dispose();ISL=null}
  const el=document.getElementById('i3d');if(!el)return;
  if(!window.Island3D||!window.THREE){if((tries||0)<20)setTimeout(()=>mountIsland(stage,(tries||0)+1),300);return}
