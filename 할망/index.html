@@ -437,8 +437,27 @@ const askBox=o=>{const sel=window.__ask&&window.__ask[0]===o.id?window.__ask[1]:
  const tag=!a?'':a.st==='loading'?'AI 할망이 생각하는 중…':a.st==='ok'?'✨ AI 할망의 답 · 확인 필요':a.st==='fail'?'AI가 답하지 못해 기본 답을 보여 드려요':'';
  return `<div class="cd"><div class="top"><span>💬 할망에게 물어보기</span></div><div class="row" style="flex-wrap:wrap;gap:8px">${ASKQ.map(([k,t])=>`<button class="btn line sm" style="${sel===k?'border-color:var(--tang);background:var(--tang-l)':''}" data-do="ask" data-v="${o.id}:${k}">${t}</button>`).join('')}</div>${a?`<div role="status">${a.st==='loading'?'':say(a.text)}<div class="small">${tag}</div></div>`:'<div class="small">궁금한 걸 눌러 보렴. 이 오름 정보 안에서만 답해 주마.</div>'}</div>`};
 /* 할망의 한마디: 화면의 고정 문구를 먼저 보여 주고, AI 답이 오면 그 자리만 바꿔요 (실패하면 고정 문구 그대로) */
+/* 쉼 처방 AI 추천 자리: 꺼져 있거나 못 답하면 위의 규칙 추천을 그대로 보여 줘요 */
+let RESTX=[],RAI={key:'',st:'off',d:null};const RAIC={};
+function restTips(){const tt={legs:['다리가 무거울 때'],breath:['숨이 찰 때'],hot:['더울 때','추울 때']}[RS.body]||[],pre=`쉼 ${RS.time}분`;
+ return RESTX.filter(x=>tt.includes(x.title)||x.title.startsWith(pre)||x.title==='쉬면 안 되는 자리').map(x=>({title:x.title,text:x.text}))}
+function restAiInner(){
+ if(!TasteAI.on())return `<div class="top"><span>✨ AI 할망 추천</span><span class="tag">연결 안 함</span></div><div class="small">지금은 AI가 꺼져 있어서, 아래의 <b>규칙 추천</b> 결과를 보여 드려요.</div>`;
+ if(RAI.st==='loading'||RAI.key!==[RS.mood,RS.time,RS.body].join())return `<div class="top"><span>✨ AI 할망 추천</span></div><div class="small" role="status">AI 할망이 생각하는 중… (그동안 아래 규칙 추천을 봐도 돼요)</div>`;
+ if(RAI.st==='ok'){const o=O(RAI.d.pick);return `<div class="top"><span>✨ AI 할망 추천</span><span class="tag">확인 필요</span></div><div style="font-size:14px">${RAI.d.advice}</div>${o?`<button class="btn line sm" data-go="oreum:${o.id}" data-push="1">🧭 ${o.name}</button>`:''}<div class="small">${RAI.d.reason}</div><span class="small">✨ AI 할망이 지은 말이라 사실과 다를 수 있어요 (확인 필요)</span>`}
+ return `<div class="top"><span>✨ AI 할망 추천</span></div><div class="small">AI 할망이 지금은 답하지 못했어요. 아래의 <b>규칙 추천</b> 결과를 보여 드려요.</div>`}
+function restAiPaint(){const el=document.getElementById('restai');if(el)el.innerHTML=restAiInner()}
+function restAi(){
+ const key=[RS.mood,RS.time,RS.body].join();if(RAI.key===key)return;
+ if(RAIC[key]){RAI={key,st:RAIC[key]==='fail'?'fail':'ok',d:RAIC[key]==='fail'?null:RAIC[key]};restAiPaint();return}
+ const cur=stack[stack.length-1],rk=restRank();RAI={key,st:'loading',d:null};restAiPaint();
+ const input={kind:'rest-rx',mood:RS.mood,time:RS.time,body:RS.body,candidates:rk.map(r=>({id:r.o.id,name:r.o.name,difficulty:r.o.difficulty,roundTripMin:r.o.walk.roundTripMin,elevationM:r.o.height.elevationM,moods:r.o.moods,notice:r.o.notice||null,score:r.sc,why:r.why})),tips:restTips()};
+ const ids=rk.map(r=>r.o.id);
+ TasteAI.call(input,window.JJ_CONFIG.ai.restSystemPromptUrl,j=>j&&ids.includes(j.pick)&&typeof j.advice==='string'&&j.advice.trim().length>=5&&typeof j.reason==='string'&&j.reason.trim()?{pick:j.pick,reason:j.reason.trim().slice(0,80),advice:j.advice.trim().slice(0,240)}:null).then(d=>{
+  RAIC[key]=d||'fail';if(RAI.key!==key)return;RAI=d?{key,st:'ok',d}:{key,st:'fail',d:null};if(stack[stack.length-1]===cur)restAiPaint()})}
 const SAYC={};
 function aiFill(){
+ if(stack[stack.length-1].name==='restRes'){if(TasteAI.on())restAi();return}
  if(!TasteAI.on())return;
  const cur=stack[stack.length-1],n=cur.name;let kind,sel,input,key;
  if(n==='home'){kind='home';sel='.screen .say p';input={kind,state:{weather:S.weather,percent:pct(),visited:S.visited.map(i=>(O(i)||{}).name).filter(Boolean),rests:S.rests,walk:S.walk,born:!!S.born}};key=[kind,S.weather,pct(),S.rests,!!S.born].join()}
@@ -760,6 +779,7 @@ restRes:()=>{
    <div style="display:flex;gap:10px;align-items:center">${DOL(m[3],64)}<div style="font-size:14.5px">${m[0]}</div></div>
    <ol style="margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px">${st.map(x=>`<li>${x}</li>`).join('')}${b?`<li>${b}</li>`:''}</ol>
    <div class="small">✨ ${m[1]}</div></div>
+  <div class="cd" id="restai" style="gap:8px">${restAiInner()}</div>
   <div class="h2">🧭 이 쉼에 어울리는 오름 3곳</div>
   ${restRank().map((r,i)=>`<button class="cd" data-go="oreum:${r.o.id}" data-push="1"><div class="top"><span>${i+1}. ${r.o.name}</span><span class="tag">점수 ${r.sc}</span></div><div class="small" style="font-size:13.5px">${r.why.length?r.why.slice(0,2).join(' · '):'조건이 딱 맞진 않지만 가까운 후보예요'}</div></button>`).join('')}
   <div class="cd" style="gap:6px"><div class="top"><span>📊 점수 규칙</span></div>
@@ -1065,6 +1085,7 @@ function tick(){const d=new Date();$('#clock').textContent=d.getHours()+':'+Stri
 tick();setInterval(tick,30000);applyPrefs();
 function load(again){
  LOADING=true;if(!again){stack=[{name:'loading'}];render()}
+ fetch('../shared/halmang-rest.json').then(r=>r.ok?r.json():null).then(x=>{if(x&&x.items)RESTX=x.items}).catch(()=>{});
  fetch('../shared/halmang-extra.json').then(r=>r.ok?r.json():null).then(x=>{if(x)x.myths.forEach(m=>{if(!MYTH[m.id])MYTH[m.id]={world:m.world,glow:'#FFD3A0',icon:'✨',imag:m.imag}})}).catch(()=>{}).then(()=>fetch('../oreums.json').then(r=>{if(!r.ok)throw 0;return r.json()})).then(d=>{OREUMS=d.oreums;DISC=d.disclaimer||'';LOADERR=false}).catch(()=>{LOADERR=true}).finally(()=>{
   LOADING=false;if(S.cur&&!O(S.cur))S.cur=null;
   if(again){render();toast(LOADERR?'아직 못 찾았어요. 조금 뒤에 다시 해 보세요':'흙자리를 찾았어요');return}
