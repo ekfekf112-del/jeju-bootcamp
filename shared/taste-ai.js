@@ -62,14 +62,14 @@ window.TasteAI = (function () {
   function getTone() { try { const n = +localStorage.getItem('jj-tone'); return TONES[n] ? n : 3; } catch (e) { return 3; } }
   function setTone(n) { try { localStorage.setItem('jj-tone', String(TONES[n] ? n : 3)); } catch (e) { } }
   const withTone = system => system + (TONE_RULE[getTone()] || '');
-  async function ask(T, oreums, systemUrl) {
+  async function ask(T, oreums, systemUrl, me) {
     if (!on()) return null;
     const c = cfg(), ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), c.timeoutMs || 12000);
     try {
       const sp = await fetch(systemUrl).then(r => { if (!r.ok) throw 0; return r.text(); });
       const system = withTone(sp.includes('\n---\n') ? sp.slice(sp.indexOf('\n---\n') + 5).trim() : sp);
       const pick = o => { const r = {}; (c.sendFields || ['id', 'name']).forEach(k => { if (k in o) r[k] = o[k]; }); return r; };
-      const input = { taste: Object.assign({ who: T.who, walk: T.walk, time: T.time, view: T.view }, { labels: labels(T) }), oreums: oreums.map(pick) };
+      const input = { taste: Object.assign({ who: T.who, walk: T.walk, time: T.time, view: T.view }, { labels: labels(T) }), oreums: oreums.map(pick) }; if (me) input.me = me;
       const res = await fetch(c.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
         body: JSON.stringify({ system, model: c.model || undefined, input }) });
       if (!res.ok) throw 0;

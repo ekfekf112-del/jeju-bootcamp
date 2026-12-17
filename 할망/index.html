@@ -426,7 +426,7 @@ const aiReset=()=>{AIH.st=TasteAI.on()?'idle':'off';AIH.data=null};aiReset();
 async function aiAskH(){
  if(!TasteAI.on()){AIH.st='off';return}
  AIH.st='loading';if(stack[stack.length-1].name==='tasteRes')render();
- const d=await TasteAI.ask(S.taste,OREUMS,(window.JJ_CONFIG.ai.halmangSystemPromptUrl));
+ const d=await TasteAI.ask(S.taste,OREUMS,(window.JJ_CONFIG.ai.halmangSystemPromptUrl),{walkType:S.walk,soil:S.soil,restsLeft:S.rests,born:!!S.born,visited:(S.visited||[]).slice(-10)});
  if(d){AIH.data=d;AIH.st='ok'}else AIH.st='fail';
  if(stack[stack.length-1].name==='tasteRes')render()}
 function aiCardH(){
@@ -436,7 +436,7 @@ function aiCardH(){
  if(AIH.st==='loading')return `<div class="cd" role="status">${head('고르는 중')}<div style="font-weight:800;font-size:17px">추천을 고르는 중…</div><div class="small">할망이 네 취향에 맞는 오름을 살펴보고 있단다. 조금만 기다려 주렴.</div></div>`;
  if(AIH.st==='fail')return `<div class="cd" role="status" style="background:#FFF4DC">${head('규칙으로 대신')}<div class="small" style="color:#5A3A00">AI가 답하지 못해서 규칙으로 골랐단다.</div><button class="btn line sm" data-do="askAI">다시 물어보기</button></div>`;
  const d=AIH.data;
- return `${d.summary?say(d.summary):''}${d.recommendations.map((r,n)=>{const o=O(r.id),sf=safety(o);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>✨ AI ${n+1}순위 · ${o.region}쪽 · ${o.difficulty}</span><span class="bd ${sf}">${SAFE[sf]}</span></div><div class="name">${o.name}</div><div style="font-size:14px;font-weight:700">${r.reason}</div><div class="small">🥾 ${r.course}</div></button>`}).join('')}`}
+ return `${d.summary?say(d.summary):''}${d.recommendations.map((r,n)=>{const o=O(r.id),sf=safety(o);return `<button class="cd" data-go="oreum:${o.id}" data-push="1"><div class="top"><span>✨ AI ${n+1}순위 · ${o.region}쪽 · ${o.difficulty}</span><span class="bd ${sf}">${SAFE[sf]}</span></div><div class="name">${o.name}</div><div style="font-size:14px;font-weight:700">${r.reason}</div><div class="small">🥾 ${r.course}</div><div class="small" style="color:#B35C00;font-weight:800;margin-top:6px">👉 눌러서 이 오름으로 출발 준비</div></button>`}).join('')}`}
 
 /* ===== 화면 이동 ===== */
 const view=$('#view'),tabbar=$('#tabbar'),dev=$('#device');
