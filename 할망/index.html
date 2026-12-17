@@ -41,7 +41,7 @@ button.cd:active{transform:translateY(2px)}
 .say p{box-shadow:0 3px 0 #EFE3D0,0 10px 16px -10px rgba(58,49,72,.4)}
 .tabbar{border-radius:22px 22px 0 0;box-shadow:0 -8px 20px -10px rgba(58,49,72,.35)}
 .tabbar button.on{transform:translateY(-3px)}
-.i3d{width:calc(100% + 36px);margin:-28px -18px 0;height:260px;position:relative;display:grid;place-items:center;font-size:78px;background:radial-gradient(90% 90% at 50% 40%,#cfeaff 0%,#a9dbf5 55%,rgba(169,219,245,0) 100%);border-radius:0 0 40px 40px;overflow:hidden}
+.i3d{width:calc(100% + 36px);margin:-28px -18px 0;height:260px;position:relative;display:grid;place-items:center;font-size:78px;background:linear-gradient(180deg,#7fd6ff 0%,#bdeeff 70%,#e8fbff 100%);border-radius:0 0 40px 40px;box-shadow:0 10px 24px -14px rgba(40,120,180,.6);overflow:hidden}
 .screen.run{padding:0;gap:0;position:relative}.runhud .say[hidden]{display:none}.runhud{position:absolute;left:10px;right:10px;bottom:10px;flex-direction:column-reverse;z-index:5;pointer-events:none;display:flex;gap:6px;align-items:flex-start}#runchip{background:#FFF6E8e6;color:#9A4A00;font-weight:800;font-size:13px;border-radius:999px;padding:5px 11px;box-shadow:0 2px 8px #0003}.runhud .say{pointer-events:none;box-shadow:0 4px 14px #0004}.screen.run iframe{flex:1;width:100%;min-height:560px;border:0;display:block;background:#1a1a2e}
 .rv{opacity:0;animation:rv .9s ease forwards}@keyframes rv{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .screen{padding:6px 18px 22px;display:flex;flex-direction:column;gap:12px;min-height:100%;animation:in .3s ease}
@@ -134,9 +134,9 @@ button.cd{cursor:pointer}
 .wx b{display:block}
 
 /* 첫 화면 */
-.intro{justify-content:center;text-align:center;align-items:center;gap:10px;background:radial-gradient(90% 55% at 50% 30%,#4A3E63 0%,#241D30 75%);color:#fff;margin:-6px 0 0;padding-top:20px}
+.intro{justify-content:center;text-align:center;align-items:center;gap:10px;background:linear-gradient(180deg,#8fdcff 0%,#c8f0ff 28%,#fff4d6 62%,#ffe3ee 100%);color:#2B2340;margin:-6px 0 0;padding-top:20px}
 .intro h1{margin:0;font-size:28px;letter-spacing:-.03em;line-height:1.3}
-.intro p{margin:0;color:#D9D0E8}
+.intro p{margin:0;color:#4A3E63}
 .isle{width:320px;height:245px}
 .glow{animation:glow 2.2s ease-in-out infinite}
 @keyframes glow{0%,100%{opacity:.55}50%{opacity:1}}
@@ -149,7 +149,7 @@ button.cd{cursor:pointer}
 .dust{position:relative;height:220px}
 .dust i{position:absolute;width:6px;height:6px;border-radius:50%;background:#FFC46B;box-shadow:0 0 10px #FFC46B;animation:dust 3s ease-in-out infinite}
 @keyframes dust{0%{transform:translateY(20px);opacity:0}50%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
-.stepline{display:flex;justify-content:center;gap:16px;font-size:13px;color:#CFC6E0}
+.stepline{display:flex;justify-content:center;gap:16px;font-size:13px;color:#7A6A99}
 .stepline span{display:grid;justify-items:center;gap:4px}
 .stepline b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#3A3148;font-size:16px}
 .stepline .done b{background:var(--tang)}
@@ -443,7 +443,7 @@ const view=$('#view'),tabbar=$('#tabbar'),dev=$('#device');
 let stack=[];
 const TABS=['home','run','soil','gate','mine','all'];
 const TABOF={run:'run',taste:'soil',tasteRes:'soil',home:'home',weather:'home',settings:'home',soil:'soil',oreum:'soil',later:'soil',gate:'gate',arrive:'gate',door:'gate',myth:'gate',mine:'mine',seed:'mine',birth:'mine',card:'mine',all:'all'};
-const DARK=['intro','prologue','walking','door'];
+const DARK=['walking','door'];
 function go(name,arg,opt={}){if(opt.tab)stack=[{name,arg}];else if(opt.replace)stack[stack.length-1]={name,arg};else stack.push({name,arg});history.pushState({},'');render()}
 function back(){if(stack.length>1){stack.pop();render()}}
 window.addEventListener('popstate',()=>{if(stack.length>1){stack.pop();render()}});
@@ -495,13 +495,13 @@ intro:()=>`
 /* 0-1b 이야기: 왜 걷고 달리고 쉬어야 할까 */
 prologue:(a)=>{const i=Math.max(0,Math.min(PRO.length-1,+a||0)),x=PRO[i],last=i===PRO.length-1,leg=x.k==='전해지는 이야기';return `
  <div class="i3d" id="i3d" aria-hidden="true">${x.i}</div>
- <div class="rv small" style="animation-delay:.1s;color:#CFC6E0">${i+1} / ${PRO.length}</div>
+ <div class="rv small" style="animation-delay:.1s;color:#7A6A99">${i+1} / ${PRO.length}</div>
  <div class="rv story ${leg?'legend':'imag'}" style="text-align:left;color:${leg?'#241D30':'#2B2340'};animation-delay:.2s"><em>${leg?'📜 전해지는 이야기':'✨ 이 앱의 상상'}</em><h2 style="margin:4px 0 6px;font-size:21px;letter-spacing:-.03em;color:#241D30">${x.t}</h2><p style="margin:0;font-size:15.5px;line-height:1.55;color:#241D30!important;opacity:1">${x.p}</p></div>
  <div class="rv" style="animation-delay:1.2s;width:100%">${say(x.q)}</div>
- <div class="row" style="gap:6px;justify-content:center" aria-hidden="true">${PRO.map((_,n)=>`<span style="width:${n===i?22:8}px;height:8px;border-radius:8px;background:${n===i?'#FFC46B':'#6B5C86'}"></span>`).join('')}</div>
+ <div class="row" style="gap:6px;justify-content:center" aria-hidden="true">${PRO.map((_,n)=>`<span style="width:${n===i?22:8}px;height:8px;border-radius:8px;background:${n===i?'#FF9A2E':'#C9B8E6'}"></span>`).join('')}</div>
  <span class="sp"></span>
  <button class="btn pri full" data-go="${last?'walkpick':'prologue:'+(i+1)}" ${last?'':'data-push="0"'}>${last?'약속하고 길 떠나기':'다음 이야기'}</button>
- <button class="btn ghost" style="color:#CFC6E0" data-go="walkpick">건너뛰기</button>
+ <button class="btn ghost" style="color:#7A6A99" data-go="walkpick">건너뛰기</button>
  <p class="note">${leg?'전해지는 이야기의 세부는 자료마다 달라요 (확인 필요).':'할망의 상상이에요. 진짜 전설이 아니에요.'}</p>`},
 
 /* 0-2 내 걸음 고르기 */
