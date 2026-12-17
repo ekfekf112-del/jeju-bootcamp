@@ -10,6 +10,16 @@ raw = sys.stdin.buffer.read().decode('utf-8', 'replace')  # Windows 에서도 �
 try: d = json.loads(raw.strip().strip('`').removeprefix('json').strip())
 except Exception as e: print('ERROR: JSON이 아니에요', str(e).encode('ascii','replace').decode()); sys.exit(1)
 errs = []
+if 'pick' in d:  # 쉼 처방 AI 추천: {pick, reason, advice} — pick 은 요청의 candidates 안에서만
+    try: cand = {c['id'] for c in json.load(open(os.path.join(R, 'inbox', rid + '.json'), encoding='utf-8'))['input']['candidates']}
+    except Exception: cand = ids
+    if d.get('pick') not in cand: errs.append('pick 은 요청의 candidates 안에 있는 id여야 해요: ' + str(d.get('pick')))
+    if not isinstance(d.get('reason'), str) or not 1 <= len(d['reason']) <= 80: errs.append('reason 은 1~80자')
+    if not isinstance(d.get('advice'), str) or not 5 <= len(d['advice']) <= 240: errs.append('advice 는 5~240자')
+    if errs: print('ERROR:\n' + '\n'.join(errs)); sys.exit(1)
+    tmp = os.path.join(OUT, rid + '.tmp')
+    open(tmp, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False))
+    os.replace(tmp, os.path.join(OUT, rid + '.json')); print('OK 답을 보냈어요'); sys.exit(0)
 if 'myth' in d or 'answer' in d or 'story' in d or ('say' in d and 'recommendations' not in d):  # 할망 앱의 신화·물어보기 답
     if 'myth' in d:
         if not isinstance(d.get('myth'), str) or not 10 <= len(d['myth']) <= 200: errs.append('myth 는 10~200자 글자여야 해요')
