@@ -30,11 +30,20 @@ class H(BaseHTTPRequestHandler):
         n = int(self.headers.get('Content-Length') or 0)
         try: req = json.loads(self.rfile.read(n).decode('utf-8'))
         except Exception: return self._send(400, {'error': 'bad json'})
+        inp = req.get('input') if isinstance(req.get('input'), dict) else {}
+        if inp.get('mode') == 'helper':  # 오름 도우미: 화면은 질문만 보내고, 이 서버에 저장된 oreums.json 을 붙여서 하위 에이전트에게 넘겨요
+            try:
+                od = json.load(open(os.path.join(ROOT, '..', 'oreums.json'), encoding='utf-8'))['oreums']
+                inp['data'] = {'oreums': [{k: v for k, v in o.items() if k not in ('image', 'imageNote')} for o in od]}
+                req['input'] = inp
+            except Exception as e:
+                return self._send(500, {'error': 'oreums.json 을 못 읽었어요'})
         rid = uuid.uuid4().hex[:8]; name = rid + '.json'
         tmp = os.path.join(IN, rid + '.tmp'); 
         with open(tmp, 'w', encoding='utf-8') as f: json.dump(req, f, ensure_ascii=False)
         os.replace(tmp, os.path.join(IN, name))
-        print(f'[요청 {rid}] 취향 {req.get("input",{}).get("taste",{}).get("labels")}', flush=True)
+        if inp.get('mode') == 'helper': print(f'[요청 {rid}] 오름 도우미 질문 {inp.get("question")!r}', flush=True)
+        else: print(f'[요청 {rid}] 취향 {req.get("input",{}).get("taste",{}).get("labels")}', flush=True)
         out = os.path.join(OUT, name); t0 = time.time()
         while time.time() - t0 < WAIT:
             if os.path.exists(out):

@@ -29,7 +29,16 @@ if 'myth' in d or 'answer' in d or 'story' in d or ('say' in d and 'recommendati
     elif 'answer' not in d:  # 한마디: {say}
         if not isinstance(d.get('say'), str) or not 5 <= len(d['say']) <= 220: errs.append('say 는 5~220자 글자여야 해요')
     else:
-        if not isinstance(d.get('answer'), str) or not 5 <= len(d['answer']) <= 200: errs.append('answer 는 5~200자 글자여야 해요')
+        if not isinstance(d.get('answer'), str) or not 5 <= len(d['answer']) <= 320: errs.append('answer 는 5~320자 글자여야 해요')
+        try: req_in = json.load(open(os.path.join(R, 'inbox', rid + '.json'), encoding='utf-8'))['input']
+        except Exception: req_in = {}
+        if req_in.get('mode') == 'helper' and isinstance(d.get('answer'), str):  # 오름 도우미: 되묻기 금지 · 저장된 정보에 없는 숫자 금지
+            import re
+            if d['answer'].count('?') + d['answer'].count('？') > 2: errs.append('한 번에 되묻는 건 최대 2개예요: 물음표(?)를 줄여 주세요')
+            if '확인 필요' in d['answer'] and re.search(r'(걷는|왕복|꼭대기|해발|높이)[^.\n]*\d', d['answer']): errs.append('확인 필요 정보(시간·높이 숫자)는 코스 답에 쓰지 않아요')
+            pool = json.dumps(req_in.get('data', {}), ensure_ascii=False) + str(req_in.get('question', '')) + json.dumps(req_in.get('history', []), ensure_ascii=False)
+            bad = [n for n in re.findall(r'\d+', d['answer']) if n not in re.findall(r'\d+', pool)]
+            if bad: errs.append('저장된 정보에 없는 숫자예요: ' + ', '.join(bad))
     if errs: print('ERROR:\n' + '\n'.join(errs)); sys.exit(1)
     tmp = os.path.join(OUT, rid + '.tmp')
     open(tmp, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False))

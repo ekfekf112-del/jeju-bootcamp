@@ -21,6 +21,7 @@ window.JJ_CONFIG = {
     mythSystemPromptUrl: "../prompts/halmang-myth-prompt.md",  // 나만의 오름 신화 짓기용 고정 지시
     askSystemPromptUrl: "../prompts/halmang-ask-prompt.md",  // 할망에게 물어보기용 고정 지시
     saySystemPromptUrl: "../prompts/halmang-say-prompt.md",  // 할망의 한마디(홈·걷기·쉬는 곳)용 고정 지시
+    helperSystemPromptUrl: "../prompts/halmang-helper-prompt.md",  // 오름 도우미 대화창용 고정 지시 (질문에 답만, 저장된 정보만)
     restSystemPromptUrl: "../prompts/halmang-rest-prompt.md",  // 쉼 처방 AI 추천용 고정 지시
     storySystemPromptUrl: "../prompts/halmang-story-prompt.md",  // 자라는 오름 이야기용 고정 지시
     oreumsUrl: "../oreums.json",                      // AI가 고를 수 있는 목록
