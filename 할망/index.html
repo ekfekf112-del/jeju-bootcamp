@@ -496,6 +496,8 @@ function oimgFail(el){const f=el.closest('.oimg');if(!f)return;const o=O(f.datas
 /* ===== 오름 도우미: 질문에 답만 하는 챗봇. 저장된 oreums.json 정보만 써요 (되묻기·코스 짜기 없음) ===== */
 const HLP={msgs:[],busy:false},HLP_HI='안녕하세요, 오름 도우미예요. 궁금한 오름을 물어보세요.',HLP_NO='저장된 정보에는 없어요';
 const hesc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const myCourseHtml=()=>{const c=S.myCourse;if(!c||!Array.isArray(c.items))return '';const it=c.items.filter(x=>O(x.id));if(!it.length)return '';
+ return `<div class="cd" style="gap:8px"><div class="top"><span>📍 내가 정한 오름 코스</span></div><div class="small" style="font-weight:800;color:#8A4300">${hesc(c.conditions||'')}</div>${it.map((x,n)=>{const o=O(x.id),w=o.walk||{};return `<div style="display:grid;grid-template-columns:28px 1fr;gap:2px 8px"><div style="grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--tang);color:#fff;font-weight:900;display:grid;place-items:center;font-size:14px">${n+1}</div><b>${hesc(o.name)} <span class="tag">난이도 ${hesc(o.difficulty)}</span></b><span class="small">${hesc(x.reason||'')}</span></div>`}).join('')}<div class="small">오르는 시간은 대략값이에요 · 확인 필요, 가기 전에 공식 안내를 봐 주세요.</div><div class="row" style="gap:8px"><button class="btn line sm" data-go="helper" data-push="1" style="flex:1">코스 바꾸기</button><button class="btn line sm" data-do="hCourseDel" style="flex:1">지우기</button></div></div>`};
 const courseHtml=(m,i)=>{const c=m.course;return `<div class="bub bot course"><div class="cintro">${hesc(m.text)}${m.tag?`<small>${hesc(m.tag)}</small>`:''}</div><div class="csum">📍 ${hesc(c.conditions)}</div>${c.items.map((it,n)=>{const o=O(it.id),w=o.walk||{};return `<div class="ccard"><div class="no">${n+1}</div><h4>${hesc(o.name)}</h4><div class="meta"><b>꼭대기 약 ${+w.toTopMin}분 · 왕복 약 ${+w.roundTripMin}분</b><b>난이도 ${hesc(o.difficulty)}</b></div><p>${hesc(it.reason)}</p></div>`}).join('')}<div class="cnote">오르는 시간은 대략값이에요 · 확인 필요, 가기 전에 공식 안내를 봐 주세요. 오름 사이 이동 시간은 저장된 정보에는 없어요.</div>${m.chosen?'<div class="cdone">✅ 이 코스로 정했어요</div>':`<div class="cbtns"><button class="btn pri" data-do="hCourse" data-v="${i}">이 코스로 정하기</button><button class="btn line" data-do="hChange" data-v="${i}">조건 바꾸기</button></div>`}</div>`};
 const helperHtml=()=>HLP.msgs.map((m,i)=>m.course?courseHtml(m,i):`<div class="bub ${m.role==='me'?'me':'bot'}">${m.pend?'<span>생각하는 중…</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>':hesc(m.text)}${m.tag?`<small>${hesc(m.tag)}</small>`:''}${m.quick&&!m.done?`<div class="qk">${m.quick.opts.map(([l,v])=>`<button type="button" data-do="hPick" data-v="${i}|${m.quick.step}|${v}">${hesc(l)}</button>`).join('')}</div>`:''}</div>`).join('');
 function helperPaint(){const c=document.getElementById('chat');if(!c)return;c.innerHTML=helperHtml();view.scrollTop=view.scrollHeight}
@@ -1033,7 +1035,7 @@ myth:(id)=>{const o=O(id||S.cur),m=MYTH[o.id]||{world:'신화 세계',imag:''},f
 
 /* 4 나만의 오름 탭 */
 mine:()=>{
- if(S.born) return SCREENS.card();
+ if(S.born) return SCREENS.card()+myCourseHtml();
  const p=pct(),ready=S.soil>=GOAL;
  return `
  <div class="nav"><h1>나만의 오름</h1></div>
@@ -1041,6 +1043,7 @@ mine:()=>{
  ${say(ready?'흙이 다 모였구나! 이제 <b>씨앗</b>을 하나 골라 보렴.':`흙이 <b>${GOAL-S.soil}줌</b> 더 있으면 빈 조각을 채울 수 있단다.`)}
  <div class="cd" style="gap:8px"><div class="top"><span>🧺 할망의 흙 바구니</span></div><div>${soilDots()}</div><div class="small">쉬어 간 곳 ${S.rests}번 · 반딧불 흙 ${S.firefly}개</div></div>
  <div class="cd"><div class="top"><span>🧩 마지막 한 조각</span><b style="color:#9A4A00">${p}%</b></div><div style="height:10px;border-radius:6px;background:#F1E6D6;overflow:hidden"><i style="display:block;height:100%;width:${p}%;background:linear-gradient(90deg,var(--tang),#FFC46B)"></i></div><div class="small">흙을 모은 오름: ${S.visited.map(id=>O(id)?.name).filter(Boolean).join(', ')||'아직 없어요'}</div></div>
+ ${myCourseHtml()}
  ${ready?'<button class="btn pri full" data-go="seed" data-push="1">씨앗 고르러 갈게요 🌱</button>':'<button class="btn pri full" data-go="soil">흙 더 모으러 갈게요</button>'}`},
 
 /* 4-1 씨앗 */
@@ -1191,8 +1194,9 @@ const ACT={
   else setTimeout(()=>go('walking',null,{replace:true}),900);
  },
  rainAlert(){S.rainAlert=!S.rainAlert;save();render();toast(S.rainAlert?'🔔 비가 그치면 할망이 부를게':'알림을 껐어요')},
- hCourse(v){const m=HLP.msgs[+v];if(!m||!m.course)return;m.chosen=true;HLP.msgs.push({role:'bot',text:'코스를 정했어요. 조심히 다녀오세요!',tag:'정한 코스는 이 대화창에만 남아요'});helperPaint()},
- hPick(v){const [i,step,val]=String(v).split('|'),m=HLP.msgs[+i];if(!m||!m.quick||m.done||HLP.busy)return;m.done=true;const f=HLP.flow||(HLP.flow={});
+ hCourse(v){const m=HLP.msgs[+v];if(!m||!m.course)return;m.chosen=true;S.myCourse={conditions:m.course.conditions,items:m.course.items.map(x=>({id:x.id,reason:x.reason}))};save();HLP.msgs.push({role:'bot',text:'코스를 정했어요. 나의 제주 탭에 저장해 뒀어요. 조심히 다녀오세요!',tag:'새 코스를 정하면 이 코스는 바뀌어요',quick:{step:'go',opts:[['나의 제주에서 보기','mine']]}});helperPaint()},
+ hCourseDel(){delete S.myCourse;save();toast('저장한 코스를 지웠어요');render()},
+ hPick(v){const [i,step,val]=String(v).split('|'),m=HLP.msgs[+i];if(!m||!m.quick||m.done||HLP.busy)return;if(step==='go'){go(val,null,{tab:true});return}m.done=true;const f=HLP.flow||(HLP.flow={});
   if(step==='change'){HLP.msgs.push({role:'me',text:m.quick.opts.find(o=>o[1]===val)[0]});if(val==='all'){HLP.flow={started:true}}else delete f[val];helperNext();helperPaint();return}
   const lab=H_ASK[step][1].find(o=>o[1]===val)[0];HLP.msgs.push({role:'me',text:lab});f[step]=val;helperNext();helperPaint()},
  hChange(v){const cm=HLP.msgs[+v];if(cm&&cm.local){HLP.msgs.push({role:'bot',text:'어떤 조건을 바꿀까요?',quick:{step:'change',opts:[['이동수단','transport'],['시간','time'],['함께 가는 사람','who']]}});helperPaint();return}HLP.msgs.push({role:'bot',text:'어떤 조건을 바꿀까요? 이동수단, 시간, 함께 가는 사람 중에서 말씀해 주세요.'});helperPaint();const i=document.getElementById('chatin');if(i)i.focus()},
