@@ -34,8 +34,11 @@ if 'myth' in d or 'answer' in d or 'story' in d or ('say' in d and 'recommendati
         except Exception: req_in = {}
         if req_in.get('mode') == 'helper' and isinstance(d.get('answer'), str):  # 오름 도우미: 되묻기 금지 · 저장된 정보에 없는 숫자 금지
             import re
-            if d['answer'].count('?') + d['answer'].count('？') > 2: errs.append('한 번에 되묻는 건 최대 2개예요: 물음표(?)를 줄여 주세요')
-            if '확인 필요' in d['answer'] and re.search(r'(걷는|왕복|꼭대기|해발|높이)[^.\n]*\d', d['answer']): errs.append('확인 필요 정보(시간·높이 숫자)는 코스 답에 쓰지 않아요')
+            if req_in.get('style') == 'chatbot':  # 챗봇 방식: 되묻기·카드 금지
+                if '?' in d['answer'] or '？' in d['answer']: errs.append('챗봇 방식은 되묻지 않아요: 물음표(?)를 빼 주세요')
+                if d.get('course') is not None: errs.append('챗봇 방식은 코스 카드를 만들지 않아요: course 를 빼 주세요')
+            elif d['answer'].count('?') + d['answer'].count('？') > 2: errs.append('한 번에 되묻는 건 최대 2개예요: 물음표(?)를 줄여 주세요')
+            if req_in.get('style') != 'chatbot' and '확인 필요' in d['answer'] and re.search(r'(걷는|왕복|꼭대기|해발|높이)[^.\n]*\d', d['answer']): errs.append('확인 필요 정보(시간·높이 숫자)는 코스 답에 쓰지 않아요')
             pool = json.dumps(req_in.get('data', {}), ensure_ascii=False) + str(req_in.get('question', '')) + json.dumps(req_in.get('history', []), ensure_ascii=False)
             c = d.get('course')
             if c is not None:

@@ -272,7 +272,7 @@ textarea{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:14
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
 <script src="../shared/island3d.js" defer></script>
-<script src="../config.js"></script>
+<script src="../config.js?v=4"></script>
 <script src="../shared/taste-ai.js"></script>
 <script>
 /* ===== 데이터 =====
@@ -494,6 +494,7 @@ const oimg=(o,h)=>{h=h||110;const bad=!o.image||OIMG_BAD.has(o.id);
  return `<figure class="oimg" data-id="${o.id}" data-h="${h}" style="margin:0;display:grid;gap:2px">${bad?oimgDef(o,h):`<img src="../${o.image}" alt="${o.name} 그림" loading="lazy" onerror="oimgFail(this)" style="width:100%;height:${h}px;object-fit:cover;border-radius:14px;display:block;background:#FFF4E5">`}<figcaption class="small" style="font-size:10.5px;text-align:right;color:#8A7F98">${bad?'기본 그림':'AI로 만든 이미지'}</figcaption></figure>`};
 function oimgFail(el){const f=el.closest('.oimg');if(!f)return;const o=O(f.dataset.id);OIMG_BAD.add(f.dataset.id);if(o)f.innerHTML=oimgDef(o,+f.dataset.h)+'<figcaption class="small" style="font-size:10.5px;text-align:right;color:#8A7F98">기본 그림</figcaption>'}
 /* ===== 오름 도우미: 질문에 답만 하는 챗봇. 저장된 oreums.json 정보만 써요 (되묻기·코스 짜기 없음) ===== */
+const HELPER_MODE=((new URLSearchParams(location.search)).get('helpermode')||(window.JJ_CONFIG&&JJ_CONFIG.ai&&JJ_CONFIG.ai.helperMode)||'chatbot')==='agent'?'agent':'chatbot';
 const HLP={msgs:[],busy:false},HLP_HI='안녕하세요, 오름 도우미예요. 궁금한 오름을 물어보세요.',HLP_NO='저장된 정보에는 없어요';
 const hesc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const myCourseHtml=()=>{const c=S.myCourse;if(!c||!Array.isArray(c.items))return '';const it=c.items.filter(x=>O(x.id));if(!it.length)return '';
@@ -508,11 +509,14 @@ function helperFind(q){const Q=hNorm(q),out=[];
   let at=-1;ks.forEach(k=>{const i=Q.indexOf(k);if(i>=0&&(at<0||i<at))at=i});if(at>=0)out.push([at,o])});
  return out.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 const H_NODATA=/주차|입장료|요금|식당|맛집|버스|화장실|카페|숙소|운영시간|몇시에|지금날씨|오늘날씨|붐비|혼잡/;
+const H_PLAN=/코스|일정|동선|계획|짜\s*줘|짜줘|어디부터/;
 function helperLocal(q){const Q=hNorm(q);
+ if(HELPER_MODE==='chatbot'&&H_PLAN.test(Q))return '코스 짜기는 도와드리지 않아요. 저장된 오름 정보만 알려 드려요. 오름 고르기는 "나에게 맞는 오름 찾기"를 이용해 주세요.';
+ if(HELPER_MODE==='chatbot'&&H_OUT.test(Q)){const w=(Q.match(H_OUT)||[''])[0];return `${w}${(c=>c>=44032&&c<=55203&&(c-44032)%28>0?'은':'는')(w.charCodeAt(w.length-1))} 저장된 정보에는 없어요`}
  if(H_NODATA.test(Q))return HLP_NO;
  const hit=helperFind(q).slice(0,2);
  if(!hit.length){const ms=[...new Set(OREUMS.flatMap(o=>o.moods||[]))],m=ms.find(x=>Q.includes(hNorm(x).replace(/전망$/,''))||(hNorm(x).length>=2&&Q.includes(hNorm(x))));
-  if(m){const l=OREUMS.filter(o=>(o.moods||[]).includes(m)).map(o=>o.name);return l.length?`'${m}' 분위기로 저장된 오름은 ${l.slice(0,6).join(', ')}${l.length>6?' 외':''}이에요.`:HLP_NO}
+  if(m){const l=OREUMS.filter(o=>(o.moods||[]).includes(m)).map(o=>o.name);return l.length?`'${m}' 분위기로 저장된 오름은 ${l.slice(0,6).join(', ')}${l.length>6?' 등':''}이에요.`:HLP_NO}
   return HLP_NO}
  const one=o=>{const w=o.walk||{},T=`꼭대기까지 약 ${w.toTopMin}분, 왕복 약 ${w.roundTripMin}분`;
   if(/시간|분|걸려|걸리|오르는|왕복|소요/.test(Q))return `${o.name}은 ${T} 걸려요(대략).`;
@@ -569,9 +573,9 @@ async function helperSend(raw){const q=String(raw||'').trim();if(!q||HLP.busy)re
  const w={role:'bot',pend:true};HLP.msgs.push(w);helperPaint();
  const startFlow=()=>{HLP.msgs.splice(HLP.msgs.indexOf(w),1);HLP.flow={};helperFlowText(q);HLP.busy=false;helperPaint()};
  let text,tag;
- if(TasteAI.on()){const d=await TasteAI.call({mode:'helper',question:q,history:hist},window.JJ_CONFIG.ai.helperSystemPromptUrl,j=>{if(!j||typeof j.answer!=='string'||j.answer.trim().length<2)return null;const r={answer:j.answer.trim().slice(0,330)},c=j.course;if(c&&Array.isArray(c.items)&&typeof c.conditions==='string'){const it=c.items.filter(x=>x&&typeof x.id==='string'&&OREUMS.some(o=>o.id===x.id)&&typeof x.reason==='string').slice(0,4).map(x=>({id:x.id,reason:x.reason.trim().slice(0,90)}));if(it.length)r.course={conditions:c.conditions.trim().slice(0,70),items:it}}return r});
-  if(d){text=d.answer;if(d.course)w.course=d.course;tag='AI 답변 · 저장된 정보 기준 · 확인 필요'}else{if(H_COURSE.test(hNorm(q))||helperParse(q,{})){return startFlow()}text=helperLocal(q);tag='AI가 답하지 못해 저장된 정보로 바로 찾은 답이에요'}}
- else{if(H_COURSE.test(hNorm(q))){return startFlow()}text=helperLocal(q);tag='AI 연결 안 함 · 저장된 정보로 찾은 답이에요'}
+ if(TasteAI.on()){const d=await TasteAI.call({mode:'helper',style:HELPER_MODE,question:q,history:hist},HELPER_MODE==='agent'?window.JJ_CONFIG.ai.helperSystemPromptUrl:(window.JJ_CONFIG.ai.helperChatbotPromptUrl||'../prompts/halmang-helper-chatbot-prompt.md'),j=>{if(!j||typeof j.answer!=='string'||j.answer.trim().length<2)return null;const r={answer:j.answer.trim().slice(0,330)},c=HELPER_MODE==='agent'?j.course:null;if(c&&Array.isArray(c.items)&&typeof c.conditions==='string'){const it=c.items.filter(x=>x&&typeof x.id==='string'&&OREUMS.some(o=>o.id===x.id)&&typeof x.reason==='string').slice(0,4).map(x=>({id:x.id,reason:x.reason.trim().slice(0,90)}));if(it.length)r.course={conditions:c.conditions.trim().slice(0,70),items:it}}return r});
+  if(d){text=d.answer;if(d.course)w.course=d.course;tag='AI 답변 · 저장된 정보 기준 · 확인 필요'}else{if(HELPER_MODE==='agent'&&(H_COURSE.test(hNorm(q))||helperParse(q,{}))){return startFlow()}text=helperLocal(q);tag='AI가 답하지 못해 저장된 정보로 바로 찾은 답이에요'}}
+ else{if(HELPER_MODE==='agent'&&H_COURSE.test(hNorm(q))){return startFlow()}text=helperLocal(q);tag='AI 연결 안 함 · 저장된 정보로 찾은 답이에요'}
  w.pend=false;w.text=text;w.tag=tag;HLP.busy=false;helperPaint();
  const i=document.getElementById('chatin');if(i)i.focus()}
 function tasteCopyOld(t,ok){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-999px';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('복사하지 못했어요. 글을 직접 길게 눌러 복사해 주세요')}a.remove()}

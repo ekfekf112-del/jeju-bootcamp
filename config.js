@@ -21,7 +21,9 @@ window.JJ_CONFIG = {
     mythSystemPromptUrl: "../prompts/halmang-myth-prompt.md",  // 나만의 오름 신화 짓기용 고정 지시
     askSystemPromptUrl: "../prompts/halmang-ask-prompt.md",  // 할망에게 물어보기용 고정 지시
     saySystemPromptUrl: "../prompts/halmang-say-prompt.md",  // 할망의 한마디(홈·걷기·쉬는 곳)용 고정 지시
-    helperSystemPromptUrl: "../prompts/halmang-helper-prompt.md",  // 오름 도우미 대화창용 고정 지시 (질문에 답만, 저장된 정보만)
+    helperMode: "agent",     // 오름 도우미 방식: "chatbot"(질문에 답만, 되묻기·코스 없음) 또는 "agent"(조건을 되묻고 코스 카드를 만들어요). 주소 끝 ?helpermode=agent 로 잠깐 바꿔 볼 수 있어요
+    helperChatbotPromptUrl: "../prompts/halmang-helper-chatbot-prompt.md",  // 오름 도우미 챗봇 방식 고정 지시
+    helperSystemPromptUrl: "../prompts/halmang-helper-prompt.md",  // 오름 도우미 Agent 방식 고정 지시 (되묻기 → 저장된 오름 안에서 코스 카드)
     restSystemPromptUrl: "../prompts/halmang-rest-prompt.md",  // 쉼 처방 AI 추천용 고정 지시
     storySystemPromptUrl: "../prompts/halmang-story-prompt.md",  // 자라는 오름 이야기용 고정 지시
     oreumsUrl: "../oreums.json",                      // AI가 고를 수 있는 목록
