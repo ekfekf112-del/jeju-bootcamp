@@ -37,6 +37,16 @@ if 'myth' in d or 'answer' in d or 'story' in d or ('say' in d and 'recommendati
             if d['answer'].count('?') + d['answer'].count('？') > 2: errs.append('한 번에 되묻는 건 최대 2개예요: 물음표(?)를 줄여 주세요')
             if '확인 필요' in d['answer'] and re.search(r'(걷는|왕복|꼭대기|해발|높이)[^.\n]*\d', d['answer']): errs.append('확인 필요 정보(시간·높이 숫자)는 코스 답에 쓰지 않아요')
             pool = json.dumps(req_in.get('data', {}), ensure_ascii=False) + str(req_in.get('question', '')) + json.dumps(req_in.get('history', []), ensure_ascii=False)
+            c = d.get('course')
+            if c is not None:
+                ids = [o.get('id') for o in req_in.get('data', {}).get('oreums', [])]
+                its = c.get('items') if isinstance(c, dict) else None
+                if not isinstance(its, list) or not 1 <= len(its) <= 4: errs.append('course.items 는 1~4개 목록이에요')
+                else:
+                    for it in its:
+                        if not isinstance(it, dict) or it.get('id') not in ids: errs.append('course 의 id 가 저장된 목록에 없어요: ' + str(it)[:40])
+                        elif not isinstance(it.get('reason'), str) or not 3 <= len(it['reason']) <= 90 or re.search(r'\d', it['reason']): errs.append('reason 은 3~90자, 숫자 없이 한 줄이에요')
+                if not isinstance(c, dict) or not isinstance(c.get('conditions'), str) or not 3 <= len(c['conditions']) <= 70: errs.append('course.conditions 는 조건 요약 한 줄(3~70자)이에요')
             bad = [n for n in re.findall(r'\d+', d['answer']) if n not in re.findall(r'\d+', pool)]
             if bad: errs.append('저장된 정보에 없는 숫자예요: ' + ', '.join(bad))
     if errs: print('ERROR:\n' + '\n'.join(errs)); sys.exit(1)
