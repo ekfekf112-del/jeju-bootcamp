@@ -73,6 +73,7 @@ button.cd:active{transform:translateY(2px)}
 .ccard p{margin:0;font-size:13.5px;line-height:1.5}
 .cnote{font-size:11.5px;color:#8A7F98;white-space:normal}
 .cbtns{display:flex;gap:8px}.cbtns .btn{min-height:46px;flex:1;font-size:14px;padding:0 8px}
+.qk{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.qk button{min-height:42px;border:2px solid #F0D3AE;background:#fff;border-radius:14px;padding:0 13px;font-weight:800;font-size:14px;color:#8A4300;cursor:pointer;font-family:inherit}.qk button:active{background:var(--tang-l)}
 .cdone{text-align:center;font-weight:800;color:#2F7A3A;background:var(--leaf-l);border-radius:12px;padding:10px;font-size:14px}
 @keyframes dotb{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-10px);opacity:1}}.dots{display:flex;gap:8px;justify-content:center}.dots i{width:10px;height:10px;border-radius:50%;background:#FF8A1F;animation:dotb 1.2s infinite}.dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}@media(prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.8}}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -495,8 +496,8 @@ function oimgFail(el){const f=el.closest('.oimg');if(!f)return;const o=O(f.datas
 /* ===== 오름 도우미: 질문에 답만 하는 챗봇. 저장된 oreums.json 정보만 써요 (되묻기·코스 짜기 없음) ===== */
 const HLP={msgs:[],busy:false},HLP_HI='안녕하세요, 오름 도우미예요. 궁금한 오름을 물어보세요.',HLP_NO='저장된 정보에는 없어요';
 const hesc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const courseHtml=(m,i)=>{const c=m.course;return `<div class="bub bot course"><div class="cintro">${hesc(m.text)}</div><div class="csum">📍 ${hesc(c.conditions)}</div>${c.items.map((it,n)=>{const o=O(it.id),w=o.walk||{};return `<div class="ccard"><div class="no">${n+1}</div><h4>${hesc(o.name)}</h4><div class="meta"><b>꼭대기 약 ${+w.toTopMin}분 · 왕복 약 ${+w.roundTripMin}분</b><b>난이도 ${hesc(o.difficulty)}</b></div><p>${hesc(it.reason)}</p></div>`}).join('')}<div class="cnote">오르는 시간은 대략값이에요 · 확인 필요, 가기 전에 공식 안내를 봐 주세요. 오름 사이 이동 시간은 저장된 정보에는 없어요.</div>${m.chosen?'<div class="cdone">✅ 이 코스로 정했어요</div>':`<div class="cbtns"><button class="btn pri" data-do="hCourse" data-v="${i}">이 코스로 정하기</button><button class="btn line" data-do="hChange" data-v="${i}">조건 바꾸기</button></div>`}</div>`};
-const helperHtml=()=>HLP.msgs.map((m,i)=>m.course?courseHtml(m,i):`<div class="bub ${m.role==='me'?'me':'bot'}">${m.pend?'<span>생각하는 중…</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>':hesc(m.text)}${m.tag?`<small>${hesc(m.tag)}</small>`:''}</div>`).join('');
+const courseHtml=(m,i)=>{const c=m.course;return `<div class="bub bot course"><div class="cintro">${hesc(m.text)}${m.tag?`<small>${hesc(m.tag)}</small>`:''}</div><div class="csum">📍 ${hesc(c.conditions)}</div>${c.items.map((it,n)=>{const o=O(it.id),w=o.walk||{};return `<div class="ccard"><div class="no">${n+1}</div><h4>${hesc(o.name)}</h4><div class="meta"><b>꼭대기 약 ${+w.toTopMin}분 · 왕복 약 ${+w.roundTripMin}분</b><b>난이도 ${hesc(o.difficulty)}</b></div><p>${hesc(it.reason)}</p></div>`}).join('')}<div class="cnote">오르는 시간은 대략값이에요 · 확인 필요, 가기 전에 공식 안내를 봐 주세요. 오름 사이 이동 시간은 저장된 정보에는 없어요.</div>${m.chosen?'<div class="cdone">✅ 이 코스로 정했어요</div>':`<div class="cbtns"><button class="btn pri" data-do="hCourse" data-v="${i}">이 코스로 정하기</button><button class="btn line" data-do="hChange" data-v="${i}">조건 바꾸기</button></div>`}</div>`};
+const helperHtml=()=>HLP.msgs.map((m,i)=>m.course?courseHtml(m,i):`<div class="bub ${m.role==='me'?'me':'bot'}">${m.pend?'<span>생각하는 중…</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>':hesc(m.text)}${m.tag?`<small>${hesc(m.tag)}</small>`:''}${m.quick&&!m.done?`<div class="qk">${m.quick.opts.map(([l,v])=>`<button type="button" data-do="hPick" data-v="${i}|${m.quick.step}|${v}">${hesc(l)}</button>`).join('')}</div>`:''}</div>`).join('');
 function helperPaint(){const c=document.getElementById('chat');if(!c)return;c.innerHTML=helperHtml();view.scrollTop=view.scrollHeight}
 const hNorm=t=>String(t).replace(/\s/g,'');
 function helperFind(q){const Q=hNorm(q),out=[];
@@ -523,13 +524,49 @@ function helperLocal(q){const Q=hNorm(q);
   if(/분위기|풍경|전망|뷰|볼거리|특징|어떤/.test(Q))return `${o.name}은 ${(o.moods||[]).join(', ')} 분위기예요.`;
   return `${o.name}: ${o.tagline}. 난이도 ${o.difficulty}, ${T}예요.`};
  return hit.map(one).join(' ').slice(0,200)}
+/* ----- AI가 없거나 답하지 못할 때: 버튼으로 이동수단·시간·동행을 묻고, 규칙으로 골라 같은 카드로 보여 줘요 ----- */
+const H_COURSE=/코스|일정|계획|짜\s*줘|짜줘|어디부터|어디\s*가면|추천/,H_STEPS=['transport','time','who'];
+const H_ASK={transport:['어떻게 이동하세요?',[['자동차','자동차'],['버스','버스'],['걸어서','도보']]],time:['얼마나 시간을 쓰실 수 있어요?',[['한 시간','한 시간'],['두 시간','두 시간'],['반나절','반나절'],['하루','하루']]],who:['누구와 함께 가세요?',[['혼자','혼자'],['커플','커플'],['친구','친구'],['가족','가족'],['아이와 함께','아이'],['어르신과 함께','어르신']]]};
+const H_WHO={혼자:'혼자',커플:'커플',친구:'친구',가족:'가족',아이:'가족(아이와 함께)',어르신:'어르신과 함께'};
+const H_BUD={'한 시간':[60,1,1],'두 시간':[120,2,1],'반나절':[240,3,2],'하루':[420,3,2]};
+function helperParse(q,f){const t=hNorm(q);let n=0;const set=(k,v)=>{if(!f[k]){f[k]=v;n++}};
+ if(/자동차|차로|렌터|렌트|운전|드라이브/.test(t))set('transport','자동차');else if(/버스/.test(t))set('transport','버스');else if(/도보|걸어|뚜벅/.test(t))set('transport','도보');
+ if(/하루|종일/.test(t))set('time','하루');else if(/반나절/.test(t))set('time','반나절');else if(/(두|2)시간/.test(t))set('time','두 시간');else if(/(한|1)시간/.test(t))set('time','한 시간');
+ if(/아이|애들|초등|유치원|어린이|아기/.test(t))set('who','아이');else if(/어르신|부모님|할머니|할아버지/.test(t))set('who','어르신');else if(/가족/.test(t))set('who','가족');else if(/커플|연인|남자친구|여자친구|데이트/.test(t))set('who','커플');else if(/친구/.test(t))set('who','친구');else if(/혼자|나홀로/.test(t))set('who','혼자');
+ return n}
+const hWa=w=>{const c=w.charCodeAt(w.length-1);return c>=44032&&c<=55203&&(c-44032)%28>0?'과':'와'};
+function helperPlan(f){const [bud,cmax,omax]=H_BUD[f.time],max=f.transport==='자동차'?cmax:omax,easy=f.who==='아이'||f.who==='어르신',ck=(f.who==='아이'||f.who==='어르신')?'가족':f.who,rank={쉬움:0,보통:1,어려움:2};
+ const okD=o=>easy?o.difficulty==='쉬움':f.who==='가족'?o.difficulty!=='어려움':true,okT=o=>o.walk&&o.walk.roundTripMin<=bud,okC=o=>(o.companions||[]).includes(ck);
+ let pool=OREUMS.filter(o=>okD(o)&&okC(o)&&okT(o)),miss=[];
+ if(!pool.length){miss=['동행 분류'];pool=OREUMS.filter(o=>okD(o)&&okT(o))}
+ if(!pool.length){miss=['난이도'];pool=OREUMS.filter(o=>okC(o)&&okT(o))}
+ if(!pool.length)return {none:true};
+ const reg={};pool.forEach(o=>reg[o.region]=(reg[o.region]||0)+1);const best=Object.keys(reg).sort((a,b)=>reg[b]-reg[a])[0];
+ const cand=pool.filter(o=>o.region===best).sort((a,b)=>rank[a.difficulty]-rank[b.difficulty]||a.walk.roundTripMin-b.walk.roundTripMin),pick=[];let sum=0;
+ for(const o of cand){if(pick.length>=max)break;if(sum+o.walk.roundTripMin>bud&&pick.length)continue;pick.push(o);sum+=o.walk.roundTripMin}
+ const phr=ck==='혼자'?'혼자 가기 좋다고 정리된 곳':`${ck}${hWa(ck)} 가기 좋다고 정리된 곳`;
+ return {items:pick.map(o=>({id:o.id,reason:`난이도 ${o.difficulty} · ${miss[0]==='동행 분류'?'동행 분류는 조금 달라요':phr} · ${(o.moods||[]).slice(0,2).join('·')} 분위기`.slice(0,90)})),miss,region:best}}
+function helperNext(){const f=HLP.flow,m=H_STEPS.find(k=>!f[k]);
+ if(m){const [t,o]=H_ASK[m];HLP.msgs.push({role:'bot',text:(f.started?'':'코스를 짜 드릴게요. 버튼으로 골라 주세요. ')+t,quick:{step:m,opts:o},tag:f.started?'':'AI 연결 없이 저장된 정보로 도와 드려요'});f.started=true;return}
+ const r=helperPlan(f),cond=`${f.transport} · ${f.time} · ${H_WHO[f.who]}`;
+ if(r.none){HLP.msgs.push({role:'bot',text:'조건에 맞는 오름이 저장돼 있지 않아요. 시간을 늘리거나 조건을 바꿔 보세요.',quick:{step:'change',opts:[['조건 바꾸기','all']]}});return}
+ const note=r.miss.length?`'${cond}'에 꼭 맞는 곳은 없어서, ${r.miss[0]}만 조금 느슨하게 보고 가까운 대안을 골랐어요.`:`${cond} 조건으로 ${r.region==='중산간'?'중산간':r.region+'쪽'} 오름을 묶었어요.`;
+ HLP.msgs.push({role:'bot',text:note,course:{conditions:cond,items:r.items},local:true,tag:'AI 연결 안 함 · 규칙으로 고른 추천이에요'})}
+function helperFlowText(q){const f=HLP.flow,done=H_STEPS.every(k=>f[k]);
+ if(done&&H_COURSE.test(q))HLP.flow={};
+ const g=HLP.flow,n=helperParse(q,g);
+ if(!n&&H_STEPS.some(k=>g[k])&&!H_COURSE.test(q)){const a=helperLocal(q);HLP.msgs.push({role:'bot',text:a,tag:'저장된 정보로 찾은 답이에요'});if(!H_STEPS.every(k=>g[k]))helperNext();return}
+ helperNext()}
 async function helperSend(raw){const q=String(raw||'').trim();if(!q||HLP.busy)return;
  HLP.busy=true;const hist=HLP.msgs.filter(m=>!m.pend).slice(1).slice(-8).map(m=>({role:m.role==='me'?'user':'bot',text:m.text.slice(0,200)}));
- HLP.msgs.push({role:'me',text:q});const w={role:'bot',pend:true};HLP.msgs.push(w);helperPaint();
+ HLP.msgs.push({role:'me',text:q});
+ if(HLP.flow){helperFlowText(q);HLP.busy=false;helperPaint();return}
+ const w={role:'bot',pend:true};HLP.msgs.push(w);helperPaint();
+ const startFlow=()=>{HLP.msgs.splice(HLP.msgs.indexOf(w),1);HLP.flow={};helperFlowText(q);HLP.busy=false;helperPaint()};
  let text,tag;
  if(TasteAI.on()){const d=await TasteAI.call({mode:'helper',question:q,history:hist},window.JJ_CONFIG.ai.helperSystemPromptUrl,j=>{if(!j||typeof j.answer!=='string'||j.answer.trim().length<2)return null;const r={answer:j.answer.trim().slice(0,330)},c=j.course;if(c&&Array.isArray(c.items)&&typeof c.conditions==='string'){const it=c.items.filter(x=>x&&typeof x.id==='string'&&OREUMS.some(o=>o.id===x.id)&&typeof x.reason==='string').slice(0,4).map(x=>({id:x.id,reason:x.reason.trim().slice(0,90)}));if(it.length)r.course={conditions:c.conditions.trim().slice(0,70),items:it}}return r});
-  if(d){text=d.answer;if(d.course)w.course=d.course;tag='AI 답변 · 저장된 정보 기준 · 확인 필요'}else{text=helperLocal(q);tag='AI가 답하지 못해 저장된 정보로 바로 찾은 답이에요'}}
- else{text=helperLocal(q);tag='AI 연결 안 함 · 저장된 정보로 찾은 답이에요'}
+  if(d){text=d.answer;if(d.course)w.course=d.course;tag='AI 답변 · 저장된 정보 기준 · 확인 필요'}else{if(H_COURSE.test(hNorm(q))||helperParse(q,{})){return startFlow()}text=helperLocal(q);tag='AI가 답하지 못해 저장된 정보로 바로 찾은 답이에요'}}
+ else{if(H_COURSE.test(hNorm(q))){return startFlow()}text=helperLocal(q);tag='AI 연결 안 함 · 저장된 정보로 찾은 답이에요'}
  w.pend=false;w.text=text;w.tag=tag;HLP.busy=false;helperPaint();
  const i=document.getElementById('chatin');if(i)i.focus()}
 function tasteCopyOld(t,ok){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-999px';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('복사하지 못했어요. 글을 직접 길게 눌러 복사해 주세요')}a.remove()}
@@ -1152,7 +1189,10 @@ const ACT={
  },
  rainAlert(){S.rainAlert=!S.rainAlert;save();render();toast(S.rainAlert?'🔔 비가 그치면 할망이 부를게':'알림을 껐어요')},
  hCourse(v){const m=HLP.msgs[+v];if(!m||!m.course)return;m.chosen=true;HLP.msgs.push({role:'bot',text:'코스를 정했어요. 조심히 다녀오세요!',tag:'정한 코스는 이 대화창에만 남아요'});helperPaint()},
- hChange(v){HLP.msgs.push({role:'bot',text:'어떤 조건을 바꿀까요? 이동수단, 시간, 함께 가는 사람 중에서 말씀해 주세요.'});helperPaint();const i=document.getElementById('chatin');if(i)i.focus()},
+ hPick(v){const [i,step,val]=String(v).split('|'),m=HLP.msgs[+i];if(!m||!m.quick||m.done||HLP.busy)return;m.done=true;const f=HLP.flow||(HLP.flow={});
+  if(step==='change'){HLP.msgs.push({role:'me',text:m.quick.opts.find(o=>o[1]===val)[0]});if(val==='all'){HLP.flow={started:true}}else delete f[val];helperNext();helperPaint();return}
+  const lab=H_ASK[step][1].find(o=>o[1]===val)[0];HLP.msgs.push({role:'me',text:lab});f[step]=val;helperNext();helperPaint()},
+ hChange(v){const cm=HLP.msgs[+v];if(cm&&cm.local){HLP.msgs.push({role:'bot',text:'어떤 조건을 바꿀까요?',quick:{step:'change',opts:[['이동수단','transport'],['시간','time'],['함께 가는 사람','who']]}});helperPaint();return}HLP.msgs.push({role:'bot',text:'어떤 조건을 바꿀까요? 이동수단, 시간, 함께 가는 사람 중에서 말씀해 주세요.'});helperPaint();const i=document.getElementById('chatin');if(i)i.focus()},
  pickTime(v,el){el.parentElement.querySelectorAll('button').forEach(b=>{const on=b===el;b.setAttribute('aria-checked',on);b.style.borderColor=on?'var(--tang)':'';b.style.background=on?'var(--tang-l)':''})},
  planNotify(v,el){el.setAttribute('aria-checked',el.getAttribute('aria-checked')!=='true')},
  savePlan(id){const sel=document.querySelector('[data-do="pickTime"][aria-checked="true"]');const when=sel?sel.dataset.v:'after';const notify=document.getElementById('pn').getAttribute('aria-checked')==='true';S.plan={id,when,notify};if(notify)S.rainAlert=true;save();go('home',null,{tab:true});toast(`📅 ${TIMES[when][1]}에 ${O(id).name}, 할망이 부를게`)},
