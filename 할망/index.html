@@ -528,31 +528,34 @@ function helperLocal(q){const Q=hNorm(q);
 const H_COURSE=/코스|일정|계획|짜\s*줘|짜줘|어디부터|어디\s*가면|추천/,H_STEPS=['transport','time','who'];
 const H_ASK={transport:['어떻게 이동하세요?',[['자동차','자동차'],['버스','버스'],['걸어서','도보']]],time:['얼마나 시간을 쓰실 수 있어요?',[['한 시간','한 시간'],['두 시간','두 시간'],['반나절','반나절'],['하루','하루']]],who:['누구와 함께 가세요?',[['혼자','혼자'],['커플','커플'],['친구','친구'],['가족','가족'],['아이와 함께','아이'],['어르신과 함께','어르신']]]};
 const H_WHO={혼자:'혼자',커플:'커플',친구:'친구',가족:'가족',아이:'가족(아이와 함께)',어르신:'어르신과 함께'};
-const H_BUD={'한 시간':[60,1,1],'두 시간':[120,2,1],'반나절':[240,3,2],'하루':[420,3,2]};
+const H_BUD0={'한 시간':[60,1,1],'두 시간':[120,2,1],'반나절':[240,3,2],'하루':[420,3,2]},H_BUD=t=>H_BUD0[t]||(/^\d+분$/.test(t)?[parseInt(t),1,1]:H_BUD0['한 시간']);
+const H_OUT=/한라산|백록담|우도|마라도|가파도|비양도|서울|부산|인천|대구|설악|남산|올레|협재|함덕|중문|만장굴|천지연/;
 function helperParse(q,f){const t=hNorm(q);let n=0;const set=(k,v)=>{if(!f[k]){f[k]=v;n++}};
  if(/자동차|차로|렌터|렌트|운전|드라이브/.test(t))set('transport','자동차');else if(/버스/.test(t))set('transport','버스');else if(/도보|걸어|뚜벅/.test(t))set('transport','도보');
- if(/하루|종일/.test(t))set('time','하루');else if(/반나절/.test(t))set('time','반나절');else if(/(두|2)시간/.test(t))set('time','두 시간');else if(/(한|1)시간/.test(t))set('time','한 시간');
+ if(/하루|종일/.test(t))set('time','하루');else if(/반나절/.test(t))set('time','반나절');else if(/(두|2)시간/.test(t))set('time','두 시간');else if(/(한|1)시간/.test(t))set('time','한 시간');else{const mm=t.match(/(\d{1,3})분/);if(mm&&+mm[1]>0&&+mm[1]<=600)set('time',+mm[1]+'분')}
  if(/아이|애들|초등|유치원|어린이|아기/.test(t))set('who','아이');else if(/어르신|부모님|할머니|할아버지/.test(t))set('who','어르신');else if(/가족/.test(t))set('who','가족');else if(/커플|연인|남자친구|여자친구|데이트/.test(t))set('who','커플');else if(/친구/.test(t))set('who','친구');else if(/혼자|나홀로/.test(t))set('who','혼자');
  return n}
 const hWa=w=>{const c=w.charCodeAt(w.length-1);return c>=44032&&c<=55203&&(c-44032)%28>0?'과':'와'};
-function helperPlan(f){const [bud,cmax,omax]=H_BUD[f.time],max=f.transport==='자동차'?cmax:omax,easy=f.who==='아이'||f.who==='어르신',ck=(f.who==='아이'||f.who==='어르신')?'가족':f.who,rank={쉬움:0,보통:1,어려움:2};
+function helperPlan(f){const [bud,cmax,omax]=H_BUD(f.time),max=f.transport==='자동차'?cmax:omax,easy=f.who==='아이'||f.who==='어르신',ck=(f.who==='아이'||f.who==='어르신')?'가족':f.who,rank={쉬움:0,보통:1,어려움:2};
  const okD=o=>easy?o.difficulty==='쉬움':f.who==='가족'?o.difficulty!=='어려움':true,okT=o=>o.walk&&o.walk.roundTripMin<=bud,okC=o=>(o.companions||[]).includes(ck);
  let pool=OREUMS.filter(o=>okD(o)&&okC(o)&&okT(o)),miss=[];
  if(!pool.length){miss=['동행 분류'];pool=OREUMS.filter(o=>okD(o)&&okT(o))}
  if(!pool.length){miss=['난이도'];pool=OREUMS.filter(o=>okC(o)&&okT(o))}
+ if(!pool.length){miss=['시간'];pool=OREUMS.filter(o=>okD(o)&&okC(o)).sort((a,b)=>a.walk.roundTripMin-b.walk.roundTripMin).slice(0,2)}
  if(!pool.length)return {none:true};
  const reg={};pool.forEach(o=>reg[o.region]=(reg[o.region]||0)+1);const best=Object.keys(reg).sort((a,b)=>reg[b]-reg[a])[0];
  const cand=pool.filter(o=>o.region===best).sort((a,b)=>rank[a.difficulty]-rank[b.difficulty]||a.walk.roundTripMin-b.walk.roundTripMin),pick=[];let sum=0;
  for(const o of cand){if(pick.length>=max)break;if(sum+o.walk.roundTripMin>bud&&pick.length)continue;pick.push(o);sum+=o.walk.roundTripMin}
  const phr=ck==='혼자'?'혼자 가기 좋다고 정리된 곳':`${ck}${hWa(ck)} 가기 좋다고 정리된 곳`;
- return {items:pick.map(o=>({id:o.id,reason:`난이도 ${o.difficulty} · ${miss[0]==='동행 분류'?'동행 분류는 조금 달라요':phr} · ${(o.moods||[]).slice(0,2).join('·')} 분위기`.slice(0,90)})),miss,region:best}}
+ return {items:pick.map(o=>({id:o.id,reason:`난이도 ${o.difficulty} · ${miss[0]==='동행 분류'?'동행 분류는 조금 달라요':miss[0]==='난이도'?'난이도가 조건보다 높아요':miss[0]==='시간'?'시간이 조금 빠듯해요':phr} · ${(o.moods||[]).slice(0,2).join('·')} 분위기`.slice(0,90)})),miss,region:best}}
 function helperNext(){const f=HLP.flow,m=H_STEPS.find(k=>!f[k]);
  if(m){const [t,o]=H_ASK[m];HLP.msgs.push({role:'bot',text:(f.started?'':'코스를 짜 드릴게요. 버튼으로 골라 주세요. ')+t,quick:{step:m,opts:o},tag:f.started?'':'AI 연결 없이 저장된 정보로 도와 드려요'});f.started=true;return}
  const r=helperPlan(f),cond=`${f.transport} · ${f.time} · ${H_WHO[f.who]}`;
  if(r.none){HLP.msgs.push({role:'bot',text:'조건에 맞는 오름이 저장돼 있지 않아요. 시간을 늘리거나 조건을 바꿔 보세요.',quick:{step:'change',opts:[['조건 바꾸기','all']]}});return}
- const note=r.miss.length?`'${cond}'에 꼭 맞는 곳은 없어서, ${r.miss[0]}만 조금 느슨하게 보고 가까운 대안을 골랐어요.`:`${cond} 조건으로 ${r.region==='중산간'?'중산간':r.region+'쪽'} 오름을 묶었어요.`;
+ const note=r.miss.length?`맞는 곳이 저장돼 있지 않아요. ${r.miss[0]}만 조금 느슨하게 보고 가까운 대안을 골랐어요.`:`${cond} 조건으로 ${r.region==='중산간'?'중산간':r.region+'쪽'} 오름을 묶었어요.`;
  HLP.msgs.push({role:'bot',text:note,course:{conditions:cond,items:r.items},local:true,tag:'AI 연결 안 함 · 규칙으로 고른 추천이에요'})}
 function helperFlowText(q){const f=HLP.flow,done=H_STEPS.every(k=>f[k]);
+ if(H_OUT.test(hNorm(q))&&!HLP.flowOut){const w=(hNorm(q).match(H_OUT)||[''])[0];HLP.msgs.push({role:'bot',text:`${w}${(c=>c>=44032&&c<=55203&&(c-44032)%28>0?'은':'는')(w.charCodeAt(w.length-1))} 저장된 정보에는 없어요. 저장된 제주 오름으로 코스를 짜 드릴게요.`,tag:'저장된 정보로 도와 드려요'})}
  if(done&&H_COURSE.test(q))HLP.flow={};
  const g=HLP.flow,n=helperParse(q,g);
  if(!n&&H_STEPS.some(k=>g[k])&&!H_COURSE.test(q)){const a=helperLocal(q);HLP.msgs.push({role:'bot',text:a,tag:'저장된 정보로 찾은 답이에요'});if(!H_STEPS.every(k=>g[k]))helperNext();return}
